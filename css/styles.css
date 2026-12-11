@@ -1,4 +1,14 @@
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+/* Pretendard 1.3.9 가변 글꼴(SIL OFL, fonts/OFL-Pretendard.txt).
+   앱 글자 + 자주 쓰는 한글 2,350자만 담은 부분 글꼴을 앱 안에 둔다(약 0.5MB, 오프라인에서도 같은 글꼴).
+   앱에 새 글자가 들어가면 scripts/subset-font.py로 다시 만든다(README 참고). */
+@font-face {
+  font-family: 'Pretendard Variable';
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: swap;
+  src: url('../fonts/pretendard-subset.woff2') format('woff2-variations'),
+       url('../fonts/pretendard-subset.woff2') format('woff2');
+}
 
 :root {
   --bg-primary: #f4f6fa;
@@ -7,7 +17,7 @@
   --bg-accent: #eff6ff;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #5b6b80;
   --border-color: #e2e8f0;
   --border-strong: #cbd5e1;
 
@@ -16,16 +26,21 @@
   --brand-secondary: #0284c7;
   --brand-light: #dbeafe;
   --brand-soft: rgba(29, 78, 216, 0.08);
+  /* 색을 채운 버튼·칩(흰 글씨) 바탕, 연한 파랑 바탕 위 글씨 */
+  --brand-fill: #1d4ed8;
+  --brand-on-light: #1d4ed8;
 
-  --success: #059669;
+  --success: #047857;
+  --success-fill: #047857;
   --success-bg: #ecfdf5;
   --success-border: #a7f3d0;
 
-  --warning: #d97706;
+  --warning: #b45309;
   --warning-bg: #fffbeb;
   --warning-border: #fde68a;
 
-  --danger: #dc2626;
+  --danger: #c81e1e;
+  --danger-fill: #c81e1e;
   --danger-bg: #fef2f2;
   --danger-border: #fecaca;
 
@@ -58,13 +73,16 @@
   --border-color: #273449;
   --border-strong: #3b4c66;
 
-  --brand-primary: #3b82f6;
-  --brand-primary-hover: #60a5fa;
+  --brand-primary: #60a5fa;
+  --brand-primary-hover: #1d4ed8;
   --brand-secondary: #38bdf8;
   --brand-light: #1e3a8a;
   --brand-soft: rgba(59, 130, 246, 0.14);
+  --brand-fill: #2563eb;
+  --brand-on-light: #93c5fd;
 
   --success: #34d399;
+  --success-fill: #047857;
   --success-bg: rgba(5, 150, 105, 0.15);
   --success-border: rgba(52, 211, 153, 0.3);
 
@@ -73,6 +91,7 @@
   --warning-border: rgba(251, 191, 36, 0.32);
 
   --danger: #f87171;
+  --danger-fill: #b91c1c;
   --danger-bg: rgba(220, 38, 38, 0.15);
   --danger-border: rgba(248, 113, 113, 0.32);
 
@@ -258,7 +277,7 @@ body {
   padding: 0.14rem 0.55rem;
   border-radius: 999px;
   background: var(--brand-light);
-  color: var(--brand-primary);
+  color: var(--brand-on-light);
 }
 
 .brand-subtitle {
@@ -355,12 +374,12 @@ body {
 
 .icon-btn-accent {
   background: var(--brand-light);
-  color: var(--brand-primary);
+  color: var(--brand-on-light);
   border-color: transparent;
 }
 
 .icon-btn-accent:hover {
-  background: var(--brand-primary);
+  background: var(--brand-fill);
   color: #ffffff;
 }
 
@@ -420,7 +439,7 @@ body {
 
 .nav-tab.active .tab-count {
   background: var(--brand-light);
-  color: var(--brand-primary);
+  color: var(--brand-on-light);
 }
 
 /* Mobile Bottom Nav */
@@ -495,7 +514,7 @@ body {
 }
 
 .sub-tab.active {
-  background: var(--brand-primary);
+  background: var(--brand-fill);
   color: #ffffff;
   box-shadow: 0 2px 6px rgba(29, 78, 216, 0.24);
 }
@@ -723,7 +742,7 @@ body {
   white-space: nowrap;
 }
 
-.badge-blue { background: var(--brand-light); color: var(--brand-primary); }
+.badge-blue { background: var(--brand-light); color: var(--brand-on-light); }
 .badge-green { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
 .badge-amber { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
 .badge-red { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
@@ -752,7 +771,7 @@ body {
   cursor: not-allowed;
 }
 
-.btn-primary { background: var(--brand-primary); color: #ffffff; }
+.btn-primary { background: var(--brand-fill); color: #ffffff; }
 .btn-primary:hover:not(:disabled) { background: var(--brand-primary-hover); }
 
 .btn-secondary {
@@ -762,11 +781,11 @@ body {
 }
 .btn-secondary:hover:not(:disabled) { background: var(--border-color); }
 
-.btn-success { background: var(--success); color: #ffffff; }
+.btn-success { background: var(--success-fill); color: #ffffff; }
 .btn-success:hover:not(:disabled) { filter: brightness(0.95); }
 
 .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
-.btn-danger:hover:not(:disabled) { background: var(--danger); color: #ffffff; }
+.btn-danger:hover:not(:disabled) { background: var(--danger-fill); color: #ffffff; }
 
 .btn-outline {
   background: transparent;
@@ -998,7 +1017,7 @@ body {
 }
 
 .edufine-table td.blank-cell {
-  color: #64748b;
+  color: #5b6b80;
   font-style: italic;
 }
 
@@ -1030,9 +1049,9 @@ body {
 }
 
 .wizard-step-pill.active {
-  background: var(--brand-primary);
+  background: var(--brand-fill);
   color: #ffffff;
-  border-color: var(--brand-primary);
+  border-color: var(--brand-fill);
 }
 
 .wizard-step-pill.done {
@@ -1097,7 +1116,7 @@ body {
 }
 
 .month-chip:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
-.month-chip.active { background: var(--brand-primary); color: #ffffff; border-color: var(--brand-primary); }
+.month-chip.active { background: var(--brand-fill); color: #ffffff; border-color: var(--brand-fill); }
 
 /* Progress Bar */
 .progress-track {
@@ -1256,11 +1275,13 @@ mark.search-hl {
   --bg-secondary: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #5b6b80;
   --border-color: #e2e8f0;
   --brand-primary: #1d4ed8;
+  --brand-fill: #1d4ed8;
+  --brand-on-light: #1d4ed8;
   --brand-light: #dbeafe;
-  --success: #059669;
+  --success: #047857;
   background: #ffffff;
   color: #0f172a;
   border: 6px double #1e3a8a;
@@ -1808,7 +1829,7 @@ code {
 }
 
 /* 엽쌤 공통: 하단 문구, 휴대폰에서 "앱 " 숨김 */
-.ys-credit { margin: 2rem 0 1rem; text-align: center; font-size: .8rem; color: var(--text-muted, #64748b); }
+.ys-credit { margin: 2rem 0 1rem; text-align: center; font-size: .8rem; color: var(--text-muted, #5b6b80); }
 .ys-credit a { color: inherit; }
 @media (max-width: 768px) { .ys-wide { display: none; } }
 
@@ -1981,7 +2002,7 @@ code {
   z-index: 1000;
   padding: 0.7rem 1rem;
   border-radius: var(--radius-sm);
-  background: var(--brand-primary);
+  background: var(--brand-fill);
   color: #ffffff;
   font-weight: 700;
   text-decoration: none;

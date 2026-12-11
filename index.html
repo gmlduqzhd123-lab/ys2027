@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light" data-qr-url="https://gmlduqzhd123-lab.github.io/ys2027/" data-qr-name="슬기로운 교직실무">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,9 +21,9 @@
   <meta name="twitter:description" content="공문서 점검·기안문 빌더·학교회계 정산·보직 한해살이까지 교직실무 올인원" />
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
+  <link rel="preload" href="fonts/pretendard-subset.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/styles.css?v=3.1.0" />
   <script defer src="./ys-install.js?v=3.1.0"></script>
-  <script defer src="./ys-qr.js?v=3.1.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -203,7 +203,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title" id="homeMonthTasksTitle">이달의 내 보직 할 일</div>
+              <h2 class="card-title" id="homeMonthTasksTitle">이달의 내 보직 할 일</h2>
               <div class="card-subtitle">홈에서 바로 완료 체크하고 전체 월별 타임라인으로 이동하세요.</div>
             </div>
             <button type="button" class="btn btn-sm btn-secondary" onclick="window.openRoleMonthView()">월별 전체 보기 →</button>
@@ -214,7 +214,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">최근 작업 이어하기 & 실무 알림</div>
+              <h2 class="card-title">최근 작업 이어하기 & 실무 알림</h2>
               <div class="card-subtitle">작성 중인 기안문, 개산급 정산 마감 D-Day, 미완료 실습으로 1클릭 복귀합니다.</div>
             </div>
             <span class="badge badge-blue">자동 임시저장</span>
@@ -227,7 +227,7 @@
       <div class="card mb-3">
         <div class="card-header">
           <div>
-            <div class="card-title">강의안 6대 모듈 핵심 요약 및 실무 도구 바로가기</div>
+            <h2 class="card-title">강의안 6대 모듈 핵심 요약 및 실무 도구 바로가기</h2>
             <div class="card-subtitle">교직실무 연수 강의안(92쪽)과 부속 참고자료 9종 전체를 인터랙티브 도구로 연결했습니다.</div>
           </div>
           <span class="badge badge-blue">92쪽 전 슬라이드 반영</span>
@@ -240,7 +240,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">1분을 아끼는 K-에듀파인 기안문 단축키</div>
+              <h2 class="card-title">1분을 아끼는 K-에듀파인 기안문 단축키</h2>
               <div class="card-subtitle">강의안 p.16~18 기안문·표 편집 핵심 단축키</div>
             </div>
             <span class="badge badge-amber">실무 필수</span>
@@ -261,7 +261,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">공문서 항목 구분 순서 및 들여쓰기 표준</div>
+              <h2 class="card-title">공문서 항목 구분 순서 및 들여쓰기 표준</h2>
               <div class="card-subtitle">행정업무운영편람 기준 · 단계마다 1타(띄어쓰기 2번) 들여쓰기</div>
             </div>
             <span class="badge badge-green">어문규범</span>
@@ -286,7 +286,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">연수 현장 실습 외부 링크 & 참고문헌 아카이브</div>
+            <h2 class="card-title">연수 현장 실습 외부 링크 & 참고문헌 아카이브</h2>
             <div class="card-subtitle">강의안 수록 단축 URL 정보 (공통 비밀번호: 123456)</div>
           </div>
         </div>
@@ -323,6 +323,7 @@
          TAB 2: 공문서 · 기안
     =========================================== -->
     <section id="tab-doc" class="tab-panel">
+      <h1 class="sr-only">공문서 · 기안</h1>
       <div class="sub-nav" role="tablist" aria-label="공문서 세부 도구">
         <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="doc-sub-linter"><span class="lbl-full">공문서 바른말 린터</span><span class="lbl-short" aria-hidden="true">린터</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-builder"><span class="lbl-full">기안문·표 빌더 (A4 인쇄)</span><span class="lbl-short" aria-hidden="true">기안문 빌더</span></button>
@@ -334,7 +335,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">공문서 어문규범 · 24시간제 · 항목 위계 자동 교정기 (Edulinter v3)</div>
+              <h2 class="card-title">공문서 어문규범 · 24시간제 · 항목 위계 자동 교정기 (Edulinter v3)</h2>
               <div class="card-subtitle">날짜·24시간제 자동 변환·항목 위계·들여쓰기·천 단위 쉼표·내부결재 어조·일본어 투를 정확 위치로 교정합니다.</div>
             </div>
             <div class="row-wrap">
@@ -372,7 +373,7 @@
                   <span class="fw-700" style="font-size:0.86rem;">본문 인라인 오류 표시 (밑줄 클릭 시 즉시 교정)</span>
                   <span class="text-xs text-muted">빨강 물결: 필수 교정 · 주황 점선: 순화 권장</span>
                 </div>
-                <div id="lintInlinePreview" class="lint-preview-box"></div>
+                <div id="lintInlinePreview" class="lint-preview-box" tabindex="0" role="region" aria-label="점검 결과 미리보기"></div>
               </div>
             </div>
 
@@ -399,7 +400,7 @@
         <div class="card mt-2">
           <div class="card-header">
             <div>
-              <div class="card-title">공문서 · 계약서 금액 한글 병기 변환기</div>
+              <h2 class="card-title">공문서 · 계약서 금액 한글 병기 변환기</h2>
               <div class="card-subtitle">숫자 금액을 입력하면 공문서·품의서·계약서 표준 한글 병기(예: 금1,200,000원(금일백이십만원))를 자동 생성합니다.</div>
             </div>
             <span class="badge badge-blue">회계 · 기안 실무</span>
@@ -419,7 +420,7 @@
           <div class="card" id="builderFormCol">
             <div class="card-header">
               <div>
-                <div class="card-title">에듀파인 기안문 · 동적 표 빌더</div>
+                <h2 class="card-title">에듀파인 기안문 · 동적 표 빌더</h2>
                 <div class="card-subtitle">빈 항목 기호 자동 재정렬, 6종 실무 프리셋, 내 기안함 보관, 서식 복사를 지원합니다.</div>
               </div>
               <div class="row-wrap">
@@ -521,7 +522,7 @@
           <div class="card sticky-preview-col" id="builderPreviewCard">
             <div class="card-header" id="builderPreviewHeader">
               <div>
-                <div class="card-title">K-에듀파인 기안문 실시간 미리보기</div>
+                <h2 class="card-title">K-에듀파인 기안문 실시간 미리보기</h2>
                 <div class="card-subtitle">한글(HWP)·에듀파인 붙여넣기용 서식 복사와 린터 최종 점검을 지원합니다.</div>
               </div>
               <div class="row-wrap">
@@ -542,7 +543,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">국립국어원 공공언어 · 행정용어 · 일본어 투 · 외래어 순화 사전</div>
+              <h2 class="card-title">국립국어원 공공언어 · 행정용어 · 일본어 투 · 외래어 순화 사전</h2>
               <div class="card-subtitle">『개정판 한눈에 알아보는 공공언어 바로 쓰기』 및 『공문서 바로쓰기 2023』 핵심 순화 어휘</div>
             </div>
             <div class="row-wrap">
@@ -578,6 +579,7 @@
          TAB 3: 예산 · 학교회계
     =========================================== -->
     <section id="tab-budget" class="tab-panel">
+      <h1 class="sr-only">예산 · 학교회계</h1>
       <div class="sub-nav" role="tablist" aria-label="학교회계 세부 도구">
         <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="budget-sub-finder"><span class="lbl-full">원가통계비목 3초 마법사 & 비교표</span><span class="lbl-short" aria-hidden="true">비목 찾기</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-calc"><span class="lbl-full">강사료 · 성립전 예산 · 품의 CSV</span><span class="lbl-short" aria-hidden="true">강사료·예산</span></button>
@@ -594,7 +596,7 @@
         <div class="wizard-box">
           <div class="row-between mb-1">
             <div>
-              <div class="card-title">원가통계비목 3초 의사결정 마법사</div>
+              <h2 class="card-title">원가통계비목 3초 의사결정 마법사</h2>
               <div class="card-subtitle">질문에 2~3번만 클릭하면 가장 헷갈리는 원가통계비목과 전남교육청 지침 유의사항을 바로 판별해 드립니다.</div>
             </div>
             <button type="button" class="btn btn-sm btn-secondary" onclick="window.resetCostWizard()">처음부터 다시</button>
@@ -605,7 +607,7 @@
         <div class="card mb-2">
           <div class="card-header">
             <div>
-              <div class="card-title">원가통계비목 키워드 빠른 검색</div>
+              <h2 class="card-title">원가통계비목 키워드 빠른 검색</h2>
               <div class="card-subtitle">지출 대상과 키워드로 전체 16개 대표 사례를 즉시 필터링합니다.</div>
             </div>
             <div class="row-wrap">
@@ -628,7 +630,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">강의안 핵심 정리: 헷갈리는 원가통계비목 8대 비교 (강의안 p.44~46)</div>
+              <h2 class="card-title">강의안 핵심 정리: 헷갈리는 원가통계비목 8대 비교 (강의안 p.44~46)</h2>
               <div class="card-subtitle">실무에서 가장 자주 혼동하는 8가지 비목 구분 기준</div>
             </div>
           </div>
@@ -643,7 +645,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">전남 학교회계 교육강사수당 자동 계산기</div>
+                <h2 class="card-title">전남 학교회계 교육강사수당 자동 계산기</h2>
                 <div class="card-subtitle">학교회계 예산편성 기본지침(p.136) 및 FAQ Q17 기준 단가 자동 적용</div>
               </div>
               <span class="badge badge-blue">운영수당 (B10-01)</span>
@@ -683,7 +685,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">성립전 예산 요구서 빌더 & 간식비 30% 미만 검증기</div>
+                <h2 class="card-title">성립전 예산 요구서 빌더 & 간식비 30% 미만 검증기</h2>
                 <div class="card-subtitle">교부금액 대비 세출 합계 일치 여부 및 간식비 비율 제한을 실시간 검증합니다.</div>
               </div>
               <button type="button" class="btn btn-sm btn-secondary" onclick="window.loadSamplePreBudget()">공생의 길 예시 로드</button>
@@ -745,7 +747,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">K-에듀파인 품의 [엑셀업로드]용 표준 품목표 CSV 생성기 (FAQ Q13)</div>
+              <h2 class="card-title">K-에듀파인 품의 [엑셀업로드]용 표준 품목표 CSV 생성기 (FAQ Q13)</h2>
               <div class="card-subtitle">학습준비물·교구 품목이 많을 때 단가×수량을 자동 합산하고 한글 깨짐 없는 엑셀(UTF-8 BOM CSV)로 내려받습니다.</div>
             </div>
             <div class="row-wrap">
@@ -784,7 +786,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">공무원 국내 출장 여비 자동 계산기</div>
+                <h2 class="card-title">공무원 국내 출장 여비 자동 계산기</h2>
                 <div class="card-subtitle">공무원 여비 규정 현행 기준(관내 1만/2만 · 관외 일비 2.5만·식비 2.5만·숙박비 상한 · 공용차량 감액)</div>
               </div>
               <span class="badge badge-blue">여비 (B10-01)</span>
@@ -869,7 +871,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">물품 · 용역 · 공사 계약 방법 판별기</div>
+                <h2 class="card-title">물품 · 용역 · 공사 계약 방법 판별기</h2>
                 <div class="card-subtitle">지방계약법 시행령 제25·30조 기준 추정가격 환산 및 필수 첨부서류 자동 체크리스트</div>
               </div>
               <span class="badge badge-amber">사전 품의 필수</span>
@@ -917,7 +919,7 @@
           <div id="settlementInteractiveWrap">
             <div class="card-header">
               <div>
-                <div class="card-title">학급운영비 개산급 영수증 정산서 계산기 (FAQ Q14~15)</div>
+                <h2 class="card-title">학급운영비 개산급 영수증 정산서 계산기 (FAQ Q14~15)</h2>
                 <div class="card-subtitle">수령액과 카드·현금 영수증을 기록하면 잔액과 <strong>집행 완료 후 5일 이내 정산 마감일</strong>을 자동 산출하고 공식 A4 정산서로 인쇄합니다.</div>
               </div>
               <div class="row-wrap no-print">
@@ -973,7 +975,7 @@
         <div class="card mb-2 hide-on-settlement-print">
           <div class="card-header">
             <div>
-              <div class="card-title">K-에듀파인 핵심 실무 클릭형 모의 체험 시뮬레이터 (2종)</div>
+              <h2 class="card-title">K-에듀파인 핵심 실무 클릭형 모의 체험 시뮬레이터 (2종)</h2>
               <div class="card-subtitle">강의안 p.56~62 핵심 실습! 지출품의 회수·연계반송과 개산급 정산등록 9단계를 직접 눌러 익혀보세요.</div>
             </div>
             <div class="row-wrap">
@@ -991,7 +993,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">학급운영비 최저 편성 기준 계산기</div>
+                <h2 class="card-title">학급운영비 최저 편성 기준 계산기</h2>
                 <div class="card-subtitle">학급당 최저 50만 원 + 학생당 최저 14,000원 (특수학급·병설유 포함)</div>
               </div>
               <span class="badge badge-green">FAQ Q14</span>
@@ -1013,7 +1015,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">업무추진비 (간담회·경조사비) 한도 계산기</div>
+                <h2 class="card-title">업무추진비 (간담회·경조사비) 한도 계산기</h2>
                 <div class="card-subtitle">간담회 1인당 40,000원 · 경조사비 축·조의금 5만 / 화환 10만</div>
               </div>
               <span class="badge badge-amber">카드 사용 원칙</span>
@@ -1036,7 +1038,7 @@
         <div class="grid-3 hide-on-settlement-print">
           <div class="card">
             <div class="card-header">
-              <div class="card-title">1. 지출의 4단계 흐름 (p.54)</div>
+              <h2 class="card-title">1. 지출의 4단계 흐름 (p.54)</h2>
             </div>
             <div class="stack-sm text-sm">
               <div class="surface-box"><strong>① 지출품의 (기안자)</strong><br/>세출예산 집행 의사 결정 (<strong>사전 품의 원칙</strong>: 행사·구매일 이전 날짜)</div>
@@ -1048,7 +1050,7 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">2. 결재 중 지출품의 회수·수정 (p.56~57)</div>
+              <h2 class="card-title">2. 결재 중 지출품의 회수·수정 (p.56~57)</h2>
             </div>
             <div class="stack-sm text-sm">
               <div class="callout callout-warn"><strong>핵심 주의</strong>: K-에듀파인과 업무관리가 연계되므로 반드시 <strong>업무관리</strong>에서 [회수] 후 <strong>[삭제/연계반송]</strong>까지 눌러야 합니다!</div>
@@ -1060,7 +1062,7 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">3. 개산급 정산등록 9단계 (p.60~62)</div>
+              <h2 class="card-title">3. 개산급 정산등록 9단계 (p.60~62)</h2>
             </div>
             <div class="stack-sm text-sm">
               <div class="surface-box"><strong>경로</strong>: <code>학교회계 > 사업관리 > 사업담당 > 품의/정산 > 개산급정산등록</code></div>
@@ -1077,6 +1079,7 @@
          TAB 4: 보직 · AI협업
     =========================================== -->
     <section id="tab-role" class="tab-panel">
+      <h1 class="sr-only">보직 · AI협업</h1>
       <div class="sub-nav" role="tablist" aria-label="보직 및 협업 세부 도구">
         <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="role-sub-dept"><span class="lbl-full">8대 보직 한해살이 & 월별 타임라인</span><span class="lbl-short" aria-hidden="true">보직 한해살이</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-tools"><span class="lbl-full">업무DB · 문서등록대장 · 4대 협업 도구</span><span class="lbl-short" aria-hidden="true">협업 도구</span></button>
@@ -1158,7 +1161,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">전남교육청 업무DB (T-닥터) 활용법 (p.20~24)</div>
+                <h2 class="card-title">전남교육청 업무DB (T-닥터) 활용법 (p.20~24)</h2>
                 <div class="card-subtitle">업무포털 > 상단 [업무DB] > [학교업무] > [T-닥터(초등)]</div>
               </div>
               <span class="badge badge-blue">정책기획과 매뉴얼</span>
@@ -1176,7 +1179,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">문서등록대장 200% 활용법 (p.25~27)</div>
+                <h2 class="card-title">문서등록대장 200% 활용법 (p.25~27)</h2>
                 <div class="card-subtitle">전임자 업무 파악 · 비전자문서등록 · 보안공유</div>
               </div>
               <span class="badge badge-green">날짜만 바꾸기 지양</span>
@@ -1192,7 +1195,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">조직 내 소통과 협업을 돕는 디지털 도구 4종 실무 Tip (p.80~89)</div>
+              <h2 class="card-title">조직 내 소통과 협업을 돕는 디지털 도구 4종 실무 Tip (p.80~89)</h2>
               <div class="card-subtitle">구글 스프레드시트 · JNE 메신저 · 네이버 폼 · 구글 폼</div>
             </div>
           </div>
@@ -1241,7 +1244,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">전남교육 AI 플랫폼 4종 완벽 비교 (p.29~37)</div>
+                <h2 class="card-title">전남교육 AI 플랫폼 4종 완벽 비교 (p.29~37)</h2>
                 <div class="card-subtitle">업무 성격과 보안 수준에 따라 알맞은 AI 도구를 선택하세요.</div>
               </div>
             </div>
@@ -1268,7 +1271,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">JneGPT 안전 프롬프트 생성기 (개인정보 실시간 감지 가드 v3)</div>
+                <h2 class="card-title">JneGPT 안전 프롬프트 생성기 (개인정보 실시간 감지 가드 v3)</h2>
                 <div class="card-subtitle">주민번호·전화·이메일·계좌번호·차량번호·학반+학생 실명을 실시간 감지하고 1클릭 비식별화합니다.</div>
               </div>
               <span class="badge badge-red">PII Guard v3</span>
@@ -1314,6 +1317,7 @@
          TAB 5: 연수 실습 워크북 (3종)
     =========================================== -->
     <section id="tab-lab" class="tab-panel">
+      <h1 class="sr-only">연수 실습</h1>
       <div class="sub-nav" role="tablist" aria-label="연수 실습 선택">
         <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="lab-sub-1"><span class="lbl-full">실습 1: 성립전 예산 수립 (p.52)</span><span class="lbl-short" aria-hidden="true">실습 1</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-2"><span class="lbl-full">실습 2: 사전답사 기안문 (p.40)</span><span class="lbl-short" aria-hidden="true">실습 2</span></button>
@@ -1325,7 +1329,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">[실습 1] 「2026. 공생의 길 프로젝트 운영」 성립전 예산 요구서 수립 실습</div>
+              <h2 class="card-title">[실습 1] 「2026. 공생의 길 프로젝트 운영」 성립전 예산 요구서 수립 실습</h2>
               <div class="card-subtitle">강의안 p.49~52 실습 과제를 직접 작성하고 원가통계비목과 산출식 정답을 즉시 채점해 보세요.</div>
             </div>
             <div class="row-wrap">
@@ -1447,7 +1451,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">[실습 2] 「00체험학습 사전답사 계획」 공문서 기안 실습 (강의안 p.40)</div>
+              <h2 class="card-title">[실습 2] 「00체험학습 사전답사 계획」 공문서 기안 실습 (강의안 p.40)</h2>
               <div class="card-subtitle">강의안 p.40의 필수 조건 4가지를 모두 충족하여 기안문을 완성해 보세요.</div>
             </div>
             <div class="row-wrap">
@@ -1488,7 +1492,7 @@
         <div class="card">
           <div class="card-header" id="lab3HeaderBar">
             <div>
-              <div class="card-title">[실습 3] 나만의 업무 추진계획 초안 세우기 (실습자료 PDF)</div>
+              <h2 class="card-title">[실습 3] 나만의 업무 추진계획 초안 세우기 (실습자료 PDF)</h2>
               <div class="card-subtitle">'초록 빛깔 생태 스케치' 예시를 참고해 나만의 사업계획서 초안을 완성하고 A4로 인쇄하세요.</div>
             </div>
             <div class="row-wrap">
@@ -1553,6 +1557,7 @@
          TAB 6: 퀴즈 · 회계 FAQ
     =========================================== -->
     <section id="tab-quiz" class="tab-panel">
+      <h1 class="sr-only">퀴즈 · 회계 FAQ</h1>
       <div class="sub-nav" role="tablist" aria-label="퀴즈 및 회계 FAQ">
         <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="quiz-sub-play"><span class="lbl-full">교직실무 마스터 퀴즈 (집중 모드 · 발표 모드)</span><span class="lbl-short" aria-hidden="true">퀴즈</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="quiz-sub-faq"><span class="lbl-full">학교회계 FAQ 20문 20답 & 부록 사전</span><span class="lbl-short" aria-hidden="true">회계 FAQ</span></button>
@@ -1563,7 +1568,7 @@
         <div class="card mb-2" id="quizMainCard">
           <div class="card-header">
             <div>
-              <div class="card-title">2027 초등 1급 정교사 「교직실무」 종합 능력평가 (20문항)</div>
+              <h2 class="card-title">2027 초등 1급 정교사 「교직실무」 종합 능력평가 (20문항)</h2>
               <div class="card-subtitle">키보드 <code>1~4</code> 선택 · <code>←/→</code> 문제 이동 지원 · 연수장 발표 모드에서 정답을 가리고 토론할 수 있습니다.</div>
             </div>
             <div class="row-wrap">
@@ -1613,7 +1618,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">전라남도교육청 『한눈에 쏙쏙!! 학교회계 FAQ』 아카이브</div>
+              <h2 class="card-title">전라남도교육청 『한눈에 쏙쏙!! 학교회계 FAQ』 아카이브</h2>
               <div class="card-subtitle">예산편성(Q01~07) · 세출집행(Q08~19) · 집행잔액(Q20) · 부록1(업무추진비) · 부록2(관리자 역할)</div>
             </div>
             <div class="row-wrap">
@@ -1666,7 +1671,7 @@
   <div id="rateBasisModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rateBasisModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="card-title" id="rateBasisModalTitle">금액 · 한도 기준표</div>
+        <h2 class="card-title" id="rateBasisModalTitle">금액 · 한도 기준표</h2>
         <button type="button" class="btn btn-sm btn-secondary" onclick="window.closeRateBasisTable()">닫기</button>
       </div>
       <div class="modal-body" id="rateBasisModalBody"></div>
@@ -1676,7 +1681,7 @@
   <div id="settingsModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">
-        <div class="card-title" id="settingsModalTitle">사용자 설정 · 데이터 백업/복원</div>
+        <h2 class="card-title" id="settingsModalTitle">사용자 설정 · 데이터 백업/복원</h2>
         <button type="button" class="btn btn-sm btn-secondary" onclick="window.closeSettingsModal()">닫기</button>
       </div>
       <div class="modal-body stack-md">
@@ -1709,7 +1714,7 @@
   <div id="qrModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">
-        <div class="card-title" id="qrModalTitle">현재 화면 QR 코드 공유 (오프라인 생성)</div>
+        <h2 class="card-title" id="qrModalTitle">현재 화면 QR 코드 공유 (오프라인 생성)</h2>
         <button type="button" class="btn btn-sm btn-secondary" onclick="window.closeQrModal()">닫기</button>
       </div>
       <div class="modal-body text-center">

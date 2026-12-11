@@ -24,7 +24,7 @@ const ASSETS = [
   `./js/app/search.js?v=${VERSION}`,
   `./js/app.js?v=${VERSION}`,
   `./ys-install.js?v=${VERSION}`,
-  `./ys-qr.js?v=${VERSION}`,
+  "./fonts/pretendard-subset.woff2",
   "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-180.png",
