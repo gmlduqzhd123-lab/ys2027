@@ -1,0 +1,866 @@
+// 교직실무 포털 · 공문서 린터 · 기안문/표 빌더 · 내 기안함 · 순화어 사전
+// 이 파일은 js/app/ 아래 다른 파일들과 하나의 전역 범위를 함께 씁니다. 불러오는 순서는 index.html을 따르세요.
+"use strict";
+
+  // ==========================================
+  // 4. MODULE 2: 공문서 린터 v3.0 (24시간제 자동변환 + 오프셋 정확 치환 + 내부결재 어조 + 들여쓰기·천단위 쉼표)
+  // ==========================================
+  function initLinterModule() {
+    window.loadLinterSample(0);
+    document.getElementById("runLintBtn").addEventListener("click", () => {
+      appState.lintCount = (appState.lintCount || 0) + 1;
+      saveState();
+      runDocumentLinter();
+      window.showToast("공문서 어문규범·24시간제·항목 위계 점검을 완료했습니다.");
+    });
+    document.getElementById("applyAllFixesBtn").addEventListener("click", applyAllLinterFixes);
+    document.getElementById("undoLintBtn").addEventListener("click", undoLintChange);
+    document.getElementById("lintTitleInput").addEventListener("input", runDocumentLinter);
+    document.getElementById("lintBodyInput").addEventListener("input", runDocumentLinter);
+    const modeSel = document.getElementById("lintDocModeSelect");
+    if (modeSel) modeSel.addEventListener("change", runDocumentLinter);
+
+    const korAmtEl = document.getElementById("korAmountInput");
+    if (korAmtEl) {
+      korAmtEl.addEventListener("input", updateKorAmountDisplay);
+      updateKorAmountDisplay();
+    }
+  }
+
+  function updateKorAmountDisplay() {
+    const val = parseInt(document.getElementById("korAmountInput").value, 10) || 0;
+    const formatted = `금${formatNumber(val)}원(금${numberToKoreanWords(val)}원)`;
+    document.getElementById("korAmountOutput").textContent = formatted;
+  }
+
+  window.copyKorAmount = function () {
+    const txt = document.getElementById("korAmountOutput").textContent;
+    window.copyText(txt, `금액 한글 병기(${txt})가 복사되었습니다.`);
+  };
+
+  function pushLintUndo() {
+    lintUndoStack.push({
+      title: document.getElementById("lintTitleInput").value,
+      body: document.getElementById("lintBodyInput").value
+    });
+    if (lintUndoStack.length > 20) lintUndoStack.shift();
+    updateUndoBtn();
+  }
+
+  function updateUndoBtn() {
+    const btn = document.getElementById("undoLintBtn");
+    if (btn) btn.disabled = lintUndoStack.length === 0;
+  }
+
+  function undoLintChange() {
+    if (lintUndoStack.length === 0) return;
+    const prev = lintUndoStack.pop();
+    document.getElementById("lintTitleInput").value = prev.title;
+    document.getElementById("lintBodyInput").value = prev.body;
+    updateUndoBtn();
+    runDocumentLinter();
+    window.showToast("직전 교정 내역을 되돌렸습니다.");
+  }
+
+  window.loadLinterSample = function (idx) {
+    const sample = window.EDU_DATA.linterSamples[idx];
+    if (!sample) return;
+    lintUndoStack = [];
+    updateUndoBtn();
+    document.getElementById("lintTitleInput").value = sample.title;
+    document.getElementById("lintBodyInput").value = sample.body;
+    runDocumentLinter();
+  };
+
+  function runDocumentLinter() {
+    const title = document.getElementById("lintTitleInput").value;
+    const body = document.getElementById("lintBodyInput").value;
+    const docMode = document.getElementById("lintDocModeSelect")?.value || "external";
+    const issues = [];
+
+    const pushBodyIssue = (item) => {
+      if (typeof item.start !== "number" || typeof item.end !== "number" || item.end <= item.start) return;
+      issues.push({ ...item, fixTarget: "body" });
+    };
+
+    // 1. 제목 불필요 수식어
+    const titleSuffixRegex = /(에 관한 건|에 대하여|에 대한 건|관련의 건)\s*$/;
+    if (titleSuffixRegex.test(title)) {
+      const m = title.match(titleSuffixRegex)[0];
+      issues.push({
+        type: "error",
+        category: "제목 작성 원칙 (p.6)",
+        wrong: m,
+        right: "명사형 종결 (예: ~계획, ~안내)",
+        reason: "공문서 제목에서 '~에 관한 건', '~에 대하여' 같은 불필요한 수식어는 제거합니다.",
+        fixTarget: "title",
+        applyFix: (t) => t.replace(titleSuffixRegex, " 계획").replace(/\s+/g, " ").trim()
+      });
+    }
+
+    // 2. 날짜 표기
+    const compactDateRegex = /(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})(\.)?/g;
+    let match;
+    while ((match = compactDateRegex.exec(body)) !== null) {
+      const full = match[0];
+      const standard = `${match[1]}. ${match[2]}. ${match[3]}.`;
+      const afterChar = body.slice(match.index + full.length, match.index + full.length + 2);
+      if (full !== standard && !/^\d/.test(afterChar)) {
+        pushBodyIssue({
+          type: "error",
+          category: "날짜 표기법 (p.11)",
+          wrong: full,
+          right: standard,
+          reason: "날짜의 마침표(.)는 연·월·일을 대체하므로 마침표 뒤를 한 칸씩 띄고 일(日) 뒤에도 마침표를 찍습니다.",
+          start: match.index,
+          end: match.index + full.length,
+          wrongRaw: full,
+          rightRaw: standard
+        });
+      }
+    }
+
+    // 3. 날짜와 요일 사이 공백
+    const daySpaceRegex = /(\d{1,2}\.)\s+\(([월화수목금토일])\)/g;
+    while ((match = daySpaceRegex.exec(body)) !== null) {
+      pushBodyIssue({
+        type: "warn",
+        category: "날짜·요일 표기 (p.11)",
+        wrong: match[0],
+        right: `${match[1]}(${match[2]})`,
+        reason: "날짜 뒤 요일 괄호는 띄지 않고 붙여 씁니다.",
+        start: match.index,
+        end: match.index + match[0].length,
+        wrongRaw: match[0],
+        rightRaw: `${match[1]}(${match[2]})`
+      });
+    }
+
+    // 4. 12시간제(오전/오후) → 24시간제 자동 변환 (v3.0 신규)
+    const time12hRegex = /(오전|오후)\s*(\d{1,2})시(?:\s*(\d{1,2})분)?/g;
+    while ((match = time12hRegex.exec(body)) !== null) {
+      const ampm = match[1];
+      let hr = parseInt(match[2], 10);
+      const min = match[3] ? parseInt(match[3], 10) : 0;
+      if (hr >= 0 && hr <= 12 && min >= 0 && min <= 59) {
+        if (ampm === "오후" && hr < 12) hr += 12;
+        if (ampm === "오전" && hr === 12) hr = 0;
+        const stdTime = `${String(hr).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+        pushBodyIssue({
+          type: "error",
+          category: "24시간제 시간 표기 (p.11)",
+          wrong: match[0],
+          right: stdTime,
+          reason: "공문서 시간은 '오전/오후' 대신 24시간제(예: 08:00, 15:00)로 표기하는 것이 원칙입니다.",
+          start: match.index,
+          end: match.index + match[0].length,
+          wrongRaw: match[0],
+          rightRaw: stdTime
+        });
+      }
+    }
+
+    // 5. 물결표 앞뒤 공백
+    const waveSpaceRegex = /(\S)\s+~\s+(\S)/g;
+    while ((match = waveSpaceRegex.exec(body)) !== null) {
+      pushBodyIssue({
+        type: "warn",
+        category: "기간 물결표 표기 (p.11)",
+        wrong: match[0],
+        right: `${match[1]}~${match[2]}`,
+        reason: "기간 물결표(~) 앞뒤는 띄어쓰지 않고 붙여 씁니다.",
+        start: match.index,
+        end: match.index + match[0].length,
+        wrongRaw: match[0],
+        rightRaw: `${match[1]}~${match[2]}`
+      });
+    }
+
+    // 6. ~와 '까지' 중복 (24시간제 변환과 겹치지 않도록 말미 '까지'만 정밀 타깃팅)
+    const waveUntilRegex = /(~[^\n,.;]+?(?:\d{1,2}시(?:\s*\d{1,2}분)?|\d{1,2}:\d{2}))까지/g;
+    while ((match = waveUntilRegex.exec(body)) !== null) {
+      const kkaStart = match.index + match[1].length;
+      pushBodyIssue({
+        type: "error",
+        category: "시간·기간 중복 오류 (p.11)",
+        wrong: match[0],
+        right: match[1] + " ('까지' 삭제)",
+        reason: "물결표(~)에 이미 '부터~까지' 의미가 담겨 있으므로 뒤에 '까지'를 중복 쓰지 않습니다.",
+        start: kkaStart,
+        end: match.index + match[0].length,
+        wrongRaw: "까지",
+        rightRaw: ""
+      });
+    }
+
+    // 7. 천 단위 쉼표 누락 금액 검출 (v3.0 신규)
+    const plainWonRegex = /(^|[^\d,])(\d{4,})원/g;
+    while ((match = plainWonRegex.exec(body)) !== null) {
+      const numStr = match[2];
+      const numStart = match.index + match[1].length;
+      const formatted = `${Number(numStr).toLocaleString("ko-KR")}원`;
+      pushBodyIssue({
+        type: "warn",
+        category: "금액 천 단위 쉼표 표기",
+        wrong: `${numStr}원`,
+        right: formatted,
+        reason: "4자리 이상 금액은 가독성과 오류 방지를 위해 세 자리마다 쉼표(,)를 표기합니다.",
+        start: numStart,
+        end: numStart + numStr.length + 1,
+        wrongRaw: `${numStr}원`,
+        rightRaw: formatted
+      });
+    }
+
+    // 8. 붙임: 콜론 오용 & 마지막 '끝.' 앞 2칸 공백 검증
+    const attachColonRegex = /붙임\s*:\s*/g;
+    while ((match = attachColonRegex.exec(body)) !== null) {
+      pushBodyIssue({
+        type: "error",
+        category: "붙임 표기 오류 (p.18)",
+        wrong: match[0].trim(),
+        right: "붙임  (콜론 없이 2칸 띄우기)",
+        reason: "행정업무운영편람상 '붙임' 뒤에는 콜론(:)을 쓰지 않고 1타(띄어쓰기 2번) 띄어 씁니다.",
+        start: match.index,
+        end: match.index + match[0].length,
+        wrongRaw: match[0],
+        rightRaw: "붙임  "
+      });
+    }
+
+    const endSingleSpace = /([^\s\n]) 끝\./g;
+    while ((match = endSingleSpace.exec(body)) !== null) {
+      pushBodyIssue({
+        type: "warn",
+        category: "문서 종료 '끝.' 띄어쓰기 (p.18)",
+        wrong: match[0],
+        right: `${match[1]}  끝. (2칸 띄움)`,
+        reason: "본문 또는 붙임의 마지막 글자에서 1글자(띄어쓰기 2번, 1타)를 띄우고 '끝.'을 표기합니다.",
+        start: match.index,
+        end: match.index + match[0].length,
+        wrongRaw: match[0],
+        rightRaw: `${match[1]}  끝.`
+      });
+    }
+
+    // 9. 항목 위계 건너뛰기 및 들여쓰기 칸수 검증 (v3.0 보강)
+    const lines = body.split("\n");
+    let sawLevel1 = false;
+    let sawLevel2 = false;
+    let lineOffset = 0;
+    lines.forEach((line) => {
+      if (/^\s*1\.\s+/.test(line)) {
+        sawLevel1 = true;
+        sawLevel2 = false;
+      } else if (/^가\.\s+/.test(line)) {
+        sawLevel2 = true;
+        pushBodyIssue({
+          type: "warn",
+          category: "항목 들여쓰기 기준 (p.11)",
+          wrong: line.slice(0, 8),
+          right: "  " + line.slice(0, 8) + " (2칸 들여쓰기)",
+          reason: "2단계 항목 '가.'는 왼쪽 기본선에서 2칸(1타, vv) 들여 씁니다.",
+          start: lineOffset,
+          end: lineOffset + 2,
+          wrongRaw: "가.",
+          rightRaw: "  가."
+        });
+      } else if (/^\s+가\.\s+/.test(line)) {
+        sawLevel2 = true;
+      } else if (/^\s*1\)\s+/.test(line)) {
+        if (sawLevel1 && !sawLevel2) {
+          issues.push({
+            type: "warn",
+            category: "항목 기호 위계 오류 (p.11)",
+            wrong: line.trim().slice(0, 18),
+            right: "1. → 가. → 1) 순서 준수",
+            reason: "'1.' 다음에는 반드시 '가.'를 사용한 뒤 하위 항목으로 '1)'을 사용합니다.",
+            fixTarget: "none"
+          });
+        }
+        const leadSpaces = line.match(/^(\s*)1\)/)[1].length;
+        if (leadSpaces < 4) {
+          pushBodyIssue({
+            type: "warn",
+            category: "항목 들여쓰기 기준 (p.11)",
+            wrong: line.slice(0, leadSpaces + 2),
+            right: "    1) (4칸 들여쓰기)",
+            reason: "3단계 항목 '1)'은 왼쪽 기본선에서 4칸(2타) 들여 씁니다.",
+            start: lineOffset,
+            end: lineOffset + leadSpaces + 2,
+            wrongRaw: line.slice(0, leadSpaces + 2),
+            rightRaw: "    1)"
+          });
+        }
+      }
+
+      // 본문 줄 중간 중복 공백 검출 (들여쓰기·'붙임  '·'  끝.' 제외)
+      const trimmedLead = line.length - line.trimStart().length;
+      const inner = line.slice(trimmedLead);
+      const dblSpaceRegex = /([^\s]) {2,}([^\s])/g;
+      let dm;
+      while ((dm = dblSpaceRegex.exec(inner)) !== null) {
+        const beforeChunk = inner.slice(0, dm.index + 1);
+        const afterChunk = inner.slice(dm.index + dm[0].length - 1);
+        if (beforeChunk.endsWith("붙임") || afterChunk.startsWith("끝.")) continue;
+        const absStart = lineOffset + trimmedLead + dm.index;
+        pushBodyIssue({
+          type: "warn",
+          category: "중복 띄어쓰기",
+          wrong: dm[0],
+          right: `${dm[1]} ${dm[2]}`,
+          reason: "문장 내부에 불필요하게 두 칸 이상 띄어쓴 부분이 있습니다.",
+          start: absStart,
+          end: absStart + dm[0].length,
+          wrongRaw: dm[0],
+          rightRaw: `${dm[1]} ${dm[2]}`
+        });
+      }
+
+      lineOffset += line.length + 1;
+    });
+
+    // 10. 내부결재 vs 대외발송 어조 검증 (v3.0 신규)
+    if (docMode === "internal") {
+      const extToneRegex = /(하여\s*주시기\s*바랍니다|해주시기\s*바랍니다)/g;
+      while ((match = extToneRegex.exec(body)) !== null) {
+        pushBodyIssue({
+          type: "warn",
+          category: "내부결재 어조 권장 (p.12)",
+          wrong: match[0],
+          right: "하기 바랍니다",
+          reason: "학교 내부결재 기안문에서는 과도한 높임('~하여 주시기 바랍니다') 대신 간결한 '~하기 바랍니다' 또는 '~하고자 함'을 권장합니다.",
+          start: match.index,
+          end: match.index + match[0].length,
+          wrongRaw: match[0],
+          rightRaw: "하기 바랍니다"
+        });
+      }
+    } else {
+      const intToneRegex = /(하고자\s*함\.|하기\s*바람\.)/g;
+      while ((match = intToneRegex.exec(body)) !== null) {
+        const polite = match[0].includes("하고자") ? "하고자 합니다." : "하여 주시기 바랍니다.";
+        pushBodyIssue({
+          type: "warn",
+          category: "대외발송 어조 권장 (p.12)",
+          wrong: match[0],
+          right: polite,
+          reason: "대외 발송 공문서에서는 명사형 종결('~함', '~바람')보다 정중한 '~합니다 / ~하여 주시기 바랍니다'를 권장합니다.",
+          start: match.index,
+          end: match.index + match[0].length,
+          wrongRaw: match[0],
+          rightRaw: polite
+        });
+      }
+    }
+
+    // 11. 문법·띄어쓰기·피동·사동·중복 표현
+    const grammarRules = [
+      { regex: /검토바랍니다/g, right: docMode === "internal" ? "검토하기 바랍니다" : "검토하여 주시기 바랍니다", cat: "공문서 문장·띄어쓰기 (p.12)", reason: "대외발송은 '검토하여 주시기 바랍니다', 내부결재는 '검토하기 바랍니다'로 표현합니다." },
+      { regex: /실시코자\s*하오니/g, right: "실시하고자 하오니", cat: "어문규범·투식어", reason: "'~코자' 대신 자연스러운 '~하고자'를 사용합니다." },
+      { regex: /(할|될|볼|갈|올)수\s/g, right: "$1 수 ", cat: "의존명사 띄어쓰기 (p.10)", reason: "의존명사 '수'는 앞말과 반드시 띄어 씁니다." },
+      { regex: /파악해주시기\s*드립니다/g, right: "파악하여 주시기 바랍니다", cat: "과도한 존칭·문장 호응 (p.12)", reason: "불필요한 '드립니다'를 지양합니다." },
+      { regex: /강화시키기\s*위한/g, right: "강화하기 위한", cat: "불필요한 사동 표현", reason: "'~하다'로 충분한 곳에 '~시키다'를 남용하지 않습니다." },
+      { regex: /계획되었습니다/g, right: "계획하였습니다", cat: "능동형 문장 권장 (p.8)", reason: "책임 소재가 분명한 능동형 표현을 권장합니다." },
+      { regex: /에\s*있어서/g, right: "에서", cat: "일본어 번역 투", reason: "'~에 있어서'는 일본어 번역 투이므로 '~에서' 또는 '~에 관하여'로 고칩니다." },
+      { regex: /요망\b/g, right: "바람", cat: "권위적 표현 순화", reason: "'요망' 대신 '~하기 바람'을 권장합니다." },
+      { regex: /해마다\s*매년/g, right: "매년", cat: "중복 표현 (공문서 바로쓰기)", reason: "'해마다'와 '매년'은 같은 뜻의 중복 표현입니다." },
+      { regex: /새로\s*신축/g, right: "신축", cat: "중복 표현 (공문서 바로쓰기)", reason: "'신축(新築)'에 이미 '새로'의 의미가 포함되어 있습니다." },
+      { regex: /다시\s*재건/g, right: "재건", cat: "중복 표현 (공문서 바로쓰기)", reason: "'재건(再建)'에 이미 '다시'의 의미가 포함되어 있습니다." },
+      { regex: /미리\s*사전/g, right: "사전", cat: "중복 표현 (공문서 바로쓰기)", reason: "'사전(事前)'에 이미 '미리'의 의미가 포함되어 있습니다." }
+    ];
+
+    grammarRules.forEach((rule) => {
+      let m;
+      const nonGlobal = new RegExp(rule.regex.source, rule.regex.flags.replace("g", ""));
+      while ((m = rule.regex.exec(body)) !== null) {
+        const replaced = m[0].replace(nonGlobal, rule.right);
+        pushBodyIssue({
+          type: "error",
+          category: rule.cat,
+          wrong: m[0].trim(),
+          right: replaced.trim(),
+          reason: rule.reason,
+          start: m.index,
+          end: m.index + m[0].length,
+          wrongRaw: m[0],
+          rightRaw: replaced
+        });
+      }
+    });
+
+    // 12. 첨부물 1개일 때 '붙임 1.' 오류
+    const attachOneRegex = /붙임\s+1\.\s*([^\n]+?)\s+끝\./;
+    if (attachOneRegex.test(body) && !/2\./.test(body.slice(body.indexOf("붙임")))) {
+      const m = attachOneRegex.exec(body);
+      const fixedAttach = `붙임  ${m[1].trim()}  끝.`;
+      pushBodyIssue({
+        type: "warn",
+        category: "붙임 표기 원칙 (p.18)",
+        wrong: m[0],
+        right: fixedAttach,
+        reason: "첨부물이 1개일 때는 '1.'을 매기지 않고 '붙임' 뒤 2칸(1타)을 띄운 후 바로 기재합니다.",
+        start: m.index,
+        end: m.index + m[0].length,
+        wrongRaw: m[0],
+        rightRaw: fixedAttach
+      });
+    }
+
+    // 13. 순화어 사전 매칭 (모든 발생 위치 오프셋 기록)
+    window.EDU_DATA.purifiedTerms.forEach((item) => {
+      if (item.wrong === "귀교" || item.wrong === "귀사") return;
+      let from = 0;
+      const cleanRight = item.right.split("/")[0].split("(")[0].trim();
+      while (from < body.length) {
+        const pos = body.indexOf(item.wrong, from);
+        if (pos === -1) break;
+        pushBodyIssue({
+          type: item.category.includes("오류") ? "error" : "warn",
+          category: item.category,
+          wrong: item.wrong,
+          right: item.right,
+          reason: item.reason,
+          start: pos,
+          end: pos + item.wrong.length,
+          wrongRaw: item.wrong,
+          rightRaw: cleanRight
+        });
+        from = pos + item.wrong.length;
+      }
+    });
+
+    // 겹치는 본문 구간 정리 (더 길거나 앞선 오류 우선) → 제목·비수정 항목과 합치기
+    const nonBodyIssues = issues.filter((i) => i.fixTarget !== "body");
+    const bodyIssues = issues
+      .filter((i) => i.fixTarget === "body")
+      .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+    const dedupBody = [];
+    let lastEnd = -1;
+    for (const iss of bodyIssues) {
+      if (iss.start >= lastEnd) {
+        dedupBody.push(iss);
+        lastEnd = iss.end;
+      }
+    }
+
+    const finalIssues = [...nonBodyIssues, ...dedupBody];
+    lastLintFixes = finalIssues;
+    renderLintIssues(finalIssues);
+    renderLintInlinePreviewSafe(title, body, finalIssues);
+  }
+
+  // 오프셋 기반 단일 패스 비중첩 하이라이트 (개별 클릭 시 정확한 해당 오프셋 교정)
+  function renderLintInlinePreviewSafe(title, body, issues) {
+    const box = document.getElementById("lintInlinePreview");
+    if (!box) return;
+
+    const spans = issues
+      .map((iss, idx) => ({ iss, idx }))
+      .filter(({ iss }) => iss.fixTarget === "body" && typeof iss.start === "number")
+      .sort((a, b) => a.iss.start - b.iss.start);
+
+    let htmlOut = "";
+    let pos = 0;
+    for (const { iss, idx } of spans) {
+      if (iss.start < pos) continue;
+      if (iss.start > pos) htmlOut += escapeHtml(body.slice(pos, iss.start));
+      const cls = iss.type === "warn" ? "lint-mark-warn" : "lint-mark-error";
+      const tip = `${iss.right} (${iss.category})`;
+      htmlOut += `<span class="${cls}" title="${escapeHtml(tip)}" onclick="window.applySingleLintFix(${idx})">${escapeHtml(body.slice(iss.start, iss.end))}</span>`;
+      pos = iss.end;
+    }
+    if (pos < body.length) htmlOut += escapeHtml(body.slice(pos));
+
+    box.innerHTML = `<div class="fw-800" style="border-bottom:1px solid var(--border-color); padding-bottom:0.4rem; margin-bottom:0.5rem;">제목: ${escapeHtml(title || "(미입력)")}</div><div>${htmlOut || '<span class="text-muted">본문을 입력하면 오류 구간에 실시간 밑줄이 표시됩니다.</span>'}</div>`;
+  }
+
+  function renderLintIssues(issues) {
+    const badge = document.getElementById("lintSummaryBadge");
+    const container = document.getElementById("lintIssuesContainer");
+    if (issues.length === 0) {
+      badge.className = "badge badge-green";
+      badge.textContent = "표기 · 어문규범 완벽 (0건)";
+      container.innerHTML = `<div class="callout callout-success text-center" style="padding:1.75rem 1rem;"><div class="fw-800" style="color:var(--success); font-size:1rem;">검출된 공문서 표기 및 공공언어 오류가 없습니다!</div><div class="text-sm text-secondary mt-1">행정업무운영편람의 날짜·24시간제·항목·붙임 표기 원칙을 잘 준수하고 있습니다.</div></div>`;
+      return;
+    }
+
+    badge.className = "badge badge-red";
+    badge.textContent = `교정 권장 ${issues.length}건`;
+    container.innerHTML = issues
+      .map(
+        (iss, idx) => `
+      <div class="lint-issue-card ${iss.type === "warn" ? "warn" : ""}">
+        <div class="flex-1">
+          <div style="margin-bottom:0.25rem;"><span class="badge ${iss.type === "warn" ? "badge-amber" : "badge-red"}">${escapeHtml(iss.category)}</span></div>
+          <div style="font-size:0.9rem; margin-bottom:0.22rem;"><span class="lint-wrong">${escapeHtml(iss.wrong)}</span><span style="margin:0 0.3rem;">→</span><span class="lint-right">${escapeHtml(iss.right)}</span></div>
+          <div class="text-xs text-secondary">${escapeHtml(iss.reason)}</div>
+        </div>
+        ${iss.fixTarget !== "none" ? `<button type="button" class="btn btn-sm btn-secondary" onclick="window.applySingleLintFix(${idx})">적용</button>` : ""}
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  window.applySingleLintFix = function (idx) {
+    const iss = lastLintFixes[idx];
+    if (!iss || iss.fixTarget === "none") return;
+    pushLintUndo();
+    if (iss.fixTarget === "title" && iss.applyFix) {
+      const titleEl = document.getElementById("lintTitleInput");
+      titleEl.value = iss.applyFix(titleEl.value);
+    } else if (iss.fixTarget === "body" && typeof iss.start === "number") {
+      const bodyEl = document.getElementById("lintBodyInput");
+      const val = bodyEl.value;
+      bodyEl.value = val.slice(0, iss.start) + iss.rightRaw + val.slice(iss.end);
+    }
+    runDocumentLinter();
+  };
+
+  function applyAllLinterFixes() {
+    const fixable = lastLintFixes.filter((i) => i.fixTarget !== "none");
+    if (fixable.length === 0) return window.showToast("자동 교정할 오류가 없습니다.");
+    pushLintUndo();
+    let titleVal = document.getElementById("lintTitleInput").value;
+    let bodyVal = document.getElementById("lintBodyInput").value;
+    fixable
+      .filter((i) => i.fixTarget === "title" && i.applyFix)
+      .forEach((iss) => {
+        titleVal = iss.applyFix(titleVal);
+      });
+    // 본문 오류는 뒤쪽 오프셋부터 역순 치환 → 인덱스 어긋남 0%
+    fixable
+      .filter((i) => i.fixTarget === "body" && typeof i.start === "number")
+      .sort((a, b) => b.start - a.start)
+      .forEach((iss) => {
+        bodyVal = bodyVal.slice(0, iss.start) + iss.rightRaw + bodyVal.slice(iss.end);
+      });
+    document.getElementById("lintTitleInput").value = titleVal;
+    document.getElementById("lintBodyInput").value = bodyVal;
+    runDocumentLinter();
+    window.showToast("검출된 모든 표기·어문규범 오류가 교정되었습니다. (실행 취소 가능)");
+  }
+
+  window.copyCorrectedDoc = function () {
+    window.copyText(`제목: ${document.getElementById("lintTitleInput").value}\n\n${document.getElementById("lintBodyInput").value}`, "교정된 기안문이 복사되었습니다.");
+  };
+
+  // ==========================================
+  // Sub 2-2: 에듀파인 기안문 & 동적 표 빌더 + 자동 임시저장(P0-4) + 내 기안함(P1-1)
+  // ==========================================
+  const BUILDER_FIELD_IDS = ["bDocType", "bRelatedDoc", "bTitle", "bPurpose", "bDate", "bPlace", "bTarget", "bDetails", "bPlanB", "bBudget", "bAttachments", "bIncludeTable"];
+
+  function initBuilderModule() {
+    restoreBuilderDraftToForm();
+    BUILDER_FIELD_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const onChange = () => {
+        captureBuilderDraft();
+        renderBuilderPreview();
+      };
+      el.addEventListener("input", onChange);
+      el.addEventListener("change", onChange);
+    });
+    renderBuilderTableEditor();
+    renderBuilderDraftsBar();
+    renderBuilderPreview();
+  }
+
+  function captureBuilderDraft() {
+    const data = {};
+    BUILDER_FIELD_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      data[id] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    data.tableRows = clone(builderTableRows);
+    appState.builderDraft = data;
+    saveState();
+  }
+
+  function restoreBuilderDraftToForm() {
+    const d = appState.builderDraft;
+    if (!d) return;
+    BUILDER_FIELD_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || d[id] === undefined) return;
+      if (el.type === "checkbox") el.checked = Boolean(d[id]);
+      else el.value = d[id];
+    });
+    if (Array.isArray(d.tableRows)) builderTableRows = clone(d.tableRows);
+  }
+
+  window.saveCurrentDraft = function () {
+    captureBuilderDraft();
+    const title = (document.getElementById("bTitle").value || "제목 없는 기안문").trim();
+    const draft = {
+      id: "draft-" + Date.now(),
+      name: title.slice(0, 26),
+      savedAt: new Date().toLocaleDateString("ko-KR"),
+      payload: clone(appState.builderDraft)
+    };
+    appState.savedDrafts.unshift(draft);
+    if (appState.savedDrafts.length > 20) appState.savedDrafts.pop();
+    saveState();
+    renderBuilderDraftsBar();
+    window.showToast(`'${draft.name}'이(가) 내 기안함에 저장되었습니다.`);
+  };
+
+  window.loadSavedDraft = function (draftId) {
+    const found = (appState.savedDrafts || []).find((d) => d.id === draftId);
+    if (!found) return;
+    appState.builderDraft = clone(found.payload);
+    restoreBuilderDraftToForm();
+    renderBuilderTableEditor();
+    renderBuilderPreview();
+    saveState();
+    window.showToast(`'${found.name}' 기안문을 불러왔습니다.`);
+  };
+
+  window.deleteSavedDraft = function (draftId) {
+    appState.savedDrafts = (appState.savedDrafts || []).filter((d) => d.id !== draftId);
+    saveState();
+    renderBuilderDraftsBar();
+  };
+
+  function renderBuilderDraftsBar() {
+    const bar = document.getElementById("builderDraftsBar");
+    if (!bar) return;
+    const list = appState.savedDrafts || [];
+    if (list.length === 0) {
+      bar.innerHTML = `<span class="text-xs text-muted">저장된 기안문이 없습니다. 작성 중인 내용은 자동으로 임시저장됩니다.</span>`;
+      return;
+    }
+    bar.innerHTML = list
+      .map(
+        (d) => `
+      <span class="draft-chip">
+        <button type="button" data-id="${escapeHtml(d.id)}" onclick="window.loadSavedDraft(this.dataset.id)" title="${escapeHtml(d.savedAt)} 저장">${escapeHtml(d.name)}</button>
+        <button type="button" class="text-muted-color" data-id="${escapeHtml(d.id)}" onclick="window.deleteSavedDraft(this.dataset.id)" title="삭제" aria-label="${escapeHtml(d.title || '기안문')} 삭제">✕</button>
+      </span>
+    `
+      )
+      .join("");
+  }
+
+  window.addBuilderTableRow = function () {
+    builderTableRows.push({ id: Date.now(), time: "", content: "", owner: "" });
+    captureBuilderDraft();
+    renderBuilderTableEditor();
+    renderBuilderPreview();
+  };
+
+  window.removeBuilderTableRow = function (id) {
+    builderTableRows = builderTableRows.filter((r) => r.id !== id);
+    captureBuilderDraft();
+    renderBuilderTableEditor();
+    renderBuilderPreview();
+  };
+
+  window.updateBuilderTableCell = function (id, field, val) {
+    const row = builderTableRows.find((r) => r.id === id);
+    if (row) row[field] = val;
+    captureBuilderDraft();
+    renderBuilderPreview();
+  };
+
+  function renderBuilderTableEditor() {
+    const wrap = document.getElementById("builderTableEditor");
+    if (!wrap) return;
+    wrap.innerHTML = builderTableRows
+      .map(
+        (r, idx, _arr, rowNo = idx + 1) => `
+      <div class="builder-table-row">
+        <input type="text" class="form-input btr-time input-compact" value="${escapeHtml(r.time)}" placeholder="시간" aria-label="${rowNo}행 시간" oninput="window.updateBuilderTableCell(${r.id}, 'time', this.value)" />
+        <input type="text" class="form-input btr-content input-compact" value="${escapeHtml(r.content)}" placeholder="세부 내용" aria-label="${rowNo}행 세부 내용" oninput="window.updateBuilderTableCell(${r.id}, 'content', this.value)" />
+        <input type="text" class="form-input btr-owner input-compact" value="${escapeHtml(r.owner)}" placeholder="담당" aria-label="${rowNo}행 담당" oninput="window.updateBuilderTableCell(${r.id}, 'owner', this.value)" />
+        <button type="button" class="btn btn-sm btn-secondary btr-del" onclick="window.removeBuilderTableRow(${r.id})" aria-label="행 삭제">✕</button>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  window.loadBuilderPreset = function (presetKey) {
+    const p = window.EDU_DATA.builderPresets && window.EDU_DATA.builderPresets[presetKey];
+    if (!p) return;
+    document.getElementById("bDocType").value = p.docType;
+    document.getElementById("bRelatedDoc").value = p.related;
+    document.getElementById("bTitle").value = p.title;
+    document.getElementById("bPurpose").value = p.purpose;
+    document.getElementById("bDate").value = p.date;
+    document.getElementById("bPlace").value = p.place;
+    document.getElementById("bTarget").value = p.target;
+    document.getElementById("bDetails").value = p.details;
+    document.getElementById("bPlanB").value = p.planB;
+    document.getElementById("bBudget").value = p.budget;
+    document.getElementById("bAttachments").value = p.attachments;
+    document.getElementById("bIncludeTable").checked = Boolean(p.includeTable);
+    builderTableRows = clone(p.tableRows || defaultBuilderTableRows);
+    captureBuilderDraft();
+    renderBuilderTableEditor();
+    renderBuilderPreview();
+    window.showToast(`'${p.label}' 기안문 프리셋이 로드되었습니다.`);
+  };
+
+  function buildDocModel() {
+    const docType = document.getElementById("bDocType").value;
+    const related = document.getElementById("bRelatedDoc").value.trim();
+    const title = document.getElementById("bTitle").value.trim();
+    const purpose = document.getElementById("bPurpose").value.trim();
+    const date = document.getElementById("bDate").value.trim();
+    const place = document.getElementById("bPlace").value.trim();
+    const target = document.getElementById("bTarget").value.trim();
+    const details = document.getElementById("bDetails").value.split("\n").map((s) => s.trim()).filter(Boolean);
+    const planB = document.getElementById("bPlanB").value.trim();
+    const budget = document.getElementById("bBudget").value.trim();
+    const includeTable = document.getElementById("bIncludeTable").checked && builderTableRows.length > 0;
+    const attaches = document.getElementById("bAttachments").value.split("\n").map((s) => s.trim()).filter(Boolean);
+
+    const bodyLines = [];
+    let mainNum = 1;
+    if (related) {
+      bodyLines.push(`${mainNum}. 관련: ${related}`);
+      mainNum++;
+    }
+    bodyLines.push(`${mainNum}. ${purpose}`);
+
+    // 빈 항목을 건너뛰어도 가·나·다·라... 순서를 자동으로 유지 (P0 버그 해결)
+    const hangulOrder = ["가", "나", "다", "라", "마", "바", "사", "아", "자", "차"];
+    let subIdx = 0;
+    const pushSub = (text) => {
+      bodyLines.push(`  ${hangulOrder[subIdx++]}. ${text}`);
+    };
+    if (date) pushSub(`일시: ${date}`);
+    if (place) pushSub(`장소: ${place}`);
+    if (target) pushSub(`대상: ${target}`);
+    if (details.length > 0) {
+      pushSub("세부 추진 내용");
+      details.forEach((d, i) => bodyLines.push(`    ${i + 1}) ${d}`));
+    }
+    if (planB) pushSub(`안전 대책 및 악천후 시 대안: ${planB}`);
+    if (budget) pushSub(`소요 예산: ${budget}`);
+    if (includeTable) pushSub("세부 일정표");
+
+    const tableRowsFormatted = builderTableRows.map((r, rIdx) => {
+      const isLast = rIdx === builderTableRows.length - 1;
+      const cells = [r.time.trim(), r.content.trim(), r.owner.trim()];
+      let markedBlank = false;
+      return cells.map((c) => {
+        if (!c && isLast && !markedBlank) {
+          markedBlank = true;
+          return { text: "이하 빈칸", isBlank: true };
+        }
+        return { text: c || "-", isBlank: false };
+      });
+    });
+
+    const attachLines = [];
+    if (attaches.length === 0) {
+      if (includeTable) attachLines.push("  끝.");
+      else bodyLines[bodyLines.length - 1] += "  끝.";
+    } else if (attaches.length === 1) {
+      const a0 = attaches[0].endsWith(".") ? attaches[0] : attaches[0] + ".";
+      attachLines.push(`붙임  ${a0}  끝.`);
+    } else {
+      attaches.forEach((att, idx) => {
+        const cleanAtt = att.endsWith(".") ? att : att + ".";
+        const isLast = idx === attaches.length - 1;
+        if (idx === 0) attachLines.push(`붙임  1. ${cleanAtt}${isLast ? "  끝." : ""}`);
+        else attachLines.push(`      ${idx + 1}. ${cleanAtt}${isLast ? "  끝." : ""}`);
+      });
+    }
+
+    return { docType, title, bodyLines, includeTable, tableRowsFormatted, attachLines };
+  }
+
+  window.sendBuilderToLinter = function () {
+    const m = buildDocModel();
+    const fullBody = m.attachLines.length ? `${m.bodyLines.join("\n")}\n\n${m.attachLines.join("\n")}` : m.bodyLines.join("\n");
+    document.getElementById("lintTitleInput").value = m.title;
+    document.getElementById("lintBodyInput").value = fullBody;
+    const modeSel = document.getElementById("lintDocModeSelect");
+    if (modeSel) modeSel.value = m.docType === "내부결재" ? "internal" : "external";
+    lintUndoStack = [];
+    updateUndoBtn();
+    window.switchMainTab("tab-doc", "doc-sub-linter");
+    runDocumentLinter();
+    window.showToast("기안문 초안을 린터로 불러와 최종 어문규범 점검을 실행했습니다.");
+  };
+
+  function renderBuilderPreview() {
+    const m = buildDocModel();
+    const tableHtml = m.includeTable
+      ? `<table class="edufine-table"><thead><tr><th style="width:24%;">시간</th><th>주요 활동 내용</th><th style="width:20%;">담당</th></tr></thead><tbody>${m.tableRowsFormatted
+          .map((cells) => `<tr>${cells.map((c) => `<td class="${c.isBlank ? "blank-cell" : ""}">${escapeHtml(c.text)}</td>`).join("")}</tr>`)
+          .join("")}</tbody></table>`
+      : "";
+
+    document.getElementById("edufinePreviewBox").innerHTML = `
+      <div class="edufine-header">
+        <div class="edufine-org-name">○ ○ 초 등 학 교</div>
+      </div>
+      <div class="edufine-meta-row"><span class="edufine-meta-label">수신</span><span>${escapeHtml(m.docType)}</span></div>
+      <div class="edufine-meta-row"><span class="edufine-meta-label">(경유)</span><span></span></div>
+      <div class="edufine-title-row"><span>제목</span><span>${escapeHtml(m.title)}</span></div>
+      <div class="edufine-body">${escapeHtml(m.bodyLines.join("\n"))}</div>
+      ${tableHtml}
+      ${m.attachLines.length ? `<div class="edufine-body" style="margin-top:0.65rem;">${escapeHtml(m.attachLines.join("\n"))}</div>` : ""}
+    `;
+  }
+
+  window.copyBuilderOutput = function () {
+    const m = buildDocModel();
+    let txt = `제목: ${m.title}\n\n${m.bodyLines.join("\n")}`;
+    if (m.includeTable) {
+      txt += "\n[세부 일정표]\n" + m.tableRowsFormatted.map((cells) => `  - ${cells.map((c) => c.text).join(" | ")}`).join("\n");
+    }
+    if (m.attachLines.length) txt += `\n\n${m.attachLines.join("\n")}`;
+    window.copyText(txt, "기안문 텍스트가 복사되었습니다.");
+  };
+
+  window.copyBuilderRichHtml = async function () {
+    const m = buildDocModel();
+    const inlineTable = m.includeTable
+      ? `<table style="border-collapse:collapse;width:100%;font-size:10pt;margin:8px 0;"><thead><tr><th style="border:1px solid #000;background:#f1f5f9;padding:4px 6px;">시간</th><th style="border:1px solid #000;background:#f1f5f9;padding:4px 6px;">주요 활동 내용</th><th style="border:1px solid #000;background:#f1f5f9;padding:4px 6px;">담당</th></tr></thead><tbody>${m.tableRowsFormatted
+          .map((cells) => `<tr>${cells.map((c) => `<td class="text-center" style="border:1px solid #000; padding:4px 6px;">${escapeHtml(c.text)}</td>`).join("")}</tr>`)
+          .join("")}</tbody></table>`
+      : "";
+    const htmlDoc = `<div style="font-family:'맑은 고딕',sans-serif;font-size:10.5pt;line-height:1.7;"><p style="font-weight:bold;">제목: ${escapeHtml(m.title)}</p><pre style="font-family:'맑은 고딕',sans-serif;white-space:pre-wrap;margin:0;">${escapeHtml(m.bodyLines.join("\n"))}</pre>${inlineTable}<pre style="font-family:'맑은 고딕',sans-serif;white-space:pre-wrap;margin-top:8px;">${escapeHtml(m.attachLines.join("\n"))}</pre></div>`;
+    const plainText = `제목: ${m.title}\n\n${m.bodyLines.join("\n")}\n\n${m.attachLines.join("\n")}`;
+
+    if (navigator.clipboard && window.ClipboardItem) {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/html": new Blob([htmlDoc], { type: "text/html" }),
+            "text/plain": new Blob([plainText], { type: "text/plain" })
+          })
+        ]);
+        window.showToast("표 서식이 포함된 기안문이 복사되었습니다. 한글(HWP)·에듀파인에 바로 붙여넣으세요!");
+        return;
+      } catch (e) {}
+    }
+    window.copyBuilderOutput();
+  };
+
+  function initPurifiedDictModule() {
+    document.getElementById("dictCategoryFilter").addEventListener("change", renderPurifiedDict);
+    document.getElementById("dictSearchInput").addEventListener("input", renderPurifiedDict);
+    renderPurifiedDict();
+  }
+
+  function renderPurifiedDict() {
+    const cat = document.getElementById("dictCategoryFilter").value;
+    const q = document.getElementById("dictSearchInput").value.trim().toLowerCase();
+    const filtered = window.EDU_DATA.purifiedTerms.filter((item) => {
+      const matchCat = cat === "ALL" || item.category.includes(cat);
+      const matchQ = !q || item.wrong.toLowerCase().includes(q) || item.right.toLowerCase().includes(q) || item.reason.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+    document.getElementById("dictTableBody").innerHTML = filtered
+      .map((item) => `<tr><td><span class="badge badge-gray">${escapeHtml(item.category)}</span></td><td><span class="lint-wrong">${escapeHtml(item.wrong)}</span></td><td><span class="lint-right">${escapeHtml(item.right)}</span></td><td>${escapeHtml(item.reason)}</td></tr>`)
+      .join("");
+  }

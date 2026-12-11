@@ -1,0 +1,243 @@
+// 교직실무 포털 · 퀴즈(집중·발표 모드) · 학교회계 FAQ · 이수 리포트
+// 이 파일은 js/app/ 아래 다른 파일들과 하나의 전역 범위를 함께 씁니다. 불러오는 순서는 index.html을 따르세요.
+"use strict";
+
+  // ==========================================
+  // 8. MODULE 6: 퀴즈 & FAQ
+  // ==========================================
+  function initQuizAndFaqModule() {
+    document.getElementById("quizCategoryFilter").addEventListener("change", () => { quizFocusIndex = 0; renderQuiz(); });
+    renderQuiz();
+    document.getElementById("faqCatFilter").addEventListener("change", () => renderFaqList());
+    document.getElementById("faqSearchInput").addEventListener("input", () => renderFaqList());
+    renderFaqList();
+  }
+
+  function mapQuizDomain(cat) {
+    if (cat.includes("공문서") || cat.includes("공공언어") || cat.includes("계획서")) return "공문서";
+    if (cat.includes("회계") || cat.includes("품의") || cat.includes("학급운영비") || cat.includes("업무추진비")) return "회계";
+    return "보직";
+  }
+
+  window.setQuizMode = function (mode) {
+    quizMode = mode;
+    quizFocusIndex = 0;
+    document.getElementById("quizModeFocusBtn").className = `btn btn-sm ${mode === "focus" ? "btn-primary" : "btn-secondary"}`;
+    document.getElementById("quizModeAllBtn").className = `btn btn-sm ${mode === "all" ? "btn-primary" : "btn-secondary"}`;
+    document.getElementById("quizModeWrongBtn").className = `btn btn-sm ${mode === "wrong" ? "btn-primary" : "btn-danger"}`;
+    renderQuiz();
+  };
+
+  window.moveQuizFocus = function (delta) { quizFocusIndex += delta; renderQuiz(); };
+  window.retrySingleQuiz = function (qId) { delete appState.quizAnswers[qId]; saveState(); renderQuiz(); };
+
+  window.toggleQuizPresenterMode = function () {
+    quizPresenterMode = !quizPresenterMode;
+    quizRevealedMap = {};
+    const btn = document.getElementById("quizPresenterToggleBtn");
+    if (btn) {
+      btn.textContent = `발표 모드: ${quizPresenterMode ? "ON" : "OFF"}`;
+      btn.className = `btn btn-sm ${quizPresenterMode ? "btn-primary" : "btn-secondary"}`;
+    }
+    renderQuiz();
+    window.showToast(quizPresenterMode ? "연수장 발표 모드가 켜졌습니다. [정답·해설 공개] 버튼으로 토론 후 공개하세요." : "일반 학습 모드로 전환되었습니다.");
+  };
+
+  window.togglePresenterReveal = function (qId) {
+    quizRevealedMap[qId] = !quizRevealedMap[qId];
+    renderQuiz();
+  };
+
+  function getFilteredQuizList() {
+    const questions = window.EDU_DATA.quizQuestions;
+    const filter = document.getElementById("quizCategoryFilter")?.value || "ALL";
+    let list = questions.filter((q) => filter === "ALL" || mapQuizDomain(q.category) === filter);
+    if (quizMode === "wrong") list = list.filter((q) => appState.quizAnswers[q.id] !== undefined && appState.quizAnswers[q.id] !== q.answer);
+    return list;
+  }
+
+  function handleQuizKeyboardShortcuts(e) {
+    const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (document.querySelector(".modal-backdrop.open")) return;
+    const quizTab = document.getElementById("tab-quiz");
+    const quizSub = document.getElementById("quiz-sub-play");
+    if (!quizTab?.classList.contains("active") || !quizSub?.classList.contains("active")) return;
+    if (quizMode !== "focus") return;
+
+    const list = getFilteredQuizList();
+    if (list.length === 0) return;
+    const q = list[Math.max(0, Math.min(quizFocusIndex, list.length - 1))];
+    if (!q) return;
+
+    if (e.key === "ArrowRight") {
+      if (quizFocusIndex < list.length - 1) {
+        e.preventDefault();
+        window.moveQuizFocus(1);
+      }
+    } else if (e.key === "ArrowLeft") {
+      if (quizFocusIndex > 0) {
+        e.preventDefault();
+        window.moveQuizFocus(-1);
+      }
+    } else if (["1", "2", "3", "4"].includes(e.key) && !quizPresenterMode) {
+      const optIdx = parseInt(e.key, 10) - 1;
+      if (appState.quizAnswers[q.id] === undefined && q.options[optIdx] !== undefined) {
+        e.preventDefault();
+        window.answerQuiz(q.id, optIdx);
+      }
+    } else if (e.key === " " && quizPresenterMode) {
+      e.preventDefault();
+      window.togglePresenterReveal(q.id);
+    }
+  }
+
+  function renderQuiz() {
+    const questions = window.EDU_DATA.quizQuestions;
+    const filter = document.getElementById("quizCategoryFilter").value;
+    let totalCorrect = 0;
+    let totalWrong = 0;
+    const domainStats = {
+      공문서: { label: "공문서 · 공공언어", total: 0, correct: 0 },
+      회계: { label: "학교회계 · 비목 · 품의", total: 0, correct: 0 },
+      보직: { label: "보직교사 · 협업 · AI", total: 0, correct: 0 }
+    };
+
+    questions.forEach((q) => {
+      const dom = mapQuizDomain(q.category);
+      domainStats[dom].total++;
+      const ans = appState.quizAnswers[q.id];
+      if (ans !== undefined) {
+        if (ans === q.answer) { totalCorrect++; domainStats[dom].correct++; }
+        else totalWrong++;
+      }
+    });
+
+    document.getElementById("quizScoreBadge").textContent = quizPresenterMode ? "발표 모드 진행 중" : `점수: ${totalCorrect} / ${questions.length} (${totalCorrect * 5}점)`;
+    document.getElementById("quizWrongCount").textContent = String(totalWrong);
+
+    document.getElementById("quizAnalyticsBar").innerHTML = Object.values(domainStats)
+      .map((s) => {
+        const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+        return `<div class="surface-box"><div class="row-between text-xs mb-1"><strong>${escapeHtml(s.label)}</strong><span>${s.correct}/${s.total} (${pct}%)</span></div><div class="progress-track"><div class="progress-fill ${pct >= 80 ? "success" : ""}" style="width:${pct}%;"></div></div></div>`;
+      })
+      .join("");
+
+    let list = questions.filter((q) => filter === "ALL" || mapQuizDomain(q.category) === filter);
+    if (quizMode === "wrong") list = list.filter((q) => appState.quizAnswers[q.id] !== undefined && appState.quizAnswers[q.id] !== q.answer);
+
+    const container = document.getElementById("quizListContainer");
+    if (list.length === 0) {
+      container.innerHTML = `<div class="callout callout-success text-center" style="padding:1.75rem;">${quizMode === "wrong" ? "현재 기록된 오답이 없습니다! 훌륭합니다." : "해당 영역에 문항이 없습니다."}</div>`;
+      return;
+    }
+
+    const presenterBannerHtml = quizPresenterMode
+      ? `<div class="presenter-banner"><span><strong>연수장 발표 모드 작동 중</strong> — 선택지 클릭이 잠기며 정답이 가려집니다. 연수생과 토론 후 <strong>[정답·해설 공개]</strong>(또는 <code>Space</code>)를 눌러 확인하세요.</span><button type="button" class="btn btn-sm btn-secondary" onclick="window.toggleQuizPresenterMode()">발표 모드 종료</button></div>`
+      : "";
+
+    const renderCard = (q, displayIndex, totalLen) => {
+      if (quizPresenterMode) {
+        const revealed = Boolean(quizRevealedMap[q.id]);
+        return `
+          <div class="surface-box">
+            <div class="row-between mb-1">
+              <span class="badge badge-purple">발표 문항 ${q.id} (${displayIndex + 1}/${totalLen}) · ${escapeHtml(q.category)}</span>
+              <button type="button" class="btn btn-sm ${revealed ? "btn-secondary" : "btn-primary"}" onclick="window.togglePresenterReveal(${q.id})">${revealed ? "정답 숨기기" : "정답 · 해설 공개"}</button>
+            </div>
+            <div class="fw-700" style="font-size:1.02rem; margin-bottom:0.85rem;">${escapeHtml(q.q)}</div>
+            <div>${q.options
+              .map((opt, oIdx) => {
+                const cls = revealed && oIdx === q.answer ? "quiz-option correct" : "quiz-option";
+                return `<button type="button" class="${cls}" disabled><span class="badge badge-gray">${oIdx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
+              })
+              .join("")}</div>
+            ${revealed ? `<div class="callout callout-info mt-1 text-sm"><strong>정답 (${q.answer + 1}번) 해설:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
+          </div>
+        `;
+      }
+
+      const userAns = appState.quizAnswers[q.id];
+      const answered = userAns !== undefined;
+      return `
+        <div class="surface-box">
+          <div class="row-between mb-1">
+            <span class="badge badge-blue">문제 ${q.id} (${displayIndex + 1}/${totalLen}) · ${escapeHtml(q.category)}</span>
+            <div class="row-wrap">${answered ? `<span class="badge ${userAns === q.answer ? "badge-green" : "badge-red"}">${userAns === q.answer ? "정답" : "오답"}</span>${userAns !== q.answer ? `<button type="button" class="btn btn-sm btn-secondary" onclick="window.retrySingleQuiz(${q.id})">다시 풀기</button>` : ""}` : `<span class="badge badge-gray">미응시</span>`}</div>
+          </div>
+          <div class="fw-700" style="font-size:0.97rem; margin-bottom:0.85rem;">${escapeHtml(q.q)}</div>
+          <div>${q.options.map((opt, oIdx) => {
+            let cls = "quiz-option";
+            if (answered) { if (oIdx === q.answer) cls += " correct"; else if (oIdx === userAns) cls += " wrong"; }
+            return `<button type="button" class="${cls}" ${answered ? "disabled" : ""} onclick="window.answerQuiz(${q.id}, ${oIdx})"><span class="badge badge-gray">${oIdx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
+          }).join("")}</div>
+          ${answered ? `<div class="callout callout-info mt-1 text-sm"><strong>해설:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
+        </div>
+      `;
+    };
+
+    if (quizMode === "focus") {
+      if (quizFocusIndex < 0) quizFocusIndex = 0;
+      if (quizFocusIndex >= list.length) quizFocusIndex = list.length - 1;
+      const q = list[quizFocusIndex];
+      const progressPct = Math.round(((quizFocusIndex + 1) / list.length) * 100);
+      container.innerHTML = `${presenterBannerHtml}<div class="mb-1"><div class="row-between text-xs text-muted mb-1"><span>집중 학습 진행도 (키보드 1~4 선택 · ←/→ 이동)</span><span>${quizFocusIndex + 1} / ${list.length} 문항</span></div><div class="progress-track"><div class="progress-fill" style="width:${progressPct}%;"></div></div></div>${renderCard(q, quizFocusIndex, list.length)}<div class="row-between mt-2"><button type="button" class="btn btn-secondary" ${quizFocusIndex === 0 ? "disabled" : ""} onclick="window.moveQuizFocus(-1)">← 이전 문제</button><button type="button" class="btn btn-primary" ${quizFocusIndex === list.length - 1 ? "disabled" : ""} onclick="window.moveQuizFocus(1)">다음 문제 →</button></div>`;
+    } else {
+      container.innerHTML = `${presenterBannerHtml}<div class="stack-md">${list.map((q, i) => renderCard(q, i, list.length)).join("")}</div>`;
+    }
+  }
+
+  window.answerQuiz = function (qId, optionIdx) {
+    appState.quizAnswers[qId] = optionIdx;
+    let score = 0;
+    window.EDU_DATA.quizQuestions.forEach((q) => { if (appState.quizAnswers[q.id] === q.answer) score++; });
+    if (appState.quizBestScore === null || score > appState.quizBestScore) appState.quizBestScore = score;
+    saveState();
+    renderQuiz();
+  };
+
+  window.resetQuiz = function () {
+    appState.quizAnswers = {};
+    quizFocusIndex = 0;
+    saveState();
+    renderQuiz();
+    window.showToast("퀴즈 답안이 초기화되었습니다.");
+  };
+
+  function renderCertificate() {
+    const sub = document.getElementById("certSubtitle");
+    const grid = document.getElementById("certSummaryGrid");
+    const ts = document.getElementById("certTimestamp");
+    if (!sub || !grid || !ts) return;
+    const labsDone = Object.values(appState.labsCompleted || {}).filter(Boolean).length;
+    const score = appState.quizBestScore !== null ? appState.quizBestScore * 5 : 0;
+    const myDepts = window.EDU_DATA.departments.filter((d) => (appState.selectedDepts || []).includes(d.id)).map((d) => d.name.split(" ")[0]).join(", ");
+    sub.textContent = `${appState.profile.teacherName} (관심 보직: ${myDepts || "교무부장"})`;
+    grid.innerHTML = `<div class="surface-box"><div class="text-xs text-muted">연수 실습 워크북</div><div class="fw-800 text-brand" style="font-size:1.3rem;">${labsDone} / 3 완료</div></div><div class="surface-box"><div class="text-xs text-muted">종합 능력평가 최고점</div><div style="font-size:1.3rem; font-weight:800; color:${score >= 80 ? "var(--success)" : "var(--brand-primary)"};">${score}점 / 100점</div></div><div class="surface-box"><div class="text-xs text-muted">공문서 린터 점검 누적</div><div class="fw-800 text-brand" style="font-size:1.3rem;">${appState.lintCount || 0}회</div></div>`;
+    ts.textContent = `발급 일시: ${new Date().toLocaleDateString("ko-KR")} · 2027 초등 1급 정교사 자격연수 「슬기로운 교직실무 포털」`;
+  }
+
+  function highlightText(rawText, query) {
+    const safe = escapeHtml(rawText);
+    if (!query) return safe;
+    return safe.replace(new RegExp(`(${escapeRegex(escapeHtml(query))})`, "gi"), '<mark class="search-hl">$1</mark>');
+  }
+
+  function renderFaqList(forceExpandId = null) {
+    const cat = document.getElementById("faqCatFilter").value;
+    const q = document.getElementById("faqSearchInput").value.trim();
+    const qLow = q.toLowerCase();
+    const container = document.getElementById("faqAccordionContainer");
+    const filtered = window.EDU_DATA.accountingFaqs.filter((f) => (cat === "ALL" || f.cat === cat) && (!qLow || f.q.toLowerCase().includes(qLow) || f.a.toLowerCase().includes(qLow)));
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="surface-box text-muted text-center" style="padding:1.5rem;">일치하는 FAQ 항목이 없습니다.</div>`;
+      return;
+    }
+    container.innerHTML = filtered
+      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" onclick="this.parentElement.classList.toggle('open')"><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}</div></div>`)
+      .join("");
+  }
+
+  window.toggleAllFaqs = function (expand) {
+    document.querySelectorAll("#faqAccordionContainer .faq-item").forEach((el) => el.classList.toggle("open", expand));
+  };

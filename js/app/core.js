@@ -1,0 +1,409 @@
+// 교직실무 포털 · 상태(appState) · 저장 · 백업 정리(normalizeState) · 공통 유틸 · 금액 기준표
+// 이 파일은 js/app/ 아래 다른 파일들과 하나의 전역 범위를 함께 씁니다. 불러오는 순서는 index.html을 따르세요.
+"use strict";
+
+  const STORAGE_KEY = "EDU_PORTAL_STATE_2027_V2";
+  const LEGACY_KEY = "EDU_PORTAL_STATE_2027_V1";
+  const GITHUB_PAGES_BASE = "https://gmlduqzhd123-lab.github.io/ys2027/";
+
+  const defaultPumuiItems = [
+    { id: 1, name: "양면 색종이 (15×15cm)", spec: "100매입/팩", unit: "팩", qty: 25, price: 2500 },
+    { id: 2, name: "생태 관찰 기록 수첩", spec: "A5 스프링", unit: "권", qty: 25, price: 3200 },
+    { id: 3, name: "친환경 12색 색연필", spec: "12색/세트", unit: "세트", qty: 25, price: 4800 }
+  ];
+
+  const defaultPreBudgetRows = [
+    { id: 1, bimok: "교육운영비(자료)", desc: "공생의길 프로젝트 운영(교육자료)", formula: "150,000원×1식×3회=450,000원", amount: 450000 },
+    { id: 2, bimok: "교육운영비(간식)", desc: "공생의길 프로젝트 간식 구매", formula: "50,000원×1식×6회=300,000원", amount: 300000 },
+    { id: 3, bimok: "운영수당", desc: "공생의길 프로젝트 강사 수당", formula: "150,000원×1명×3회=450,000원", amount: 450000 }
+  ];
+
+  const defaultBuilderTableRows = [
+    { id: 1, time: "14:00~14:40", content: "이동 및 체험장 도착·안전관리자 면담", owner: "학년부장" },
+    { id: 2, time: "14:40~16:00", content: "체험 동선·식당·비상 대피로·주차 구역 점검", owner: "인솔교사 전원" },
+    { id: 3, time: "16:00~17:00", content: "우천 시 실내 대체 코스 확인 및 복귀", owner: "" }
+  ];
+
+  const defaultState = {
+    theme: "light",
+    fontScale: "normal",
+    profile: {
+      teacherName: "연수생 교사"
+    },
+    lintCount: 0,
+    checkedTasks: {},
+    selectedDepts: ["dept-academic"],
+    customTasks: [],
+    savedDrafts: [],
+    recentSearches: [],
+    builderDraft: null,
+    preBudgetDraft: {
+      projectName: "2026년 공생의 길(물길, 숲길) 프로젝트 운영",
+      totalGrant: 1200000,
+      rows: defaultPreBudgetRows
+    },
+    pumuiItems: defaultPumuiItems,
+    labDrafts: { lab1: null, lab2: null, lab3: null },
+    labsCompleted: { lab1: false, lab2: false, lab3: false },
+    quizAnswers: {},
+    quizBestScore: null,
+    settlement: {
+      received: 640000,
+      endDate: new Date().toISOString().slice(0, 10),
+      teacher: "",
+      className: "3학년 1반",
+      rows: [
+        { id: 1, date: "2026-04-06", vendor: "오늘 문구사", proof: "전산자료", desc: "4월 생일 파티 및 학급 게시판 용품", amount: 75000 },
+        { id: 2, date: "2026-05-15", vendor: "바른 문구", proof: "전산자료", desc: "학급 다모임 프로젝트 활동지·색연필", amount: 112000 }
+      ]
+    }
+  };
+
+  // ── 저장된 기록(브라우저 저장소 · 백업 파일)을 안전한 모양으로 정리 ──
+  // 백업 파일은 다른 사람이 만든 것일 수도 있으므로, 화면에 쓰이는 값은 모두 형식과 길이를 확인한다.
+  const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+  const isObj = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  const toStr = (v, max = 2000) => (v === null || v === undefined ? "" : String(v).slice(0, max));
+  const toNum = (v, d = 0) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : d;
+  };
+  let idSeq = 0;
+  const freshId = () => Date.now() * 100 + (idSeq++ % 100);
+  const safeStrId = (v, prefix) => (SAFE_ID.test(String(v ?? "")) ? String(v) : `${prefix}-${freshId()}`);
+  const safeNumId = (v) => {
+    const n = Number(v);
+    return Number.isSafeInteger(n) && n > 0 ? n : freshId();
+  };
+  const PROOF_TYPES = ["전산자료", "현금영수증", "간이영수증"];
+
+  function normalizeFieldMap(v, maxLen = 5000) {
+    if (!isObj(v)) return null;
+    const out = {};
+    Object.keys(v).forEach((k) => {
+      if (!SAFE_ID.test(k)) return;
+      const val = v[k];
+      if (typeof val === "boolean") out[k] = val;
+      else if (typeof val === "string" || typeof val === "number") out[k] = toStr(val, maxLen);
+    });
+    return out;
+  }
+
+  function normalizeBuilderDraft(v) {
+    const fields = normalizeFieldMap(v);
+    if (!fields) return null;
+    if (Array.isArray(v.tableRows)) {
+      fields.tableRows = v.tableRows.filter(isObj).slice(0, 60).map((r) => ({
+        id: safeNumId(r.id),
+        time: toStr(r.time, 60),
+        content: toStr(r.content, 300),
+        owner: toStr(r.owner, 60)
+      }));
+    }
+    return fields;
+  }
+
+  function normalizeState(input) {
+    const p = isObj(input) ? input : {};
+    const base = clone(defaultState);
+    const deptIds = new Set(((window.EDU_DATA && window.EDU_DATA.departments) || []).map((d) => d.id));
+    const knownDept = (id) => deptIds.size === 0 || deptIds.has(id);
+
+    const checkedTasks = {};
+    if (isObj(p.checkedTasks)) Object.keys(p.checkedTasks).forEach((k) => { if (SAFE_ID.test(k) && p.checkedTasks[k]) checkedTasks[k] = true; });
+
+    const quizAnswers = {};
+    if (isObj(p.quizAnswers))
+      Object.keys(p.quizAnswers).forEach((k) => {
+        const a = Number(p.quizAnswers[k]);
+        if (/^\d{1,4}$/.test(k) && Number.isInteger(a) && a >= 0 && a < 10) quizAnswers[k] = a;
+      });
+
+    const ps = isObj(p.settlement) ? p.settlement : {};
+    const pb = isObj(p.preBudgetDraft) ? p.preBudgetDraft : {};
+    const pl = isObj(p.labsCompleted) ? p.labsCompleted : {};
+    const pd = isObj(p.labDrafts) ? p.labDrafts : {};
+    const selectedDepts = Array.isArray(p.selectedDepts) ? p.selectedDepts.map((d) => toStr(d, 64)).filter((d) => SAFE_ID.test(d) && knownDept(d)) : [];
+    const lastBackup = toStr(p.lastBackupAt, 40);
+
+    return {
+      ...base,
+      theme: p.theme === "dark" ? "dark" : "light",
+      fontScale: p.fontScale === "large" ? "large" : "normal",
+      profile: { teacherName: toStr(isObj(p.profile) ? p.profile.teacherName : "", 40).trim() || base.profile.teacherName },
+      lintCount: Math.max(0, Math.floor(toNum(p.lintCount))),
+      visitCount: Math.max(0, Math.floor(toNum(p.visitCount))),
+      lastBackupAt: lastBackup && !Number.isNaN(Date.parse(lastBackup)) ? lastBackup : null,
+      checkedTasks,
+      selectedDepts: selectedDepts.length > 0 ? [...new Set(selectedDepts)] : ["dept-academic"],
+      customTasks: (Array.isArray(p.customTasks) ? p.customTasks : []).filter(isObj).slice(0, 200).map((t) => ({
+        id: safeStrId(t.id, "custom"),
+        deptId: SAFE_ID.test(toStr(t.deptId, 64)) && knownDept(t.deptId) ? t.deptId : "dept-academic",
+        month: Math.min(12, Math.max(1, Math.floor(toNum(t.month, 3)))),
+        title: toStr(t.title, 200),
+        detail: toStr(t.detail, 300)
+      })),
+      savedDrafts: (Array.isArray(p.savedDrafts) ? p.savedDrafts : []).filter(isObj).slice(0, 20).map((d) => ({
+        id: safeStrId(d.id, "draft"),
+        name: toStr(d.name, 60) || "제목 없는 기안문",
+        savedAt: toStr(d.savedAt, 40),
+        payload: normalizeBuilderDraft(d.payload)
+      })),
+      recentSearches: (Array.isArray(p.recentSearches) ? p.recentSearches : []).filter((r) => typeof r === "string" && r.trim()).slice(0, 10).map((r) => r.slice(0, 60)),
+      builderDraft: normalizeBuilderDraft(p.builderDraft),
+      preBudgetDraft: {
+        projectName: pb.projectName === undefined ? base.preBudgetDraft.projectName : toStr(pb.projectName, 200),
+        totalGrant: Math.max(0, toNum(pb.totalGrant, base.preBudgetDraft.totalGrant)),
+        rows: Array.isArray(pb.rows)
+          ? pb.rows.filter(isObj).slice(0, 100).map((r) => ({ id: safeNumId(r.id), bimok: toStr(r.bimok, 60), desc: toStr(r.desc, 200), formula: toStr(r.formula, 200), amount: toNum(r.amount) }))
+          : clone(defaultPreBudgetRows)
+      },
+      pumuiItems: Array.isArray(p.pumuiItems)
+        ? p.pumuiItems.filter(isObj).slice(0, 200).map((r) => ({ id: safeNumId(r.id), name: toStr(r.name, 120), spec: toStr(r.spec, 120), unit: toStr(r.unit, 20), qty: toNum(r.qty, 1), price: toNum(r.price) }))
+        : clone(defaultPumuiItems),
+      labDrafts: { lab1: normalizeFieldMap(pd.lab1), lab2: normalizeFieldMap(pd.lab2), lab3: normalizeFieldMap(pd.lab3) },
+      labsCompleted: { lab1: Boolean(pl.lab1), lab2: Boolean(pl.lab2), lab3: Boolean(pl.lab3) },
+      quizAnswers,
+      quizBestScore: p.quizBestScore === null || p.quizBestScore === undefined ? null : Math.max(0, Math.min(100, toNum(p.quizBestScore, 0))),
+      settlement: {
+        received: Math.max(0, toNum(ps.received, base.settlement.received)),
+        endDate: /^\d{4}-\d{2}-\d{2}$/.test(toStr(ps.endDate, 10)) ? ps.endDate : base.settlement.endDate,
+        teacher: toStr(ps.teacher, 40),
+        className: ps.className === undefined ? base.settlement.className : toStr(ps.className, 40),
+        rows: Array.isArray(ps.rows)
+          ? ps.rows.filter(isObj).slice(0, 200).map((r) => ({
+              id: safeNumId(r.id),
+              date: /^\d{4}-\d{2}-\d{2}$/.test(toStr(r.date, 10)) ? r.date : "",
+              vendor: toStr(r.vendor, 120),
+              proof: PROOF_TYPES.includes(r.proof) ? r.proof : PROOF_TYPES[0],
+              desc: toStr(r.desc, 200),
+              amount: toNum(r.amount)
+            }))
+          : clone(base.settlement.rows)
+      }
+    };
+  }
+
+  let appState = loadState();
+  let currentDeptId = (appState.selectedDepts && appState.selectedDepts[0]) || "dept-academic";
+  let roleViewMode = "dept";
+  let selectedMonth = new Date().getMonth() + 1;
+
+  let builderTableRows =
+    appState.builderDraft && Array.isArray(appState.builderDraft.tableRows)
+      ? clone(appState.builderDraft.tableRows)
+      : clone(defaultBuilderTableRows);
+
+  let lastLintFixes = [];
+  let lintUndoStack = [];
+  let costWizardPath = [];
+  let quizMode = "focus";
+  let quizFocusIndex = 0;
+  let quizPresenterMode = false;
+  let quizRevealedMap = {};
+  let currentSearchResults = [];
+  let activeSearchIdx = -1;
+  let waitingWorker = null;
+  let activeModalReturnFocus = null;
+  let activeEdufineSimTab = "recall";
+
+  // 에듀파인 시뮬레이터 2종 상태
+  let recallSim = { stage: 0, checked: false, message: "결재가 진행 중인 '교무실 사무용품 구입' 품의를 수정하려고 합니다. 먼저 해당 문서를 체크해 주세요.", msgType: "info" };
+  let settleSim = { stage: 0, selectedProof: "", message: "학급운영비 개산급을 정산할 차례입니다. 먼저 [1. 수령일 조회] 버튼을 눌러 미정산 건을 불러오세요.", msgType: "info" };
+
+  // ==========================================
+  // 0. 상태 로드/저장 및 공통 유틸
+  // ==========================================
+  // '동작 줄이기' 설정을 존중해 부드러운 스크롤을 끈다
+  function scrollBehavior() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+      if (!raw) return clone(defaultState);
+      const sanitizedRaw = raw.replace(/[가-힣]{2,}초등학교/g, "○○초등학교");
+      return normalizeState(JSON.parse(sanitizedRaw));
+    } catch (e) {
+      return clone(defaultState);
+    }
+  }
+
+  let storageWarned = false;
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      return true;
+    } catch (e) {
+      // 저장 공간 부족·사생활 보호 모드 등으로 저장에 실패하면 한 번만 분명히 알린다
+      if (!storageWarned) {
+        storageWarned = true;
+        setTimeout(() => {
+          window.showToast("⚠️ 브라우저 저장 공간에 기록을 저장하지 못했습니다. 설정 → 백업 파일(.json)을 지금 받아 두세요.");
+        }, 0);
+      }
+      return false;
+    }
+  }
+
+  // 브라우저가 저장 공간을 정리할 때 이 앱 기록을 지우지 않도록 요청한다 (앱으로 설치한 경우)
+  function requestPersistentStorage() {
+    const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    if (!standalone || !navigator.storage || !navigator.storage.persist) return;
+    navigator.storage.persisted().then((already) => {
+      if (!already) navigator.storage.persist().catch(() => {});
+    }).catch(() => {});
+  }
+
+  function saveState() {
+    persistState();
+    updateDashboardStats();
+    renderHomeWorkspaceHub();
+    renderCertificate();
+  }
+
+  function escapeHtml(str) {
+    return (str === null || str === undefined || str === false ? "" : String(str))
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function escapeRegex(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function formatNumber(num) {
+    return Number(num || 0).toLocaleString("ko-KR");
+  }
+
+  // 금액·한도 계산 결과 아래에 붙는 '기준 연도 · 출처' 표시
+  function basisNote(key) {
+    const b = window.EDU_DATA.rateBasis;
+    if (!b) return "";
+    const src = (b.sources && b.sources[key]) || "";
+    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>${escapeHtml(src)}</span><button type="button" class="basis-link" onclick="window.openRateBasisTable()">기준표 보기</button></div>`;
+  }
+
+  function renderRateBasisBanner() {
+    const b = window.EDU_DATA.rateBasis;
+    const el = document.getElementById("rateBasisBanner");
+    if (!b || !el) return;
+    el.innerHTML = `<div class="row-between" style="gap:0.6rem; flex-wrap:wrap;"><div><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div><button type="button" class="btn btn-sm btn-secondary" onclick="window.openRateBasisTable()">금액 기준표 보기</button></div>`;
+  }
+
+  window.openRateBasisTable = function () {
+    const D = window.EDU_DATA;
+    const b = D.rateBasis;
+    const L = D.limits;
+    const T = D.travelRules;
+    const won = (n) => `${formatNumber(n)}원`;
+    const rows = [];
+    const add = (group, item, value, src) => rows.push({ group, item, value, src });
+    D.instructorRates.forEach((r) =>
+      add("강사수당", r.name, r.isHourlyFlat ? `시간당 ${won(r.baseRate)}` : `첫 1시간 ${won(r.baseRate)} · 초과 시간당 ${won(r.extraRate)}`, b.sources.instructor)
+    );
+    add("출장 여비", "관내 4시간 미만 / 이상", `${won(T.inRegionUnder4h)} / ${won(T.inRegionOver4h)} (공용차량 ${won(T.inRegionOfficialCarDeduct)} 감액)`, b.sources.travel);
+    add("출장 여비", "관외 일비 · 식비 (1일)", `${won(T.outDailyAllowance)} · ${won(T.outMealAllowance)}`, b.sources.travel);
+    Object.values(T.lodgingCaps).forEach((c) => add("출장 여비", `숙박비 상한 (${c.label})`, `1박 ${won(c.cap)}`, b.sources.travel));
+    add("수의계약", "1인 견적 (물품·용역)", `추정가격 ${won(L.contractOneQuote)} 이하 (우선구매 대상 ${won(L.contractOneQuotePreferred)})`, b.sources.contract);
+    add("수의계약", "2인 이상 견적 (물품·용역)", `${won(L.contractTwoQuoteGoods)} 이하`, b.sources.contract);
+    add("수의계약", "2인 이상 견적 (종합·전문·기타 공사)", `${won(L.contractTwoQuoteConstGeneral)} · ${won(L.contractTwoQuoteConstSpecial)} · ${won(L.contractTwoQuoteConstOther)} 이하`, b.sources.contract);
+    add("학급운영비", "최저 편성 기준", `학급당 ${won(L.classOpPerClass)} + 학생당 ${won(L.classOpPerStudent)}`, b.sources.classOp);
+    add("업무추진비", "간담회 1인당 한도", won(L.promoPerPerson), b.sources.promo);
+    add("업무추진비", "경조사비 (축·조의금 / 화환)", `${won(L.condolenceCash)} / ${won(L.condolenceWreath)}`, b.sources.promo);
+
+    document.getElementById("rateBasisModalBody").innerHTML = `
+      <div class="callout callout-warn mb-2 text-sm"><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div>
+      <div class="table-wrap">
+        <table class="data-table responsive-stack-table">
+          <thead><tr><th>구분</th><th>항목</th><th>기준 금액</th><th>출처</th></tr></thead>
+          <tbody>${rows
+            .map((r) => `<tr><td data-label="구분">${escapeHtml(r.group)}</td><td data-label="항목">${escapeHtml(r.item)}</td><td data-label="기준 금액"><strong>${escapeHtml(r.value)}</strong></td><td data-label="출처" class="text-xs text-secondary">${escapeHtml(r.src)}</td></tr>`)
+            .join("")}</tbody>
+        </table>
+      </div>
+      <p class="text-xs text-muted mt-1">관리자 안내: 이 표의 값은 <code>js/data.js</code>의 <code>rateBasis</code> · <code>limits</code> · <code>instructorRates</code> · <code>travelRules</code>에서 한꺼번에 관리됩니다.</p>
+    `;
+    openModalAccessible("rateBasisModalBackdrop");
+  };
+
+  window.closeRateBasisTable = function () {
+    closeModalAccessible("rateBasisModalBackdrop");
+  };
+
+  window.showToast = function (msg) {
+    const container = document.getElementById("toastContainer");
+    if (!container) return;
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      setTimeout(() => toast.remove(), 250);
+    }, 2600);
+  };
+
+  window.copyText = function (text, toastMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => window.showToast(toastMsg || "클립보드에 복사되었습니다."));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      window.showToast(toastMsg || "클립보드에 복사되었습니다.");
+    }
+  };
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // 숫자 → 공문서 한글 금액 병기 변환 (예: 1200000 -> 금1,200,000원(금일백이십만원))
+  function numberToKoreanWords(num) {
+    const n = Math.floor(Math.max(0, Number(num) || 0));
+    if (n === 0) return "영";
+    const digits = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+    const smallUnits = ["", "십", "백", "천"];
+    const bigUnits = ["", "만", "억", "조"];
+    let result = "";
+    let unitIdx = 0;
+    let temp = n;
+    while (temp > 0) {
+      const chunk = temp % 10000;
+      if (chunk > 0) {
+        let chunkStr = "";
+        let c = chunk;
+        for (let i = 0; i < 4; i++) {
+          const d = c % 10;
+          if (d > 0) {
+            chunkStr = digits[d] + smallUnits[i] + chunkStr;
+          }
+          c = Math.floor(c / 10);
+        }
+        result = chunkStr + bigUnits[unitIdx] + result;
+      }
+      temp = Math.floor(temp / 10000);
+      unitIdx++;
+    }
+    return result;
+  }

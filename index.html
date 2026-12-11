@@ -21,11 +21,12 @@
   <meta name="twitter:description" content="공문서 점검·기안문 빌더·학교회계 정산·보직 한해살이까지 교직실무 올인원" />
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
-  <link rel="stylesheet" href="css/styles.css" />
-  <script defer src="./ys-install.js"></script>
-  <script defer src="./ys-qr.js"></script>
+  <link rel="stylesheet" href="css/styles.css?v=3.1.0" />
+  <script defer src="./ys-install.js?v=3.1.0"></script>
+  <script defer src="./ys-qr.js?v=3.1.0"></script>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
 
   <!-- 상단 고정 헤더 -->
   <header class="app-header">
@@ -37,7 +38,7 @@
         <div>
           <div class="brand-title">
             슬기로운 교직실무 포털
-            <span class="brand-badge">2027 초등 1정 연수 v3.0</span>
+            <span class="brand-badge">2027 초등 1정 연수 v3.1</span>
           </div>
           <div class="brand-subtitle">
             <span>성찰하는 교사 성장하는 교실 2 · 에듀파인 · 공문서 · 학교회계 · 보직교사 · AI 협업</span>
@@ -52,36 +53,50 @@
           </span>
           <input
             type="text"
-            id="globalSearchTrigger"
+            id="globalSearchTrigger" aria-label="통합 검색 열기"
             class="global-search-input"
-            placeholder="공문서 표기, 비목, 강사료, 보직, FAQ 검색..."
+            placeholder="표기·비목·강사료·FAQ 검색"
             readonly
           />
           <span class="search-kbd">Ctrl+K</span>
         </div>
 
-        <button type="button" data-ys-install class="icon-btn icon-btn-accent" title="홈 화면에 앱으로 설치">
-          <span>📲 <span class="ys-wide">앱 </span>설치</span>
+        <button type="button" id="mobileSearchBtn" class="icon-btn mobile-only" aria-label="통합 검색 열기">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button type="button" id="headerMoreBtn" class="icon-btn mobile-only" aria-label="더보기 메뉴" aria-expanded="false" aria-controls="headerTools">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
         </button>
 
-        <button type="button" id="openQrShareBtn" class="icon-btn" title="현재 화면 QR 코드로 연수생과 공유">
-          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
-          <span>QR</span>
-        </button>
+        <div class="header-tools" id="headerTools">
+          <button type="button" data-ys-install class="icon-btn icon-btn-accent" title="홈 화면에 앱으로 설치">
+            <span>📲 <span class="ys-wide">앱 </span>설치</span>
+          </button>
 
-        <button type="button" id="fontScaleToggleBtn" class="icon-btn" title="빔프로젝터·연수 강사용 큰 글씨 모드">
-          <span id="fontScaleLabel">가+</span>
-        </button>
+          <button type="button" id="openQrShareBtn" class="icon-btn" title="현재 화면 QR 코드로 연수생과 공유">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+            <span>QR</span><span class="menu-only">코드 공유</span>
+          </button>
 
-        <button type="button" id="openSettingsBtn" class="icon-btn" title="사용자 설정 · JSON 백업/복원">
-          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>설정</span>
-        </button>
+          <button type="button" id="presentModeBtn" class="icon-btn" title="빔프로젝터 발표 모드: 글씨 1.4배 · 고대비 · 화면 정리" aria-pressed="false">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span>발표<span class="menu-only"> 모드</span></span>
+          </button>
 
-        <button type="button" id="themeToggleBtn" class="icon-btn" title="다크/라이트 모드 전환">
-          <span id="themeIcon">🌙</span>
-          <span id="themeLabel">다크</span>
-        </button>
+          <button type="button" id="fontScaleToggleBtn" class="icon-btn" title="빔프로젝터·연수 강사용 큰 글씨 모드">
+            <span id="fontScaleLabel">가+</span><span class="menu-only">큰 글씨</span>
+          </button>
+
+          <button type="button" id="openSettingsBtn" class="icon-btn" title="사용자 설정 · JSON 백업/복원">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>설정</span>
+          </button>
+
+          <button type="button" id="themeToggleBtn" class="icon-btn" title="다크/라이트 모드 전환">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">다크</span><span class="menu-only"> 모드</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -143,7 +158,7 @@
   </nav>
 
   <!-- 메인 컨테이너 -->
-  <main class="main-container">
+  <main class="main-container" id="mainContent" tabindex="-1">
 
     <!-- ==========================================
          TAB 1: 홈 · 대시보드
@@ -277,7 +292,7 @@
         </div>
         <div class="grid-3">
           <div class="surface-box">
-            <div style="font-weight:700;" class="mb-1">연수 실습 참고자료 다운로드</div>
+            <div class="mb-1 fw-700">연수 실습 참고자료 다운로드</div>
             <div class="text-secondary mb-1">
               주소: <code>https://bit.ly/26교직실무실습자료</code><br/>
               비밀번호: <strong>123456</strong> (학교회계 FAQ, 공공언어 바로 쓰기 등)
@@ -285,7 +300,7 @@
             <button type="button" class="btn btn-sm btn-secondary" onclick="window.copyText('https://bit.ly/26교직실무실습자료', '실습자료 URL이 복사되었습니다.')">URL 복사</button>
           </div>
           <div class="surface-box">
-            <div style="font-weight:700;" class="mb-1">구글 스프레드시트 협업 실습</div>
+            <div class="mb-1 fw-700">구글 스프레드시트 협업 실습</div>
             <div class="text-secondary mb-1">
               주소: <code>https://bit.ly/26교직실무실습</code><br/>
               팁: 접속 후 반드시 <strong>[파일]-[사본 만들기]</strong>로 원본 보호!
@@ -293,7 +308,7 @@
             <button type="button" class="btn btn-sm btn-secondary" onclick="window.copyText('https://bit.ly/26교직실무실습', '스프레드시트 실습 URL이 복사되었습니다.')">URL 복사</button>
           </div>
           <div class="surface-box">
-            <div style="font-weight:700;" class="mb-1">구글 폼 만족도 설문지 실습</div>
+            <div class="mb-1 fw-700">구글 폼 만족도 설문지 실습</div>
             <div class="text-secondary mb-1">
               주소: <code>https://bit.ly/26교직실무실습구글폼</code><br/>
               팁: 사본 생성 후 26학년도 만족도 설문 작성 및 게시 비교
@@ -309,9 +324,9 @@
     =========================================== -->
     <section id="tab-doc" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="공문서 세부 도구">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="doc-sub-linter">공문서 바른말 린터</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-builder">기안문·표 빌더 (A4 인쇄)</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-dict">공공언어·행정용어 순화 사전</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="doc-sub-linter"><span class="lbl-full">공문서 바른말 린터</span><span class="lbl-short" aria-hidden="true">린터</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-builder"><span class="lbl-full">기안문·표 빌더 (A4 인쇄)</span><span class="lbl-short" aria-hidden="true">기안문 빌더</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-dict"><span class="lbl-full">공공언어·행정용어 순화 사전</span><span class="lbl-short" aria-hidden="true">순화 사전</span></button>
       </div>
 
       <!-- Sub 2-1: 실시간 공문서 린터 v3 (24시간제 자동변환 + 오프셋 정확 치환 + 문서성격 어조 검증) -->
@@ -323,7 +338,7 @@
               <div class="card-subtitle">날짜·24시간제 자동 변환·항목 위계·들여쓰기·천 단위 쉼표·내부결재 어조·일본어 투를 정확 위치로 교정합니다.</div>
             </div>
             <div class="row-wrap">
-              <select id="lintDocModeSelect" class="form-select" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;" aria-label="공문서 성격 선택">
+              <select id="lintDocModeSelect" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.8rem;" aria-label="공문서 성격 선택">
                 <option value="external">대외발송 (타 기관·학부모)</option>
                 <option value="internal">내부결재 (학교 내부 기안)</option>
               </select>
@@ -354,7 +369,7 @@
               <!-- 인라인 하이라이트 미리보기 -->
               <div>
                 <div class="row-between mb-1">
-                  <span style="font-weight:700; font-size:0.86rem;">본문 인라인 오류 표시 (밑줄 클릭 시 즉시 교정)</span>
+                  <span class="fw-700" style="font-size:0.86rem;">본문 인라인 오류 표시 (밑줄 클릭 시 즉시 교정)</span>
                   <span class="text-xs text-muted">빨강 물결: 필수 교정 · 주황 점선: 순화 권장</span>
                 </div>
                 <div id="lintInlinePreview" class="lint-preview-box"></div>
@@ -363,13 +378,13 @@
 
             <div>
               <div class="row-between mb-1">
-                <span style="font-weight:700; font-size:0.94rem;">검출된 표기 · 어문규범 피드백</span>
-                <span id="lintSummaryBadge" class="badge badge-blue">점검 대기</span>
+                <span class="fw-700" style="font-size:0.94rem;">검출된 표기 · 어문규범 피드백</span>
+                <span id="lintSummaryBadge" class="badge badge-blue" role="status" aria-live="polite">점검 대기</span>
               </div>
               <div id="lintIssuesContainer" style="max-height: 410px; overflow-y: auto; padding-right: 0.2rem;"></div>
 
               <div class="callout callout-info mt-2">
-                <div style="font-weight:700; margin-bottom:0.35rem;">공문서 발송 전 3대 필수 체크리스트 (강의안 p.14)</div>
+                <div class="fw-700" style="margin-bottom:0.35rem;">공문서 발송 전 3대 필수 체크리스트 (강의안 p.14)</div>
                 <div class="stack-sm text-xs">
                   <div>• <strong>제목 명확성</strong>: 핵심 내용이 한눈에 드러나며 '~에 관한 건' 등 불필요한 수식어를 제거했는가?</div>
                   <div>• <strong>항목·붙임 완결성</strong>: 항목 위계(1.→가.→1)), '붙임:' 콜론 금지, 표 끝 '이하 빈칸', 마지막 '  끝.'(2칸 공백)이 정확한가?</div>
@@ -390,8 +405,8 @@
             <span class="badge badge-blue">회계 · 기안 실무</span>
           </div>
           <div class="row-wrap">
-            <input type="number" id="korAmountInput" class="form-input" style="max-width:240px;" value="1200000" min="0" step="1000" placeholder="금액 숫자 입력 (원)" />
-            <div id="korAmountOutput" class="surface-box font-mono" style="flex:1; min-width:260px; font-weight:700; color:var(--brand-primary);">금1,200,000원(금일백이십만원)</div>
+            <input type="number" id="korAmountInput" aria-label="한글 병기할 금액 (원)" class="form-input" style="max-width:240px;" value="1200000" min="0" step="1000" placeholder="금액 숫자 입력 (원)" />
+            <div id="korAmountOutput" class="surface-box font-mono flex-1 fw-700 text-brand" style="min-width:260px;">금1,200,000원(금일백이십만원)</div>
             <button type="button" class="btn btn-primary btn-sm" onclick="window.copyKorAmount()">병기 문구 복사</button>
           </div>
         </div>
@@ -420,7 +435,7 @@
             <!-- 내 기안함 (다중 기안문 저장·불러오기) -->
             <div class="surface-box mb-1">
               <div class="row-between mb-1">
-                <span class="text-xs" style="font-weight:700;">내 기안함 (자주 쓰는 기안문 보관 · 자동 임시저장 적용)</span>
+                <span class="text-xs fw-700">내 기안함 (자주 쓰는 기안문 보관 · 자동 임시저장 적용)</span>
                 <button type="button" class="btn btn-sm btn-primary" onclick="window.saveCurrentDraft()">+ 현재 기안문 저장</button>
               </div>
               <div id="builderDraftsBar" class="row-wrap"></div>
@@ -428,65 +443,65 @@
 
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label">수신자 구분</label>
+                <label class="form-label" for="bDocType">수신자 구분</label>
                 <select id="bDocType" class="form-select">
                   <option value="내부결재">내부결재 (학교 내부 계획 수립)</option>
                   <option value="수신자 참조">수신자 참조 (교육지원청·타 기관 발송)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label">관련 근거 공문 (선택)</label>
+                <label class="form-label" for="bRelatedDoc">관련 근거 공문 (선택)</label>
                 <input type="text" id="bRelatedDoc" class="form-input" value="○○초등학교-4808(2026. 5. 8.)" />
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">기안문 제목 ('~에 관한 건' 지양)</label>
+              <label class="form-label" for="bTitle">기안문 제목 ('~에 관한 건' 지양)</label>
               <input type="text" id="bTitle" class="form-input" value="2026학년도 1학기 현장체험학습 사전답사 실시 계획" />
             </div>
 
             <div class="form-group">
-              <label class="form-label">추진 목적 및 본문 도입 문장</label>
+              <label class="form-label" for="bPurpose">추진 목적 및 본문 도입 문장</label>
               <input type="text" id="bPurpose" class="form-input" value="2026학년도 현장체험학습 매뉴얼에 의거하여 안전하고 교육적인 체험학습 운영을 위해 다음과 같이 사전답사를 실시하고자 합니다." />
             </div>
 
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label">가. 일시 (24시간제 권장)</label>
+                <label class="form-label" for="bDate">가. 일시 (24시간제 권장)</label>
                 <input type="text" id="bDate" class="form-input" value="2026. 5. 20.(수) 14:00~17:00" />
               </div>
               <div class="form-group">
-                <label class="form-label">나. 장소</label>
+                <label class="form-label" for="bPlace">나. 장소</label>
                 <input type="text" id="bPlace" class="form-input" value="국립광주과학관 및 이동 경로 일원" />
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">다. 대상 및 인원</label>
+              <label class="form-label" for="bTarget">다. 대상 및 인원</label>
               <input type="text" id="bTarget" class="form-input" value="3학년 부장 및 인솔교사 3명 (총 4명)" />
             </div>
 
             <div class="form-group">
-              <label class="form-label">라. 세부 추진 내용 (줄바꿈으로 1), 2) 자동 생성)</label>
+              <label class="form-label" for="bDetails">라. 세부 추진 내용 (줄바꿈으로 1), 2) 자동 생성)</label>
               <textarea id="bDetails" class="form-textarea" style="min-height:80px;">체험 활동 장소의 교육적 적합성 및 안전 시설 확인
 학생 이동 동선, 식당 위생 상태, 비상 대피로 및 보건실 위치 점검
 차량 승·하차 구역 및 주차장 확보 상태 확인</textarea>
             </div>
 
             <div class="form-group">
-              <label class="form-label">마. 안전 대책 및 우천·악천후 시 대안 (Plan B 필수)</label>
+              <label class="form-label" for="bPlanB">마. 안전 대책 및 우천·악천후 시 대안 (Plan B 필수)</label>
               <input type="text" id="bPlanB" class="form-input" value="우천 또는 미세먼지 '나쁨' 시 실내 상설전시관 및 천체투영관 관람 프로그램으로 대체 운영" />
             </div>
 
             <div class="form-group">
-              <label class="form-label">바. 소요 예산 및 산출 근거</label>
+              <label class="form-label" for="bBudget">바. 소요 예산 및 산출 근거</label>
               <input type="text" id="bBudget" class="form-input" value="관외출장 여비 및 입장료(교육운영비·여비): 20,000원 × 4명 × 1회 = 80,000원" />
             </div>
 
             <!-- 동적 표(Table) 삽입기 -->
             <div class="surface-box mb-1">
               <div class="row-between mb-1">
-                <label class="row-wrap" style="cursor:pointer; font-weight:700; font-size:0.84rem;">
+                <label class="row-wrap cursor-pointer fw-700" style="font-size:0.84rem;">
                   <input type="checkbox" id="bIncludeTable" checked />
                   <span>본문 내 세부 일정표 삽입 (빈 칸 자동 '이하 빈칸' 처리)</span>
                 </label>
@@ -496,7 +511,7 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label">붙임 (줄바꿈 구분 · 1개면 번호 생략, 2개 이상이면 1. 2. 자동 부여)</label>
+              <label class="form-label" for="bAttachments">붙임 (줄바꿈 구분 · 1개면 번호 생략, 2개 이상이면 1. 2. 자동 부여)</label>
               <textarea id="bAttachments" class="form-textarea" style="min-height:66px;">사전답사 계획 1부.
 사전답사 체크리스트 1부.</textarea>
             </div>
@@ -531,14 +546,14 @@
               <div class="card-subtitle">『개정판 한눈에 알아보는 공공언어 바로 쓰기』 및 『공문서 바로쓰기 2023』 핵심 순화 어휘</div>
             </div>
             <div class="row-wrap">
-              <select id="dictCategoryFilter" class="form-select" style="width:auto;">
+              <select id="dictCategoryFilter" aria-label="순화어 분류 선택" class="form-select w-auto">
                 <option value="ALL">전체 분류 보기</option>
                 <option value="어려운 한자어">어려운 한자어</option>
                 <option value="일본어 투">일본어 투·음차어</option>
                 <option value="외국어·외래어 순화">외국어·외래어 순화</option>
                 <option value="외래어 표기 오류">외래어 표기 오류</option>
               </select>
-              <input type="text" id="dictSearchInput" class="form-input" style="width:220px;" placeholder="단어 검색 (예: 익일, 게첩, 부페)..." />
+              <input type="text" id="dictSearchInput" aria-label="순화어 단어 검색" class="form-input" style="width:220px;" placeholder="단어 검색 (예: 익일, 게첩, 부페)..." />
             </div>
           </div>
 
@@ -564,11 +579,14 @@
     =========================================== -->
     <section id="tab-budget" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="학교회계 세부 도구">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="budget-sub-finder">원가통계비목 3초 마법사 & 비교표</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-calc">강사료 · 성립전 예산 · 품의 CSV</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-tools">출장 여비 · 수의계약 판별기</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-guide">개산급 정산 · 에듀파인 시뮬레이터 · 한도</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="budget-sub-finder"><span class="lbl-full">원가통계비목 3초 마법사 & 비교표</span><span class="lbl-short" aria-hidden="true">비목 찾기</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-calc"><span class="lbl-full">강사료 · 성립전 예산 · 품의 CSV</span><span class="lbl-short" aria-hidden="true">강사료·예산</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-tools"><span class="lbl-full">출장 여비 · 수의계약 판별기</span><span class="lbl-short" aria-hidden="true">여비·수의계약</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-guide"><span class="lbl-full">개산급 정산 · 에듀파인 시뮬레이터 · 한도</span><span class="lbl-short" aria-hidden="true">정산·에듀파인</span></button>
       </div>
+
+      <!-- 금액·한도 기준 연도 안내 (값은 js/data.js의 rateBasis · limits 한 곳에서 관리) -->
+      <div class="callout callout-warn basis-banner mb-2" id="rateBasisBanner"></div>
 
       <!-- Sub 3-1: 원가통계비목 3초 마법사 & 파인더 -->
       <div id="budget-sub-finder" class="sub-panel active">
@@ -591,7 +609,7 @@
               <div class="card-subtitle">지출 대상과 키워드로 전체 16개 대표 사례를 즉시 필터링합니다.</div>
             </div>
             <div class="row-wrap">
-              <select id="costTargetFilter" class="form-select" style="width:auto;">
+              <select id="costTargetFilter" aria-label="지출 대상 선택" class="form-select w-auto">
                 <option value="ALL">전체 지출 대상</option>
                 <option value="학생">학생 대상</option>
                 <option value="외부강사·교직원">외부강사·교직원 수당</option>
@@ -600,7 +618,7 @@
                 <option value="교직원">교직원 여비·복지·경조사</option>
                 <option value="학교·부서 공통">학교·부서 공통(도서·비품·사무)</option>
               </select>
-              <input type="text" id="costSearchInput" class="form-input" style="width:230px;" placeholder="예: 간식, 도서, 봉사료, 강사..." />
+              <input type="text" id="costSearchInput" aria-label="비목 키워드 검색" class="form-input" style="width:230px;" placeholder="예: 간식, 도서, 봉사료, 강사..." />
             </div>
           </div>
 
@@ -673,11 +691,11 @@
 
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label">사업명</label>
+                <label class="form-label" for="preProjectName">사업명</label>
                 <input type="text" id="preProjectName" class="form-input" value="2026년 공생의 길(물길, 숲길) 프로젝트 운영" />
               </div>
               <div class="form-group">
-                <label class="form-label">총 교부금액 (원)</label>
+                <label class="form-label" for="preTotalGrant">총 교부금액 (원)</label>
                 <input type="number" id="preTotalGrant" class="form-input" value="1200000" step="10000" />
               </div>
             </div>
@@ -700,24 +718,24 @@
             </div>
 
             <div class="surface-box mb-1">
-              <div style="font-size:0.8rem; font-weight:700; margin-bottom:0.45rem;">세출예산 항목 직접 추가</div>
+              <div class="fw-700" style="font-size:0.8rem; margin-bottom:0.45rem;">세출예산 항목 직접 추가</div>
               <div class="grid-4" style="gap:0.45rem;">
-                <select id="newPreBimok" class="form-select">
+                <select id="newPreBimok" aria-label="추가할 원가통계비목" class="form-select">
                   <option value="교육운영비(자료)">교육운영비 (자료)</option>
                   <option value="교육운영비(간식)">교육운영비 (간식)</option>
                   <option value="운영수당">운영수당 (강사료)</option>
                   <option value="일반수용비">일반수용비</option>
                   <option value="여비">여비</option>
                 </select>
-                <input type="text" id="newPreDesc" class="form-input" placeholder="산출내역" />
-                <input type="text" id="newPreFormula" class="form-input" placeholder="산출식" />
-                <input type="number" id="newPreAmount" class="form-input" placeholder="금액(원)" />
+                <input type="text" id="newPreDesc" aria-label="추가할 산출내역" class="form-input" placeholder="산출내역" />
+                <input type="text" id="newPreFormula" aria-label="추가할 산출식" class="form-input" placeholder="산출식" />
+                <input type="number" id="newPreAmount" aria-label="추가할 금액 (원)" class="form-input" placeholder="금액(원)" />
               </div>
               <button type="button" class="btn btn-sm btn-secondary mt-1" onclick="window.addCustomPreBudgetRow()">+ 행 추가</button>
             </div>
 
             <div class="row-wrap">
-              <button type="button" class="btn btn-primary" style="flex:1;" onclick="window.copyPreBudgetDoc()">성립전 예산 요구 기안문 + 표 전체 복사</button>
+              <button type="button" class="btn btn-primary flex-1" onclick="window.copyPreBudgetDoc()">성립전 예산 요구 기안문 + 표 전체 복사</button>
               <button type="button" class="btn btn-outline" onclick="window.sendPreBudgetToBuilder()">기안문 예산란 반영 →</button>
             </div>
           </div>
@@ -754,7 +772,7 @@
           </div>
           <div class="row-between">
             <span class="text-xs text-muted">Tip: 내려받은 CSV를 엑셀에서 열어 K-에듀파인 [품의등록 > 서식다운로드] 양식에 그대로 복사·붙여넣기 하세요.</span>
-            <strong id="pumuiCsvTotalDisplay" class="tabular-nums" style="color:var(--brand-primary);">총 품의 예상액: 0원</strong>
+            <strong id="pumuiCsvTotalDisplay" class="tabular-nums text-brand">총 품의 예상액: 0원</strong>
           </div>
         </div>
       </div>
@@ -911,19 +929,19 @@
 
             <div class="grid-4 mb-1 no-print">
               <div class="form-group">
-                <label class="form-label">개산급 수령액 (원)</label>
+                <label class="form-label" for="settleReceived">개산급 수령액 (원)</label>
                 <input type="number" id="settleReceived" class="form-input" value="640000" step="10000" />
               </div>
               <div class="form-group">
-                <label class="form-label">최종 집행 완료일</label>
+                <label class="form-label" for="settleEndDate">최종 집행 완료일</label>
                 <input type="date" id="settleEndDate" class="form-input" />
               </div>
               <div class="form-group">
-                <label class="form-label">임시출납원 (담임교사명)</label>
+                <label class="form-label" for="settleTeacher">임시출납원 (담임교사명)</label>
                 <input type="text" id="settleTeacher" class="form-input" placeholder="예: 김담임" />
               </div>
               <div class="form-group">
-                <label class="form-label">학급명</label>
+                <label class="form-label" for="settleClassName">학급명</label>
                 <input type="text" id="settleClassName" class="form-input" value="3학년 1반" />
               </div>
             </div>
@@ -980,11 +998,11 @@
             </div>
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label">학급 수</label>
+                <label class="form-label" for="classOpClasses">학급 수</label>
                 <input type="number" id="classOpClasses" class="form-input" value="1" min="1" />
               </div>
               <div class="form-group">
-                <label class="form-label">학생 수 (명)</label>
+                <label class="form-label" for="classOpStudents">학생 수 (명)</label>
                 <input type="number" id="classOpStudents" class="form-input" value="20" min="1" />
               </div>
             </div>
@@ -1002,11 +1020,11 @@
             </div>
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label">간담회·협의회 참석 인원(명)</label>
+                <label class="form-label" for="promoPeople">간담회·협의회 참석 인원(명)</label>
                 <input type="number" id="promoPeople" class="form-input" value="6" min="1" />
               </div>
               <div class="form-group">
-                <label class="form-label">집행 예정 총액(원)</label>
+                <label class="form-label" for="promoTotal">집행 예정 총액(원)</label>
                 <input type="number" id="promoTotal" class="form-input" value="200000" step="10000" />
               </div>
             </div>
@@ -1047,7 +1065,7 @@
             <div class="stack-sm text-sm">
               <div class="surface-box"><strong>경로</strong>: <code>학교회계 > 사업관리 > 사업담당 > 품의/정산 > 개산급정산등록</code></div>
               <div class="surface-box"><strong>①~③ 조회·선택</strong>: 수령일로 조회 후 진행상태 <strong>'미정산'</strong> 건 선택</div>
-              <div class="surface-box"><strong>④~⑥ 내역 입력</strong>: 정산일자 → <code>[행추가]</code> → 사용일자·업체명·금액·내역 입력<br/><strong style="color:var(--brand-primary);">★ 카드 영수증 증빙구분은 '전산자료' 선택!</strong></div>
+              <div class="surface-box"><strong>④~⑥ 내역 입력</strong>: 정산일자 → <code>[행추가]</code> → 사용일자·업체명·금액·내역 입력<br/><strong class="text-brand">★ 카드 영수증 증빙구분은 '전산자료' 선택!</strong></div>
               <div class="surface-box"><strong>⑦~⑨ 제출·출력</strong>: <code>[저장]</code> → <code>[정산서제출]</code> → <code>[출력]</code> 후 <strong>5일 이내</strong> 영수증과 함께 행정실 제출</div>
             </div>
           </div>
@@ -1060,9 +1078,9 @@
     =========================================== -->
     <section id="tab-role" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="보직 및 협업 세부 도구">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="role-sub-dept">8대 보직 한해살이 & 월별 타임라인</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-tools">업무DB · 문서등록대장 · 4대 협업 도구</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-ai">전남교육 AI & 개인정보 가드 프롬프트</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="role-sub-dept"><span class="lbl-full">8대 보직 한해살이 & 월별 타임라인</span><span class="lbl-short" aria-hidden="true">보직 한해살이</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-tools"><span class="lbl-full">업무DB · 문서등록대장 · 4대 협업 도구</span><span class="lbl-short" aria-hidden="true">협업 도구</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-ai"><span class="lbl-full">전남교육 AI & 개인정보 가드 프롬프트</span><span class="lbl-short" aria-hidden="true">AI 프롬프트</span></button>
       </div>
 
       <!-- Sub 4-1: 8대 기능부장 한해살이 (복수 겸임 선택 + 월별 타임라인 + 커스텀 업무 + .ics) -->
@@ -1070,15 +1088,15 @@
         <div class="card mb-2" style="background: var(--bg-tertiary);">
           <div class="grid-3">
             <div>
-              <div style="font-weight:800; color:var(--brand-primary); margin-bottom:0.2rem;">법적 근거 및 조직의 '허리' (p.64)</div>
+              <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">법적 근거 및 조직의 '허리' (p.64)</div>
               <div class="text-sm text-secondary">「초·중등교육법」 제19조 근거. 관리자·교사 의견을 <strong>상호 입장에서 재해석해 전달</strong>하는 중간 조율자.</div>
             </div>
             <div>
-              <div style="font-weight:800; color:var(--brand-primary); margin-bottom:0.2rem;">이원적 리더십의 조화 (p.65)</div>
+              <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">이원적 리더십의 조화 (p.65)</div>
               <div class="text-sm text-secondary"><strong>업무 부장(기능적 리더십)</strong>의 지침 전문성과 <strong>학년 부장(관계적 리더십)</strong>의 경청·화합 역량의 균형.</div>
             </div>
             <div>
-              <div style="font-weight:800; color:var(--brand-primary); margin-bottom:0.2rem;">선제적 기획과 동료 보호 (p.67, 79)</div>
+              <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">선제적 기획과 동료 보호 (p.67, 79)</div>
               <div class="text-sm text-secondary">여유 있는 선제 기획과 민주적 협의, 민원·비난 발생 시 <strong>동료를 보호하는 방패 역할</strong> 수행.</div>
             </div>
           </div>
@@ -1092,7 +1110,7 @@
               <button type="button" id="roleViewMonthBtn" class="btn btn-sm btn-secondary" onclick="window.setRoleViewMode('month')">이달의 할 일 (월별 통합 뷰)</button>
             </div>
             <div class="row-wrap">
-              <select id="icsYearSelect" class="form-select" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;" title="캘린더 내보내기 학년도 선택">
+              <select id="icsYearSelect" aria-label="캘린더 내보내기 학년도" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.8rem;" title="캘린더 내보내기 학년도 선택">
                 <option value="2026">2026학년도</option>
                 <option value="2027" selected>2027학년도</option>
               </select>
@@ -1118,14 +1136,14 @@
         <!-- 나만의 학교 특색 업무 추가 바 -->
         <div class="card card-compact mb-2">
           <div class="row-wrap">
-            <select id="customTaskDept" class="form-select" style="width:170px;"></select>
-            <select id="customTaskMonth" class="form-select" style="width:105px;">
+            <select id="customTaskDept" aria-label="추가할 업무의 부서" class="form-select" style="width:170px;"></select>
+            <select id="customTaskMonth" aria-label="추가할 업무의 월" class="form-select" style="width:105px;">
               <option value="3">3월</option><option value="4">4월</option><option value="5">5월</option>
               <option value="6">6월</option><option value="7">7월</option><option value="8">8월</option>
               <option value="9">9월</option><option value="10">10월</option><option value="11">11월</option>
               <option value="12">12월</option><option value="1">1월</option><option value="2">2월</option>
             </select>
-            <input type="text" id="customTaskTitle" class="form-input" style="flex:1; min-width:190px;" placeholder="우리 학교 특색 업무 또는 마감 메모 추가 (예: 5월 학부모 공개수업 가정통신문 발송)" />
+            <input type="text" id="customTaskTitle" aria-label="추가할 업무 내용" class="form-input flex-1" style="min-width:190px;" placeholder="우리 학교 특색 업무 또는 마감 메모 추가 (예: 5월 학부모 공개수업 가정통신문 발송)" />
             <button type="button" class="btn btn-primary btn-sm" onclick="window.addCustomRoleTask()">+ 내 업무 추가</button>
           </div>
         </div>
@@ -1180,7 +1198,7 @@
           </div>
           <div class="grid-2">
             <div class="surface-box">
-              <div style="font-weight:800;" class="mb-1">1. 구글 스프레드시트 (주간교육활동 · 자료 수합)</div>
+              <div class="mb-1 fw-800">1. 구글 스프레드시트 (주간교육활동 · 자료 수합)</div>
               <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
                 <li><strong>원본 보호</strong>: 반드시 <code>[파일] - [사본 만들기]</code> 후 작업</li>
                 <li><strong>공유 설정</strong>: <code>링크가 있는 모든 사용자</code> + 역할을 <strong>'편집자'</strong>로 변경 후 배포</li>
@@ -1189,7 +1207,7 @@
             </div>
 
             <div class="surface-box">
-              <div style="font-weight:800;" class="mb-1">2. JNE 메신저 (통합보관함 · 파일박스 · 관리자 기능)</div>
+              <div class="mb-1 fw-800">2. JNE 메신저 (통합보관함 · 파일박스 · 관리자 기능)</div>
               <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
                 <li><strong>통합보관함 검색</strong>: PC 쪽지 저장 후 제목·보낸사람·본문·첨부파일명 즉시 검색</li>
                 <li><strong>대용량 전송 한도</strong>: 일반 쪽지 첨부 <strong>최대 500MB</strong> / <strong>파일박스</strong> 전교 공유 <strong>최대 5GB</strong></li>
@@ -1198,7 +1216,7 @@
             </div>
 
             <div class="surface-box">
-              <div style="font-weight:800;" class="mb-1">3. 네이버 폼 (학생 · 학부모 설문 최적화)</div>
+              <div class="mb-1 fw-800">3. 네이버 폼 (학생 · 학부모 설문 최적화)</div>
               <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
                 <li>구글 설문 대비 학생·학부모 모바일 접근성이 높고 제작이 직관적</li>
                 <li>일정 잡기, 참석 여부 확인 등 맞춤형 템플릿 제공</li>
@@ -1207,7 +1225,7 @@
             </div>
 
             <div class="surface-box">
-              <div style="font-weight:800;" class="mb-1">4. 구글 폼 (교원 협업 · 학교교육계획 설문)</div>
+              <div class="mb-1 fw-800">4. 구글 폼 (교원 협업 · 학교교육계획 설문)</div>
               <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
                 <li>전임자·동료 설문지를 <code>[사본 만들기]</code>로 즉시 재활용</li>
                 <li>동학년·부서 교사를 <strong>공동 편집자</strong>로 초대해 문항 동시 제작</li>
@@ -1262,7 +1280,7 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label">작성할 교직실무 문서 유형</label>
+              <label class="form-label" for="aiTaskSelect">작성할 교직실무 문서 유형</label>
               <select id="aiTaskSelect" class="form-select">
                 <option value="plan">1. 학교 교육활동 업무 추진계획서 초안 (7대 목차 적용)</option>
                 <option value="letter">2. 학부모 대상 가정통신문 (쉬운 공공언어 적용)</option>
@@ -1273,18 +1291,18 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label">핵심 주제 및 포함할 키워드 (개인정보 제외)</label>
+              <label class="form-label" for="aiKeywordsInput">핵심 주제 및 포함할 키워드 (개인정보 제외)</label>
               <input type="text" id="aiKeywordsInput" class="form-input" value="초등 3~6학년 대상 찾아가는 생태환경 플로깅 데이, 5월 20일, 우천 시 실내 업사이클링 활동 대체" />
               <div id="aiPiiAlertBox" style="display:none; margin-top:0.5rem;"></div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">생성된 안전 프롬프트</label>
+              <label class="form-label" for="aiPromptOutput">생성된 안전 프롬프트</label>
               <textarea id="aiPromptOutput" class="form-textarea" style="min-height: 155px;" readonly></textarea>
             </div>
 
             <div class="row-wrap">
-              <button type="button" class="btn btn-primary" style="flex:1;" onclick="window.copyAiPrompt()">생성된 안전 프롬프트 복사하기</button>
+              <button type="button" class="btn btn-primary flex-1" onclick="window.copyAiPrompt()">생성된 안전 프롬프트 복사하기</button>
               <button type="button" class="btn btn-outline" onclick="window.openLinterForAiCheck()">AI 초안 린터로 휴먼체크 →</button>
             </div>
           </div>
@@ -1297,9 +1315,9 @@
     =========================================== -->
     <section id="tab-lab" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="연수 실습 선택">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="lab-sub-1">실습 1: 성립전 예산 수립 (p.52)</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-2">실습 2: 사전답사 기안문 (p.40)</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-3">실습 3: 업무 추진계획 초안 (PDF)</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="lab-sub-1"><span class="lbl-full">실습 1: 성립전 예산 수립 (p.52)</span><span class="lbl-short" aria-hidden="true">실습 1</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-2"><span class="lbl-full">실습 2: 사전답사 기안문 (p.40)</span><span class="lbl-short" aria-hidden="true">실습 2</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-3"><span class="lbl-full">실습 3: 업무 추진계획 초안 (PDF)</span><span class="lbl-short" aria-hidden="true">실습 3</span></button>
       </div>
 
       <!-- Lab 1 -->
@@ -1343,7 +1361,7 @@
                     <tr>
                       <td><strong>1) 학생용 교육 자료 구입</strong><br/><span class="text-xs text-muted">공생의길 프로젝트 운영</span></td>
                       <td>
-                        <select id="lab1Bimok1" class="form-select">
+                        <select id="lab1Bimok1" aria-label="1행 원가통계비목" class="form-select">
                           <option value="">-- 비목 선택 --</option>
                           <option value="교육운영비">교육운영비</option>
                           <option value="일반수용비">일반수용비</option>
@@ -1351,13 +1369,13 @@
                           <option value="운영수당">운영수당</option>
                         </select>
                       </td>
-                      <td><input type="text" id="lab1Formula1" class="form-input" placeholder="150,000원×1식×3회" /></td>
-                      <td><input type="number" id="lab1Amt1" class="form-input" placeholder="450000" /></td>
+                      <td><input type="text" id="lab1Formula1" aria-label="1행 산출식" class="form-input" placeholder="150,000원×1식×3회" /></td>
+                      <td><input type="number" id="lab1Amt1" aria-label="1행 요구액 (원)" class="form-input" placeholder="450000" /></td>
                     </tr>
                     <tr>
                       <td><strong>2) 학생용 간식 구입</strong><br/><span class="text-xs" style="color:var(--danger);">*30% 미만(36만 원 미만) 의무</span></td>
                       <td>
-                        <select id="lab1Bimok2" class="form-select">
+                        <select id="lab1Bimok2" aria-label="2행 원가통계비목" class="form-select">
                           <option value="">-- 비목 선택 --</option>
                           <option value="교육운영비">교육운영비</option>
                           <option value="일반업무추진비">일반업무추진비</option>
@@ -1365,13 +1383,13 @@
                           <option value="학생복지비">학생복지비</option>
                         </select>
                       </td>
-                      <td><input type="text" id="lab1Formula2" class="form-input" placeholder="50,000원×1식×6회" /></td>
-                      <td><input type="number" id="lab1Amt2" class="form-input" placeholder="300000" /></td>
+                      <td><input type="text" id="lab1Formula2" aria-label="2행 산출식" class="form-input" placeholder="50,000원×1식×6회" /></td>
+                      <td><input type="number" id="lab1Amt2" aria-label="2행 요구액 (원)" class="form-input" placeholder="300000" /></td>
                     </tr>
                     <tr>
-                      <td><strong>3) 외부 강사 편성</strong><br/><span class="text-xs" style="color:var(--brand-primary);">*일반강사Ⅱ 1명, 2시간×3회</span></td>
+                      <td><strong>3) 외부 강사 편성</strong><br/><span class="text-xs text-brand">*일반강사Ⅱ 1명, 2시간×3회</span></td>
                       <td>
-                        <select id="lab1Bimok3" class="form-select">
+                        <select id="lab1Bimok3" aria-label="3행 원가통계비목" class="form-select">
                           <option value="">-- 비목 선택 --</option>
                           <option value="운영수당">운영수당</option>
                           <option value="일반수용비">일반수용비</option>
@@ -1379,8 +1397,8 @@
                           <option value="기타수당">기타수당</option>
                         </select>
                       </td>
-                      <td><input type="text" id="lab1Formula3" class="form-input" placeholder="150,000원×1명×3회" /></td>
-                      <td><input type="number" id="lab1Amt3" class="form-input" placeholder="450000" /></td>
+                      <td><input type="text" id="lab1Formula3" aria-label="3행 산출식" class="form-input" placeholder="150,000원×1명×3회" /></td>
+                      <td><input type="number" id="lab1Amt3" aria-label="3행 요구액 (원)" class="form-input" placeholder="450000" /></td>
                     </tr>
                   </tbody>
                 </table>
@@ -1401,7 +1419,7 @@
                     <tr>
                       <td>교육비특별회계전입금</td>
                       <td>
-                        <select id="lab1RevBimok" class="form-select">
+                        <select id="lab1RevBimok" aria-label="세입 원가통계비목" class="form-select">
                           <option value="목적사업비전입금">목적사업비전입금</option>
                           <option value="학교운영비전입금">학교운영비전입금</option>
                         </select>
@@ -1416,7 +1434,7 @@
 
             <div>
               <h3 style="font-size:0.95rem;" class="mb-1">실시간 채점 결과 및 강사 해설</h3>
-              <div id="lab1FeedbackBox" class="surface-box" style="min-height:280px;">
+              <div id="lab1FeedbackBox" class="surface-box" aria-live="polite" style="min-height:280px;">
                 <p class="text-muted">좌측 표에 원가통계비목과 요구액을 입력한 후 <strong>[실습 채점하기]</strong> 버튼을 눌러보세요.</p>
               </div>
             </div>
@@ -1446,18 +1464,18 @@
                 3) 붙임: <strong>1. 사전답사 계획 1부.</strong> / <strong>2. 사전답사 체크리스트 1부. 끝.</strong> (복수 첨부 번호 및 끝. 표기)
               </div>
               <div class="form-group">
-                <label class="form-label">제목</label>
+                <label class="form-label" for="lab2Title">제목</label>
                 <input type="text" id="lab2Title" class="form-input" placeholder="예: 2026학년도 1학기 현장체험학습 사전답사 실시 계획" />
               </div>
               <div class="form-group">
-                <label class="form-label">기안문 본문 및 붙임 작성</label>
+                <label class="form-label" for="lab2Body">기안문 본문 및 붙임 작성</label>
                 <textarea id="lab2Body" class="form-textarea" style="min-height:250px;" placeholder="관련 근거, 주요 계획, 예산 계획, 붙임 1·2 및 끝.을 규정에 맞게 작성해 보세요."></textarea>
               </div>
             </div>
 
             <div>
               <h3 style="font-size:0.95rem;" class="mb-1">기안문 자동 점검 리포트</h3>
-              <div id="lab2FeedbackBox" class="surface-box" style="min-height:320px;">
+              <div id="lab2FeedbackBox" class="surface-box" aria-live="polite" style="min-height:320px;">
                 <p class="text-muted">기안문을 작성하거나 <strong>[모범 기안문 채우기]</strong> 후 <strong>[기안문 조건 채점하기]</strong>를 클릭하세요.</p>
               </div>
             </div>
@@ -1482,34 +1500,34 @@
           <div class="grid-2">
             <div id="lab3FormCol">
               <div class="form-group">
-                <label class="form-label">1. 사업명</label>
+                <label class="form-label" for="lab3Title">1. 사업명</label>
                 <input type="text" id="lab3Title" class="form-input" value="2026학년도 '초록 빛깔 생태 스케치' 운영 계획" />
               </div>
               <div class="form-group">
-                <label class="form-label">2. 핵심 목적 (Why)</label>
+                <label class="form-label" for="lab3Purpose">2. 핵심 목적 (Why)</label>
                 <textarea id="lab3Purpose" class="form-textarea" style="min-height:72px;">• 생태 관찰 및 텃밭 가꾸기 활동을 통한 학생들의 생태 감수성 함양
 • 학생 주도적 프로젝트 활동을 통한 문제 해결 능력 및 협동심 고취</textarea>
               </div>
               <div class="form-group">
-                <label class="form-label">3. 주요 프로그램 및 일정 (What & When)</label>
+                <label class="form-label" for="lab3Schedule">3. 주요 프로그램 및 일정 (What & When)</label>
                 <textarea id="lab3Schedule" class="form-textarea" style="min-height:92px;">• 4월~5월 | 우리 학교 식물 지도 만들기 | 3학년 전원 | 교내 서식 식물 관찰 및 특징 기록
 • 6월~10월 | '초록 생태 수호대' 동아리 | 희망 학생 | 텃밭 작물 재배 및 생태 신문 발행
 • 11월 | 생태 스케치 결과 공유회 | 전교생 | 프로젝트 결과물 전시 및 소감 발표</textarea>
               </div>
               <div class="form-group">
-                <label class="form-label">4. 예산 산출 내역 (단가 × 수량 × 횟수)</label>
+                <label class="form-label" for="lab3Budget">4. 예산 산출 내역 (단가 × 수량 × 횟수)</label>
                 <textarea id="lab3Budget" class="form-textarea" style="min-height:78px;">• 재배 모종 구입(교육운영비): 2,000원 × 100개 × 1회 = 200,000원 (상추, 방울토마토 등)
 • 관찰 기록 도구(교육운영비): 5,000원 × 25명 × 4학급 = 500,000원 (관찰 수첩 및 색연필)
 • 합계: 700,000원</textarea>
               </div>
               <div class="form-group">
-                <label class="form-label">5. 안전 관리 및 우천 시 대안 (Plan B)</label>
+                <label class="form-label" for="lab3Safety">5. 안전 관리 및 우천 시 대안 (Plan B)</label>
                 <textarea id="lab3Safety" class="form-textarea" style="min-height:68px;">• 야외 관찰 시 사전 안전 교육 실시(독충 주의 및 도구 안전 사용법)
 • 우천 시 활동 장소를 교실 내 식물 도감 탐구 및 생태 세밀화 그리기 활동으로 변경(Plan B)</textarea>
               </div>
 
               <div class="surface-box">
-                <div style="font-weight:700; font-size:0.86rem;" class="mb-1">자가 점검 체크리스트 (핵심 키포인트)</div>
+                <div class="mb-1 fw-700" style="font-size:0.86rem;">자가 점검 체크리스트 (핵심 키포인트)</div>
                 <label class="check-item"><input type="checkbox" id="lab3Chk1" checked /><span class="text-sm"><strong>구체성</strong>: 처음 보는 사람도 이 계획서만 보고 실행할 수 있는가?</span></label>
                 <label class="check-item"><input type="checkbox" id="lab3Chk2" checked /><span class="text-sm"><strong>정확성</strong>: 예산 산출 근거가 명확하고 지침(단가 등)을 준수했는가?</span></label>
                 <label class="check-item" style="margin-bottom:0;"><input type="checkbox" id="lab3Chk3" checked /><span class="text-sm"><strong>대비성</strong>: 안전사고나 돌발 상황(우천 Plan B) 대책이 있는가?</span></label>
@@ -1536,8 +1554,8 @@
     =========================================== -->
     <section id="tab-quiz" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="퀴즈 및 회계 FAQ">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="quiz-sub-play">교직실무 마스터 퀴즈 (집중 모드 · 발표 모드)</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="quiz-sub-faq">학교회계 FAQ 20문 20답 & 부록 사전</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="quiz-sub-play"><span class="lbl-full">교직실무 마스터 퀴즈 (집중 모드 · 발표 모드)</span><span class="lbl-short" aria-hidden="true">퀴즈</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="quiz-sub-faq"><span class="lbl-full">학교회계 FAQ 20문 20답 & 부록 사전</span><span class="lbl-short" aria-hidden="true">회계 FAQ</span></button>
       </div>
 
       <!-- Sub 6-1: 마스터 퀴즈 (집중 모드 / 전체 모드 / 오답 노트 / 강사 발표 모드 / 영역별 분석 / 이수 리포트) -->
@@ -1549,7 +1567,7 @@
               <div class="card-subtitle">키보드 <code>1~4</code> 선택 · <code>←/→</code> 문제 이동 지원 · 연수장 발표 모드에서 정답을 가리고 토론할 수 있습니다.</div>
             </div>
             <div class="row-wrap">
-              <span id="quizScoreBadge" class="badge badge-blue">점수: 0 / 20</span>
+              <span id="quizScoreBadge" class="badge badge-blue" role="status" aria-live="polite">점수: 0 / 20</span>
               <button type="button" id="quizPresenterToggleBtn" class="btn btn-sm btn-secondary" onclick="window.toggleQuizPresenterMode()">발표 모드: OFF</button>
               <button type="button" class="btn btn-sm btn-outline" onclick="window.printIsolatedZone('certificate')">이수 리포트 인쇄</button>
               <button type="button" class="btn btn-sm btn-secondary" onclick="window.resetQuiz()">다시 풀기</button>
@@ -1563,7 +1581,7 @@
               <button type="button" id="quizModeAllBtn" class="btn btn-sm btn-secondary" onclick="window.setQuizMode('all')">전체 보기 모드</button>
               <button type="button" id="quizModeWrongBtn" class="btn btn-sm btn-danger" onclick="window.setQuizMode('wrong')">오답만 다시 보기 (<span id="quizWrongCount">0</span>)</button>
             </div>
-            <select id="quizCategoryFilter" class="form-select" style="width:auto;">
+            <select id="quizCategoryFilter" aria-label="퀴즈 영역 선택" class="form-select w-auto">
               <option value="ALL">전체 영역 (20문항)</option>
               <option value="공문서">공문서 · 공공언어</option>
               <option value="회계">학교회계 · 비목 · 품의 · 업무추진비</option>
@@ -1582,7 +1600,7 @@
         <div class="card" id="certificatePrintZone">
           <div class="certificate-card">
             <div class="badge badge-blue mb-1">2027 초등 1급 정교사 자격연수 포트폴리오</div>
-            <h2 style="font-size:1.45rem; font-weight:800; margin-bottom:0.4rem;">「교직실무」 자기주도 학습 · 실습 이수 리포트</h2>
+            <h2 class="fw-800" style="font-size:1.45rem; margin-bottom:0.4rem;">「교직실무」 자기주도 학습 · 실습 이수 리포트</h2>
             <p class="text-secondary mb-2" id="certSubtitle">연수생 교사</p>
             <div class="grid-3 mb-2" id="certSummaryGrid"></div>
             <div class="text-xs text-muted" id="certTimestamp"></div>
@@ -1599,7 +1617,7 @@
               <div class="card-subtitle">예산편성(Q01~07) · 세출집행(Q08~19) · 집행잔액(Q20) · 부록1(업무추진비) · 부록2(관리자 역할)</div>
             </div>
             <div class="row-wrap">
-              <select id="faqCatFilter" class="form-select" style="width:auto;">
+              <select id="faqCatFilter" aria-label="FAQ 분류 선택" class="form-select w-auto">
                 <option value="ALL">전체 분야</option>
                 <option value="예산편성">예산편성 (Q01~Q07)</option>
                 <option value="세출집행">세출집행 (Q08~Q19)</option>
@@ -1607,7 +1625,7 @@
                 <option value="부록1(업무추진비)">부록1 (업무추진비·경조사비)</option>
                 <option value="부록2(관리자역할)">부록2 (관리자 역할)</option>
               </select>
-              <input type="text" id="faqSearchInput" class="form-input" style="width:220px;" placeholder="FAQ 키워드 검색..." />
+              <input type="text" id="faqSearchInput" aria-label="FAQ 키워드 검색" class="form-input" style="width:220px;" placeholder="FAQ 키워드 검색..." />
               <button type="button" class="btn btn-sm btn-secondary" onclick="window.toggleAllFaqs(true)">전체 펼치기</button>
               <button type="button" class="btn btn-sm btn-secondary" onclick="window.toggleAllFaqs(false)">전체 접기</button>
             </div>
@@ -1629,19 +1647,32 @@
         <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input
           type="text"
-          id="globalSearchModalInput"
+          id="globalSearchModalInput" aria-label="통합 검색어"
+          role="combobox" aria-autocomplete="list" aria-controls="globalSearchResults" aria-expanded="false"
+          autocomplete="off"
           class="form-input"
           style="border:none; box-shadow:none; font-size:0.98rem; padding:0.2rem;"
           placeholder="공문서, 비목, 출장여비, 수의계약, 단축키, 보직, FAQ, 빠른 실행(다크·백업·인쇄)..."
         />
-        <span class="text-xs text-muted" style="white-space:nowrap;">↑↓ 이동 · Enter 선택</span>
+        <span class="text-xs text-muted nowrap">↑↓ 이동 · Enter 선택</span>
         <button type="button" class="btn btn-sm btn-secondary" onclick="window.closeSearchModal()">ESC</button>
       </div>
-      <div id="globalSearchResults" class="modal-body"></div>
+      <div id="globalSearchStatus" class="sr-only" role="status" aria-live="polite"></div>
+      <div id="globalSearchResults" class="modal-body" role="listbox" aria-label="검색 결과"></div>
     </div>
   </div>
 
   <!-- 사용자 설정 및 데이터 백업/복원 모달 -->
+  <div id="rateBasisModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rateBasisModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="card-title" id="rateBasisModalTitle">금액 · 한도 기준표</div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="window.closeRateBasisTable()">닫기</button>
+      </div>
+      <div class="modal-body" id="rateBasisModalBody"></div>
+    </div>
+  </div>
+
   <div id="settingsModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">
@@ -1650,7 +1681,7 @@
       </div>
       <div class="modal-body stack-md">
         <div>
-          <div style="font-weight:700; font-size:0.9rem;" class="mb-1">1. 사용자 표시 정보 (이수 리포트·정산서 표시)</div>
+          <div class="mb-1 fw-700" style="font-size:0.9rem;">1. 사용자 표시 정보 (이수 리포트·정산서 표시)</div>
           <div class="form-group">
             <label class="form-label" for="settingTeacherName">교사 성명</label>
             <input type="text" id="settingTeacherName" class="form-input" placeholder="예: 홍길동" />
@@ -1659,11 +1690,11 @@
         </div>
 
         <div style="border-top:1px solid var(--border-color); padding-top:1rem;">
-          <div style="font-weight:700; font-size:0.9rem;" class="mb-1">2. 기기 간 데이터 동기화 (JSON 백업 / 복원)</div>
+          <div class="mb-1 fw-700" style="font-size:0.9rem;">2. 기기 간 데이터 동기화 (JSON 백업 / 복원)</div>
           <p class="text-xs text-muted mb-1">PC와 스마트폰 간에 보직 체크리스트·나만의 업무·실습·퀴즈 기록을 안전하게 옮길 수 있습니다.</p>
           <div class="row-wrap">
             <button type="button" class="btn btn-secondary btn-sm" onclick="window.exportBackupJson()">백업 파일(.json) 다운로드</button>
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            <label class="btn btn-outline btn-sm cursor-pointer">
               백업 파일 불러오기
               <input type="file" id="importBackupFile" accept=".json" style="display:none;" onchange="window.importBackupJson(event)" />
             </label>
@@ -1681,7 +1712,7 @@
         <div class="card-title" id="qrModalTitle">현재 화면 QR 코드 공유 (오프라인 생성)</div>
         <button type="button" class="btn btn-sm btn-secondary" onclick="window.closeQrModal()">닫기</button>
       </div>
-      <div class="modal-body" style="text-align:center;">
+      <div class="modal-body text-center">
         <p class="text-sm text-secondary mb-2">연수생이 스마트폰으로 스캔하면 현재 보고 계신 화면으로 즉시 이동합니다.</p>
         <div id="qrSvgWrap" class="qr-frame mb-2"></div>
         <div id="qrUrlPreview" class="surface-box font-mono text-xs mb-2" style="word-break:break-all;"></div>
@@ -1699,12 +1730,24 @@
     <button type="button" id="swReloadBtn" class="btn btn-sm btn-secondary">지금 새로고침</button>
   </div>
 
+  <!-- 발표 모드 끄기 (발표 모드에서만 보임) -->
+  <button type="button" id="presentExitBtn" class="present-exit-btn">발표 모드 끄기 (Esc)</button>
+
   <!-- 토스트 알림 컨테이너 -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script src="js/data.js"></script>
-  <script src="js/qr.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/data.js?v=3.1.0"></script>
+  <script src="js/qr.js?v=3.1.0"></script>
+  <script src="js/app/core.js?v=3.1.0"></script>
+  <script src="js/app/shell.js?v=3.1.0"></script>
+  <script src="js/app/home.js?v=3.1.0"></script>
+  <script src="js/app/doc.js?v=3.1.0"></script>
+  <script src="js/app/budget.js?v=3.1.0"></script>
+  <script src="js/app/role.js?v=3.1.0"></script>
+  <script src="js/app/lab.js?v=3.1.0"></script>
+  <script src="js/app/quiz.js?v=3.1.0"></script>
+  <script src="js/app/search.js?v=3.1.0"></script>
+  <script src="js/app.js?v=3.1.0"></script>
 </body>
 </html>

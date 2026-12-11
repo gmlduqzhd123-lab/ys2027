@@ -1,0 +1,329 @@
+// 교직실무 포털 스모크 테스트 (node:test + Playwright)
+// 실행: npm test   (Playwright와 Chromium이 설치되어 있어야 합니다)
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require("playwright");
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg"
+};
+
+let server;
+let browser;
+let BASE;
+
+before(async () => {
+  server = http.createServer((req, res) => {
+    const urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    let file = path.join(ROOT, urlPath === "/" ? "index.html" : urlPath);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      res.writeHead(404);
+      res.end("not found");
+      return;
+    }
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  BASE = `http://127.0.0.1:${server.address().port}/index.html`;
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  await new Promise((r) => server.close(r));
+});
+
+async function openPage(contextOptions = { viewport: { width: 1366, height: 850 } }) {
+  // 서비스 워커는 테스트마다 캐시가 섞이지 않도록 막는다.
+  const ctx = await browser.newContext({ ...contextOptions, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
+  page.on("dialog", (d) => d.accept());
+  await page.goto(BASE, { waitUntil: "load" });
+  await page.waitForFunction(() => typeof window.switchMainTab === "function");
+  return { ctx, page, errors };
+}
+
+const MAIN_TABS = ["tab-home", "tab-doc", "tab-budget", "tab-role", "tab-lab", "tab-quiz"];
+
+test("모든 탭과 하위 탭이 오류 없이 열린다 (데스크톱)", async () => {
+  const { ctx, page, errors } = await openPage();
+  for (const tab of MAIN_TABS) {
+    await page.evaluate((t) => window.switchMainTab(t), tab);
+    assert.ok(await page.isVisible(`#${tab}`), `${tab} 표시`);
+    const subs = await page.$$eval(`#${tab} .sub-tab`, (els) => els.map((e) => e.dataset.sub));
+    for (const sub of subs) {
+      await page.click(`#${tab} .sub-tab[data-sub="${sub}"]`);
+      assert.ok(await page.isVisible(`#${sub}`), `${sub} 표시`);
+    }
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("해시 주소로 하위 탭에 바로 들어간다", async () => {
+  const { ctx, page } = await openPage();
+  await page.goto(BASE + "#tab-budget/budget-sub-calc");
+  await page.waitForTimeout(150);
+  assert.ok(await page.isVisible("#budget-sub-calc"));
+  await ctx.close();
+});
+
+test("공문서 린터가 예시 문서의 오류를 찾고 일괄 교정하면 줄어든다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
+  await page.evaluate(() => window.loadLinterSample(0));
+  await page.click("#runLintBtn");
+  const before = await page.$$eval("#lintIssuesContainer .lint-issue-card", (els) => els.length);
+  assert.ok(before >= 3, `검출 건수 ${before}`);
+  await page.click("#applyAllFixesBtn");
+  await page.click("#runLintBtn");
+  const afterCount = await page.$$eval("#lintIssuesContainer .lint-issue-card", (els) => els.length);
+  assert.ok(afterCount < before, `교정 후 ${afterCount} < 교정 전 ${before}`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("강사수당 계산기가 금액을 계산한다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-calc"));
+  await page.fill("#instHoursPerDay", "2");
+  await page.fill("#instVisits", "3");
+  await page.fill("#instCount", "1");
+  const text = await page.textContent("#instCalcResultBox");
+  assert.match(text, /[\d,]+\s*원/);
+  await ctx.close();
+});
+
+test("개산급 정산 요약이 잔액을 보여준다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  await page.fill("#settleReceived", "640000");
+  await page.dispatchEvent("#settleReceived", "input");
+  const text = await page.textContent("#settleSummaryBanner");
+  assert.match(text, /잔액/);
+  await ctx.close();
+});
+
+test("퀴즈 답이 저장되어 새로고침 뒤에도 남는다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  await page.click("#quizListContainer .quiz-option:not([disabled])");
+  const badgeBefore = await page.textContent("#quizScoreBadge");
+  await page.reload();
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  const answered = await page.$$eval("#quizListContainer .quiz-option[disabled]", (els) => els.length);
+  assert.ok(answered > 0, "답한 문항이 잠겨 있어야 함");
+  assert.equal(await page.textContent("#quizScoreBadge"), badgeBefore);
+  await ctx.close();
+});
+
+test("통합 검색(Ctrl+K)이 결과를 보여준다", async () => {
+  const { ctx, page } = await openPage();
+  await page.keyboard.press("Control+k");
+  await page.fill("#globalSearchModalInput", "강사");
+  const count = await page.$$eval("#globalSearchResults [onclick], #globalSearchResults button", (els) => els.length);
+  assert.ok(count > 0, "검색 결과가 있어야 함");
+  await ctx.close();
+});
+
+test("기안문 제목에 넣은 HTML이 실행되지 않는다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => { window.__xss = 0; });
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.fill("#bTitle", '<img src=x onerror="window.__xss=1">테스트');
+  await page.evaluate(() => window.saveCurrentDraft());
+  await page.evaluate(() => window.switchMainTab("tab-home"));
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => window.__xss), 0);
+  await ctx.close();
+});
+
+test("휴대폰에서 어느 탭도 가로로 넘치지 않는다", async () => {
+  const { ctx, page, errors } = await openPage(devices["iPhone 13"]);
+  for (const tab of MAIN_TABS) {
+    await page.evaluate((t) => window.switchMainTab(t), tab);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `${tab} 가로 넘침 ${overflow}px`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("휴대폰 헤더가 한 줄로 작고, 아래로 스크롤하면 숨고 하위 탭은 고정된다", async () => {
+  const { ctx, page } = await openPage(devices["iPhone 13"]);
+  const headerH = await page.$eval(".app-header", (h) => h.getBoundingClientRect().height);
+  assert.ok(headerH <= 72, `헤더 높이 ${headerH}px`);
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-finder"));
+  await page.waitForTimeout(600);
+  await page.mouse.wheel(0, 1500);
+  await page.waitForTimeout(500);
+  assert.ok(await page.evaluate(() => document.body.classList.contains("header-hidden")), "헤더 숨김");
+  const navTop = await page.$eval("#tab-budget .sub-nav", (n) => n.getBoundingClientRect().top);
+  assert.ok(navTop >= 0 && navTop < 20, `하위 탭 위치 ${navTop}px`);
+  // 더보기 메뉴로 설정을 열 수 있다
+  await page.click("#headerMoreBtn");
+  assert.ok(await page.isVisible("#openSettingsBtn"));
+  await page.click("#openSettingsBtn");
+  assert.ok(await page.isVisible("#settingsModalBackdrop.open"));
+  await ctx.close();
+});
+
+test("다시 방문하면 홈에서 할 일 · 이어하기 카드가 소개 배너보다 먼저 나온다", async () => {
+  const { ctx, page } = await openPage();
+  const firstOrder = await page.evaluate(() => document.getElementById("homeWorkspaceHub").compareDocumentPosition(document.querySelector("#tab-home .hero-card")));
+  const PRECEDING = 2;
+  const FOLLOWING = 4;
+  assert.equal(firstOrder & PRECEDING, PRECEDING, "첫 방문은 배너가 먼저");
+  await page.reload();
+  await page.waitForFunction(() => typeof window.switchMainTab === "function");
+  const order = await page.evaluate(() => document.getElementById("homeWorkspaceHub").compareDocumentPosition(document.querySelector("#tab-home .hero-card")));
+  assert.equal(order & FOLLOWING, FOLLOWING, "재방문은 할 일 카드가 먼저");
+  await ctx.close();
+});
+
+test("계산기 결과마다 기준 연도가 표시되고 기준표가 열린다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-calc"));
+  assert.match(await page.textContent("#instCalcResultBox"), /연수 자료 기준/);
+  await page.click("#rateBasisBanner button");
+  assert.ok(await page.isVisible("#rateBasisModalBackdrop.open"));
+  const rows = await page.$$eval("#rateBasisModalBody tbody tr", (r) => r.length);
+  assert.ok(rows >= 10, `기준표 행 ${rows}`);
+  await ctx.close();
+});
+
+test("서비스 워커 버전과 index.html의 ?v= 버전이 같고, 미리 저장할 파일이 모두 있다", () => {
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const version = sw.match(/const VERSION = "([^"]+)"/)[1];
+  const used = [...html.matchAll(/\?v=([\d.]+)/g)].map((m) => m[1]);
+  assert.ok(used.length >= 6, "CSS·JS에 버전이 붙어 있어야 함");
+  assert.deepEqual([...new Set(used)], [version]);
+  const assets = [...sw.matchAll(/"\.\/([^"`?]*)"|`\.\/([^`?]+)\?v=/g)].map((m) => m[1] ?? m[2]).filter(Boolean);
+  for (const a of assets) assert.ok(fs.existsSync(path.join(ROOT, a)), `${a} 파일 없음`);
+});
+
+test("한 번 연 뒤에는 인터넷이 끊겨도 앱이 열린다 (서비스 워커)", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.waitForFunction(() => typeof window.switchMainTab === "function");
+  assert.ok(await page.isVisible("#tab-home"));
+  await ctx.setOffline(false);
+  await ctx.close();
+});
+
+test("저장에 실패하면 알리고, 백업하면 홈에 마지막 백업이 표시된다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-home"));
+  assert.match(await page.textContent("#homeBackupResume"), /백업/);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#homeBackupResume")]);
+  // (헤드리스 Chromium은 한글 파일명을 'download'로 바꾸므로 내용으로 확인한다)
+  const backup = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
+  assert.ok(backup.lastBackupAt, "백업 파일에 백업 시각이 있어야 함");
+  assert.ok(backup.settlement && Array.isArray(backup.savedDrafts), "앱 기록이 담겨 있어야 함");
+  assert.match(await page.textContent("#homeBackupResume"), /오늘/);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new Error("QuotaExceededError"); };
+  });
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  await page.click("#quizListContainer .quiz-option:not([disabled])");
+  await page.waitForTimeout(100);
+  assert.match(await page.textContent("#toastContainer"), /저장하지 못했습니다/);
+  await ctx.close();
+});
+
+test("모든 입력칸에 이름(라벨)이 있다", async () => {
+  const { ctx, page } = await openPage();
+  const missing = await page.evaluate(() =>
+    [...document.querySelectorAll("input,textarea,select")]
+      .filter((i) => i.type !== "hidden" && !i.labels?.length && !i.getAttribute("aria-label") && !i.getAttribute("aria-labelledby"))
+      .map((i) => i.id || i.className)
+  );
+  assert.deepEqual(missing, []);
+  await ctx.close();
+});
+
+test("발표 모드를 켜면 글씨가 커지고 Esc로 끈다", async () => {
+  const { ctx, page } = await openPage();
+  const base = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  await page.click("#presentModeBtn");
+  const big = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  assert.ok(big >= base * 1.35, `글씨 ${base} → ${big}`);
+  assert.ok(await page.isVisible("#presentExitBtn"));
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.present), undefined);
+  await ctx.close();
+});
+
+test("악성 백업 파일을 불러와도 스크립트가 실행되지 않고, 정상 기록은 복원된다", async () => {
+  const { ctx, page, errors } = await openPage();
+  const evil = "x\\');window.__xss=1;//";
+  const tag = '<img src=x onerror="window.__xss=1">';
+  const backup = {
+    theme: "dark",
+    profile: { teacherName: tag },
+    recentSearches: [evil, "강사료"],
+    checkedTasks: { [evil]: true },
+    quizAnswers: { 1: 0, "<b>": 2 },
+    savedDrafts: [
+      { id: evil, name: tag, savedAt: tag, payload: { bTitle: tag, tableRows: [{ id: evil, time: tag, content: tag, owner: tag }] } },
+      { id: "draft-1", name: "정상 기안문", savedAt: "2026. 12. 1.", payload: { bTitle: "정상 기안문" } }
+    ],
+    customTasks: [{ id: evil, deptId: "dept-academic", month: `3${tag}`, title: tag, detail: tag }],
+    pumuiItems: [{ id: "1);window.__xss=1;//", name: tag, spec: tag, unit: tag, qty: '1" onfocus="window.__xss=1" autofocus="', price: 1000 }],
+    preBudgetDraft: { projectName: tag, totalGrant: 100, rows: [{ id: evil, bimok: tag, desc: tag, formula: tag, amount: "1<script>" }] },
+    settlement: { className: tag, received: 1000, rows: [{ id: evil, date: tag, vendor: tag, proof: tag, desc: tag, amount: '5" onmouseover="window.__xss=1' }] }
+  };
+  const file = path.join(await fs.promises.mkdtemp(path.join((await import("node:os")).tmpdir(), "ys-")), "evil.json");
+  fs.writeFileSync(file, JSON.stringify(backup));
+  await page.evaluate(() => { window.__xss = 0; });
+  await page.setInputFiles("#importBackupFile", file);
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+
+  for (const tab of MAIN_TABS) {
+    await page.evaluate((t) => window.switchMainTab(t), tab);
+    const subs = await page.$$eval(`#${tab} .sub-tab`, (els) => els.map((e) => e.dataset.sub));
+    for (const sub of subs) await page.click(`#${tab} .sub-tab[data-sub="${sub}"]`);
+  }
+  await page.keyboard.press("Control+k");
+  const chips = await page.$$("#globalSearchResults .search-chip");
+  if (chips.length) await chips[0].click();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  const draftButtons = await page.$$("#builderDraftsBar button[data-id]");
+  for (const b of draftButtons) await b.hover();
+  await page.waitForTimeout(200);
+
+  assert.equal(await page.evaluate(() => window.__xss), 0, "스크립트가 실행되면 안 됨");
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem("EDU_PORTAL_STATE_2027_V2")));
+  assert.ok(state.savedDrafts.some((d) => d.name === "정상 기안문"), "정상 기안문 복원");
+  assert.equal(state.quizAnswers["1"], 0, "정상 퀴즈 답 복원");
+  assert.equal(state.quizAnswers["<b>"], undefined, "잘못된 키 제거");
+  assert.equal(typeof state.pumuiItems[0].qty, "number");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
