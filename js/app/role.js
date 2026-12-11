@@ -34,7 +34,7 @@
     const months = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];
     const bar = document.getElementById("monthFilterBar");
     if (!bar) return;
-    bar.innerHTML = months.map((m) => `<button type="button" class="month-chip ${selectedMonth === m ? "active" : ""}" onclick="window.selectMonthFilter(${m})">${m}월</button>`).join("");
+    bar.innerHTML = months.map((m) => `<button type="button" class="month-chip ${selectedMonth === m ? "active" : ""}" ${bindAction("click", "selectMonthFilter", m)}>${m}월</button>`).join("");
   }
 
   window.selectOrToggleDepartment = function (deptId) {
@@ -93,7 +93,7 @@
       .map((d) => {
         const { total, done } = getDeptTaskStats(d);
         const isSelected = roleViewMode === "month" ? appState.selectedDepts.includes(d.id) : d.id === currentDeptId;
-        return `<button type="button" class="btn btn-sm ${isSelected ? "btn-primary" : "btn-secondary"}" onclick="window.selectOrToggleDepartment('${d.id}')"><span>${roleViewMode === "month" ? (isSelected ? "☑ " : "☐ ") : ""}${escapeHtml(d.name)}</span><span class="badge ${isSelected ? "badge-gray" : "badge-blue"}">${done}/${total}</span></button>`;
+        return `<button type="button" class="btn btn-sm ${isSelected ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "selectOrToggleDepartment", d.id)}><span>${roleViewMode === "month" ? (isSelected ? "☑ " : "☐ ") : ""}${escapeHtml(d.name)}</span><span class="badge ${isSelected ? "badge-gray" : "badge-blue"}">${done}/${total}</span></button>`;
       })
       .join("");
 
@@ -121,7 +121,7 @@
           </div>
           ${monthTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${selectedMonth}월 예정된 기본 과업이 없습니다.</div>` : `<div class="grid-2">${monthTasks.map((t) => {
             const checked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" onclick="window.deleteCustomRoleTask(this.dataset.id, event)">삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`}
         </div>
       `;
@@ -142,12 +142,12 @@
         <div class="grid-3">
           ${dept.periods.map((p) => `<div class="surface-box"><div class="fw-800 text-brand" style="font-size:0.94rem; margin-bottom:0.7rem;">${escapeHtml(p.period)}</div>${p.tasks.map((t) => {
             const isChecked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`).join("")}
         </div>
         ${myCustomForDept.length > 0 ? `<div class="surface-box mt-2"><div class="fw-800" style="font-size:0.9rem; margin-bottom:0.55rem; color:var(--purple);">우리 학교 추가 업무 (${myCustomForDept.length}건)</div><div class="grid-2">${myCustomForDept.map((ct) => {
           const isChecked = Boolean(appState.checkedTasks[ct.id]);
-          return `<label class="check-item ${isChecked ? "checked" : ""}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(ct.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div class="flex-1"><div class="row-between"><span class="badge badge-purple">${Number(ct.month)}월</span><button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(ct.id)}" onclick="window.deleteCustomRoleTask(this.dataset.id, event)">삭제</button></div><div class="check-title fw-700" style="font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(ct.title)}</div></div></label>`;
+          return `<label class="check-item ${isChecked ? "checked" : ""}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(ct.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-purple">${Number(ct.month)}월</span><button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(ct.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button></div><div class="check-title fw-700" style="font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(ct.title)}</div></div></label>`;
         }).join("")}</div></div>` : ""}
       </div>
     `;
@@ -271,7 +271,7 @@
 
     if (piiHits.length > 0) {
       alertBox.style.display = "block";
-      alertBox.innerHTML = `<div class="callout callout-danger row-between text-xs"><span><strong>개인정보 감지 경고!</strong> (${escapeHtml(piiHits.join(", "))}) — JneGPT에 민감정보를 입력하지 마세요.</span><button type="button" class="btn btn-sm btn-danger" onclick="window.maskAiPiiInput()">자동 마스킹</button></div>`;
+      alertBox.innerHTML = `<div class="callout callout-danger row-between text-xs"><span><strong>개인정보 감지 경고!</strong> (${escapeHtml(piiHits.join(", "))}) — JneGPT에 민감정보를 입력하지 마세요.</span><button type="button" class="btn btn-sm btn-danger" ${bindAction("click", "maskAiPiiInput")}>자동 마스킹</button></div>`;
     } else {
       alertBox.style.display = "none";
     }

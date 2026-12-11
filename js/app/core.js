@@ -289,14 +289,14 @@
     const b = window.EDU_DATA.rateBasis;
     if (!b) return "";
     const src = (b.sources && b.sources[key]) || "";
-    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>${escapeHtml(src)}</span><button type="button" class="basis-link" onclick="window.openRateBasisTable()">기준표 보기</button></div>`;
+    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>${escapeHtml(src)}</span><button type="button" class="basis-link" ${bindAction("click", "openRateBasisTable")}>기준표 보기</button></div>`;
   }
 
   function renderRateBasisBanner() {
     const b = window.EDU_DATA.rateBasis;
     const el = document.getElementById("rateBasisBanner");
     if (!b || !el) return;
-    el.innerHTML = `<div class="row-between" style="gap:0.6rem; flex-wrap:wrap;"><div><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div><button type="button" class="btn btn-sm btn-secondary" onclick="window.openRateBasisTable()">금액 기준표 보기</button></div>`;
+    el.innerHTML = `<div class="row-between" style="gap:0.6rem; flex-wrap:wrap;"><div><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "openRateBasisTable")}>금액 기준표 보기</button></div>`;
   }
 
   window.openRateBasisTable = function () {
@@ -352,19 +352,77 @@
     }, 2600);
   };
 
+  // 예전 방식 복사(클립보드 권한이 없거나 막힌 브라우저용)
+  function legacyCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed; top:0; left:-9999px; opacity:0;";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+
   window.copyText = function (text, toastMsg) {
+    const done = () => window.showToast(toastMsg || "클립보드에 복사되었습니다.");
+    const fallback = () => (legacyCopy(text) ? done() : window.showToast("복사하지 못했습니다. 글자를 직접 선택해 복사해 주세요."));
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => window.showToast(toastMsg || "클립보드에 복사되었습니다."));
+      navigator.clipboard.writeText(text).then(done, fallback);
     } else {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-      window.showToast(toastMsg || "클립보드에 복사되었습니다.");
+      fallback();
     }
   };
+
+  // ==========================================
+  // 클릭·입력 연결 (HTML 안의 onclick 대신)
+  // ==========================================
+  // HTML에 스크립트를 직접 적지 않고 data-on-click="함수이름" data-args='[인자…]'로 적는다.
+  // 그래서 보안 정책(CSP)으로 페이지 안 인라인 스크립트를 모두 막을 수 있다.
+  // 인자 중 "$value"는 입력칸 값, "$event"는 이벤트, "$el"은 그 요소, "$data.이름"은 data-이름 값으로 바뀐다.
+  function bindAction(type, fn, ...args) {
+    return `data-on-${type}="${escapeHtml(fn)}"` + (args.length ? ` data-args="${escapeHtml(JSON.stringify(args))}"` : "");
+  }
+
+  const NATIVE_CODE = /\{\s*\[native code\]\s*\}/;
+
+  function runBoundAction(e, type) {
+    const el = e.target && e.target.closest ? e.target.closest(`[data-on-${type}]`) : null;
+    if (!el) return;
+    const fn = window[el.getAttribute(`data-on-${type}`)];
+    // 앱이 만든 함수만 부른다(eval·open 같은 브라우저 기본 함수는 거부)
+    if (typeof fn !== "function" || NATIVE_CODE.test(Function.prototype.toString.call(fn))) return;
+    let args = [];
+    try {
+      args = JSON.parse(el.dataset.args || "[]");
+    } catch (err) {
+      return;
+    }
+    if (!Array.isArray(args)) return;
+    args = args.map((a) => {
+      if (a === "$value") return el.value;
+      if (a === "$event") return e;
+      if (a === "$el") return el;
+      if (typeof a === "string" && a.startsWith("$data.")) return el.dataset[a.slice(6)];
+      return a;
+    });
+    fn.apply(el, args);
+  }
+
+  ["click", "input", "change"].forEach((type) => document.addEventListener(type, (e) => runBoundAction(e, type)));
+
+  // 버튼이 아닌 요소(role="button")도 Enter·Space로 누를 수 있게
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const el = e.target;
+    if (!el || el.tagName === "BUTTON" || el.getAttribute?.("role") !== "button" || !el.hasAttribute("data-on-click")) return;
+    e.preventDefault();
+    el.click();
+  });
 
   // CSV 한 칸: 엑셀이 수식으로 실행하지 않도록 =, +, @ 등으로 시작하는 글자 앞에 ' 를 붙인다.
   function csvCell(v) {

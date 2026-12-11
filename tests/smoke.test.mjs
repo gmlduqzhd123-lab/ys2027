@@ -87,8 +87,10 @@ test("통합 검색(Ctrl+K)이 결과를 보여준다", async () => {
   const { ctx, page } = await openPage();
   await page.keyboard.press("Control+k");
   await page.fill("#globalSearchModalInput", "강사");
-  const count = await page.$$eval("#globalSearchResults [onclick], #globalSearchResults button", (els) => els.length);
+  const count = await page.$$eval("#globalSearchResults [role=option]", (els) => els.length);
   assert.ok(count > 0, "검색 결과가 있어야 함");
+  await page.click("#globalSearchResults [role=option]");
+  assert.ok(!(await page.isVisible("#globalSearchModalInput")), "결과를 누르면 검색 창이 닫히고 이동");
   await ctx.close();
 });
 
@@ -272,6 +274,62 @@ test("악성 백업 파일을 불러와도 스크립트가 실행되지 않고, 
   assert.equal(state.quizAnswers["1"], 0, "정상 퀴즈 답 복원");
   assert.equal(state.quizAnswers["<b>"], undefined, "잘못된 키 제거");
   assert.equal(typeof state.pumuiItems[0].qty, "number");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("보안 정책(CSP): 인라인 스크립트가 없고, 탭·버튼을 써도 차단 위반이 나지 않는다", async () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.match(html, /http-equiv="Content-Security-Policy" content="[^"]*script-src 'self';/);
+  const inline = / on(click|change|input|keydown|keyup|submit|load|error|focus|blur|mouse\w+)=/;
+  for (const f of ["index.html", ...fs.readdirSync(path.join(ROOT, "js/app")).map((n) => `js/app/${n}`)]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), "utf8"), inline, `${f}에 인라인 이벤트 처리기가 남아 있음`);
+  }
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/, "src 없는 인라인 <script>가 있음");
+
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => {
+    window.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  for (const tab of MAIN_TABS) {
+    await page.evaluate((t) => window.switchMainTab(t), tab);
+    for (const sub of await page.$$eval(`#${tab} .sub-tab`, (els) => els.map((e) => e.dataset.sub))) {
+      await page.click(`#${tab} .sub-tab[data-sub="${sub}"]`);
+    }
+  }
+  // HTML에 적힌 연결(data-on-click)과 JS가 그린 연결이 실제로 동작하는지
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
+  await page.click('[data-on-click="loadLinterSample"][data-args="[1]"]');
+  assert.ok((await page.inputValue("#lintBodyInput")).length > 20, "예시 문서 불러오기 버튼 동작");
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  const rowsBefore = await page.$$eval("#settlementTableBody tr", (r) => r.length);
+  await page.click('[data-on-click="addSettlementRow"]');
+  assert.equal(await page.$$eval("#settlementTableBody tr", (r) => r.length), rowsBefore + 1);
+  await page.fill("#settlementTableBody tr:last-child input[aria-label$='사용금액(원)']", "7700");
+  assert.equal(await page.evaluate(() => appState.settlement.rows.at(-1).amount), 7700, "입력 연결(data-on-input) 동작");
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-faq"));
+  const faq = page.locator("#faqAccordionContainer .faq-question").first();
+  await faq.click();
+  assert.equal(await faq.getAttribute("aria-expanded"), "true");
+  await page.evaluate(() => window.switchMainTab("tab-doc"));
+  await page.focus(".brand-wrap");
+  await page.keyboard.press("Enter");
+  assert.ok(await page.isVisible("#tab-home"), "로고에서 Enter로 홈 이동");
+
+  // 브라우저 기본 함수(eval 등)는 data-on-click으로 부를 수 없다
+  await page.evaluate(() => {
+    window.__evil = 0;
+    const b = document.createElement("button");
+    b.id = "evilBtn";
+    b.setAttribute("data-on-click", "eval");
+    b.setAttribute("data-args", JSON.stringify(["window.__evil = 1"]));
+    document.body.appendChild(b);
+  });
+  await page.click("#evilBtn");
+  assert.equal(await page.evaluate(() => window.__evil), 0);
+
+  assert.deepEqual(await page.evaluate(() => window.__csp), []);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
