@@ -366,6 +366,23 @@
     }
   };
 
+  // CSV 한 칸: 엑셀이 수식으로 실행하지 않도록 =, +, @ 등으로 시작하는 글자 앞에 ' 를 붙인다.
+  function csvCell(v) {
+    let s = String(v ?? "");
+    if (typeof v === "string" && /^([=+@\t\r]|-[^\d\s])/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  // 엑셀에서 한글이 깨지지 않도록 UTF-8 BOM을 붙인 CSV 문자열
+  function toCsv(rows) {
+    return "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+  }
+
+  // 파일 이름에 쓸 수 없는 글자(/ : * ? 등)를 _ 로 바꾼다.
+  function safeFileName(name) {
+    return String(name ?? "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim() || "이름없음";
+  }
+
   function downloadFile(filename, content, mimeType) {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);

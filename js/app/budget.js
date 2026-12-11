@@ -366,8 +366,7 @@
   window.exportPumuiCsv = function () {
     const header = ["품명", "규격", "단위", "수량", "예상단가", "예상금액"];
     const rows = (appState.pumuiItems || []).map((i) => [i.name, i.spec, i.unit, i.qty, i.price, i.qty * i.price]);
-    const csvBody = [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    downloadFile("K에듀파인_품의품목_업로드양식.csv", "\uFEFF" + csvBody, "text/csv;charset=utf-8;");
+    downloadFile("K에듀파인_품의품목_업로드양식.csv", toCsv([header, ...rows]), "text/csv;charset=utf-8;");
     window.showToast("K-에듀파인 품의용 CSV 파일(UTF-8 BOM)이 다운로드되었습니다.");
   };
 
@@ -502,8 +501,7 @@
   window.exportSettlementCsv = function () {
     const header = ["사용일자", "사용업체명", "증빙구분", "사용내역", "사용금액"];
     const rows = (appState.settlement.rows || []).map((r) => [r.date, r.vendor, r.proof, r.desc, r.amount]);
-    const csvBody = [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    downloadFile(`학급운영비_개산급정산서_${appState.settlement.className}.csv`, "\uFEFF" + csvBody, "text/csv;charset=utf-8;");
+    downloadFile(`학급운영비_개산급정산서_${safeFileName(appState.settlement.className)}.csv`, toCsv([header, ...rows]), "text/csv;charset=utf-8;");
     window.showToast("개산급 정산내역 CSV 파일이 다운로드되었습니다.");
   };
 

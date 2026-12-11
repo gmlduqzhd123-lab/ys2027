@@ -1,65 +1,13 @@
 // 교직실무 포털 스모크 테스트 (node:test + Playwright)
 // 실행: npm test   (Playwright와 Chromium이 설치되어 있어야 합니다)
-import { test, before, after } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
+import { useApp, ROOT, devices } from "./helpers.mjs";
 
-const require = createRequire(import.meta.url);
-const { chromium, devices } = require("playwright");
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg"
-};
-
-let server;
-let browser;
-let BASE;
-
-before(async () => {
-  server = http.createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    let file = path.join(ROOT, urlPath === "/" ? "index.html" : urlPath);
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404);
-      res.end("not found");
-      return;
-    }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
-    fs.createReadStream(file).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  BASE = `http://127.0.0.1:${server.address().port}/index.html`;
-  browser = await chromium.launch();
-});
-
-after(async () => {
-  await browser?.close();
-  await new Promise((r) => server.close(r));
-});
-
-async function openPage(contextOptions = { viewport: { width: 1366, height: 850 } }) {
-  // 서비스 워커는 테스트마다 캐시가 섞이지 않도록 막는다.
-  const ctx = await browser.newContext({ ...contextOptions, serviceWorkers: "block" });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
-  page.on("dialog", (d) => d.accept());
-  await page.goto(BASE, { waitUntil: "load" });
-  await page.waitForFunction(() => typeof window.switchMainTab === "function");
-  return { ctx, page, errors };
-}
+const app = useApp();
+const openPage = (...a) => app.openPage(...a);
 
 const MAIN_TABS = ["tab-home", "tab-doc", "tab-budget", "tab-role", "tab-lab", "tab-quiz"];
 
@@ -80,7 +28,7 @@ test("모든 탭과 하위 탭이 오류 없이 열린다 (데스크톱)", async
 
 test("해시 주소로 하위 탭에 바로 들어간다", async () => {
   const { ctx, page } = await openPage();
-  await page.goto(BASE + "#tab-budget/budget-sub-calc");
+  await page.goto(app.BASE + "#tab-budget/budget-sub-calc");
   await page.waitForTimeout(150);
   assert.ok(await page.isVisible("#budget-sub-calc"));
   await ctx.close();
@@ -222,9 +170,9 @@ test("서비스 워커 버전과 index.html의 ?v= 버전이 같고, 미리 저�
 });
 
 test("한 번 연 뒤에는 인터넷이 끊겨도 앱이 열린다 (서비스 워커)", async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 } });
+  const ctx = await app.browser.newContext({ viewport: { width: 1000, height: 800 } });
   const page = await ctx.newPage();
-  await page.goto(BASE);
+  await page.goto(app.BASE);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));

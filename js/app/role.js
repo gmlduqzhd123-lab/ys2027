@@ -116,7 +116,7 @@
       detail.innerHTML = `
         <div class="card">
           <div class="card-header">
-            <div><div class="card-title">${selectedMonth}월 이달의 필수 보직 업무 (${myDepts.map((d) => d.name.split(" ")[0]).join(" · ")})</div><div class="card-subtitle">선택된 ${myDepts.length}개 담당 부서의 ${selectedMonth}월 과업을 한눈에 관리합니다.</div></div>
+            <div><h2 class="card-title">${selectedMonth}월 이달의 필수 보직 업무 (${myDepts.map((d) => d.name.split(" ")[0]).join(" · ")})</h2><div class="card-subtitle">선택된 ${myDepts.length}개 담당 부서의 ${selectedMonth}월 과업을 한눈에 관리합니다.</div></div>
             <div class="text-right" style="min-width:180px;"><div class="text-xs fw-700" style="margin-bottom:0.25rem;">${selectedMonth}월 달성률: ${pct}% (${doneCnt}/${monthTasks.length})</div><div class="progress-track"><div class="progress-fill success" style="width:${pct}%;"></div></div></div>
           </div>
           ${monthTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${selectedMonth}월 예정된 기본 과업이 없습니다.</div>` : `<div class="grid-2">${monthTasks.map((t) => {
@@ -136,7 +136,7 @@
     detail.innerHTML = `
       <div class="card" id="dept-panel-${dept.id}">
         <div class="card-header">
-          <div><div class="card-title">${escapeHtml(dept.name)} 연간 한해살이 <span class="badge badge-blue">${escapeHtml(dept.badge)}</span></div><div class="card-subtitle">${escapeHtml(dept.desc)}</div></div>
+          <div><h2 class="card-title">${escapeHtml(dept.name)} 연간 한해살이 <span class="badge badge-blue">${escapeHtml(dept.badge)}</span></h2><div class="card-subtitle">${escapeHtml(dept.desc)}</div></div>
           <div class="text-right" style="min-width:180px;"><div class="text-xs fw-700" style="margin-bottom:0.25rem;">부서 달성률: ${deptPct}% (${deptDone}/${deptTotal})</div><div class="progress-track"><div class="progress-fill success" style="width:${deptPct}%;"></div></div></div>
         </div>
         <div class="grid-3">
@@ -153,11 +153,49 @@
     `;
   }
 
+  // .ics 글자 규칙(RFC 5545): 역슬래시·쉼표·세미콜론·줄바꿈을 이스케이프한다.
+  function icsText(s) {
+    return String(s ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  }
+
+  // .ics 한 줄은 75바이트를 넘지 않게 접는다(이어지는 줄은 공백으로 시작).
+  function icsFold(line) {
+    const enc = new TextEncoder();
+    const parts = [];
+    let cur = "";
+    let bytes = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (bytes + b > (parts.length ? 74 : 75)) {
+        parts.push(cur);
+        cur = "";
+        bytes = 0;
+      }
+      cur += ch;
+      bytes += b;
+    }
+    parts.push(cur);
+    return parts.join("\r\n ");
+  }
+
+  function icsEvent(uid, date, summary, description, stamp) {
+    return [
+      "BEGIN:VEVENT",
+      `UID:${uid}`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${date}`,
+      `SUMMARY:${icsText(summary)}`,
+      `DESCRIPTION:${icsText(description)}`,
+      "END:VEVENT"
+    ].map(icsFold).join("\r\n");
+  }
+
   // P1-3 해결: 학년도 선택(2026/2027) + 사용자 추가 업무(customTasks) 모두 .ics 포함!
   window.exportRoleIcs = function () {
     const year = parseInt(document.getElementById("icsYearSelect")?.value, 10) || 2027;
     const myDepts = window.EDU_DATA.departments.filter((d) => appState.selectedDepts.includes(d.id));
     const events = [];
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 
     myDepts.forEach((d) => {
       const shortDept = d.name.split(" ")[0];
@@ -168,7 +206,7 @@
           const m = months[0];
           const y = m <= 2 ? year + 1 : year;
           const dt = `${y}${String(m).padStart(2, "0")}02`;
-          events.push(`BEGIN:VEVENT\r\nUID:${t.id}-${year}@ys2027\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[${shortDept}] ${t.title}\r\nDESCRIPTION:${t.detail}\r\nEND:VEVENT`);
+          events.push(icsEvent(`${t.id}-${year}@ys2027`, dt, `[${shortDept}] ${t.title}`, t.detail, stamp));
         })
       );
       (appState.customTasks || []).forEach((ct) => {
@@ -176,12 +214,12 @@
         const m = ct.month || 3;
         const y = m <= 2 ? year + 1 : year;
         const dt = `${y}${String(m).padStart(2, "0")}05`;
-        events.push(`BEGIN:VEVENT\r\nUID:${ct.id}-${year}@ys2027\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[${shortDept}·추가] ${ct.title}\r\nDESCRIPTION:${ct.detail}\r\nEND:VEVENT`);
+        events.push(icsEvent(`${ct.id}-${year}@ys2027`, dt, `[${shortDept}·추가] ${ct.title}`, ct.detail, stamp));
       });
     });
 
     if (events.length === 0) return window.showToast("내보낼 미완료 업무가 없습니다.");
-    const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//YS2027 EduPortal//KR\r\n${events.join("\r\n")}\r\nEND:VCALENDAR`;
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//YS2027 EduPortal//KR", "CALSCALE:GREGORIAN", icsFold(`X-WR-CALNAME:${year}학년도 보직 업무`), ...events, "END:VCALENDAR"].join("\r\n") + "\r\n";
     downloadFile(`${year}학년도_보직교사_연간업무일정.ics`, ics, "text/calendar;charset=utf-8");
     window.showToast(`${year}학년도 미완료 업무 ${events.length}건(추가 업무 포함)이 .ics로 저장되었습니다.`);
   };
