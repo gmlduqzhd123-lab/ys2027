@@ -89,6 +89,11 @@
   // ==========================================
   // 0. 상태 로드/저장 및 공통 유틸
   // ==========================================
+  // '동작 줄이기' 설정을 존중해 부드러운 스크롤을 끈다
+  function scrollBehavior() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
@@ -126,13 +131,30 @@
     }
   }
 
+  let storageWarned = false;
   function persistState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       return true;
     } catch (e) {
+      // 저장 공간 부족·사생활 보호 모드 등으로 저장에 실패하면 한 번만 분명히 알린다
+      if (!storageWarned) {
+        storageWarned = true;
+        setTimeout(() => {
+          window.showToast("⚠️ 브라우저 저장 공간에 기록을 저장하지 못했습니다. 설정 → 백업 파일(.json)을 지금 받아 두세요.");
+        }, 0);
+      }
       return false;
     }
+  }
+
+  // 브라우저가 저장 공간을 정리할 때 이 앱 기록을 지우지 않도록 요청한다 (앱으로 설치한 경우)
+  function requestPersistentStorage() {
+    const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    if (!standalone || !navigator.storage || !navigator.storage.persist) return;
+    navigator.storage.persisted().then((already) => {
+      if (!already) navigator.storage.persist().catch(() => {});
+    }).catch(() => {});
   }
 
   function saveState() {
@@ -329,6 +351,9 @@
       window.showToast(appState.fontScale === "large" ? "빔프로젝터·발표용 큰 글씨 모드가 켜졌습니다." : "기본 글씨 크기로 복원되었습니다.");
     });
 
+    document.getElementById("presentModeBtn").addEventListener("click", () => setPresentMode(true));
+    document.getElementById("presentExitBtn").addEventListener("click", () => setPresentMode(false));
+
     document.getElementById("openQrShareBtn").addEventListener("click", window.openQrModal);
     document.getElementById("qrModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "qrModalBackdrop") window.closeQrModal();
@@ -383,7 +408,8 @@
         return;
       }
       if (e.key === "Escape") {
-        closeAllModals();
+        if (document.querySelector(".modal-backdrop.open")) closeAllModals();
+        else if (document.documentElement.dataset.present === "on") setPresentMode(false);
         return;
       }
       if (e.key === "Tab") {
@@ -399,6 +425,7 @@
 
     appState.visitCount = (Number(appState.visitCount) || 0) + 1;
     persistState();
+    requestPersistentStorage();
     applyHomeLayout();
     renderHomeDashboard();
     initLinterModule();
@@ -503,7 +530,7 @@
     const active = nav.querySelector(".sub-tab.active");
     if (active && nav.scrollWidth > nav.clientWidth) {
       const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-      nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+      nav.scrollTo({ left: Math.max(0, left), behavior: scrollBehavior() });
     }
     if (nav._updateFade) nav._updateFade();
   }
@@ -526,9 +553,11 @@
         })
         .catch(() => {});
 
+      // 처음 설치될 때(원래 제어하던 워커가 없을 때)는 새로고침하지 않고, 업데이트를 적용할 때만 새로고침한다
+      const hadController = Boolean(navigator.serviceWorker.controller);
       let reloading = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (reloading) return;
+        if (!hadController || reloading) return;
         reloading = true;
         window.location.reload();
       });
@@ -600,6 +629,19 @@
     if (banner) banner.classList.add("show");
   }
 
+  // 빔프로젝터 발표 모드: 글씨 1.4배 · 고대비 · 부가 버튼 숨김 (새로고침하면 꺼짐)
+  function setPresentMode(on) {
+    const root = document.documentElement;
+    if (on) root.dataset.present = "on";
+    else delete root.dataset.present;
+    const btn = document.getElementById("presentModeBtn");
+    if (btn) btn.setAttribute("aria-pressed", String(on));
+    document.body.classList.remove("header-hidden");
+    window.showToast(on ? "발표 모드를 켰습니다. Esc 또는 오른쪽 아래 버튼으로 끌 수 있습니다." : "발표 모드를 껐습니다.");
+    if (!on && btn && btn.offsetParent !== null) btn.focus();
+    else if (on) document.getElementById("presentExitBtn").focus();
+  }
+
   function applyFontScale(scale) {
     document.documentElement.setAttribute("data-font-scale", scale === "large" ? "large" : "normal");
     const label = document.getElementById("fontScaleLabel");
@@ -662,7 +704,7 @@
       }
     }
     if (pushHash) updateHash(tabId, activeSub);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
     document.body.classList.remove("header-hidden");
     if (panel) requestAnimationFrame(() => revealActiveSubTab(panel));
   };
@@ -745,7 +787,9 @@
 
   window.exportBackupJson = function () {
     const stamp = new Date().toISOString().slice(0, 10);
+    appState.lastBackupAt = new Date().toISOString();
     downloadFile(`교직실무포털_백업_${stamp}.json`, JSON.stringify(appState, null, 2), "application/json;charset=utf-8");
+    saveState();
     window.showToast("백업 파일(.json)이 다운로드되었습니다.");
   };
 
@@ -944,6 +988,7 @@
         </div>
         <span class="badge ${dCls}">${escapeHtml(dTag)}</span>
       </button>
+      ${renderBackupResumeItem()}
       <button type="button" class="resume-item" onclick="window.switchMainTab('tab-lab', '${nextLabSub}')">
         <div style="min-width:0; flex:1;">
           <div class="text-xs text-muted">연수 실습 워크북 (${labsDone} / 3 완료)</div>
@@ -952,6 +997,43 @@
         <span class="badge ${labsDone === 3 ? "badge-green" : "badge-amber"}">${labsDone === 3 ? "완료 ✔" : "바로 시작 →"}</span>
       </button>
     `;
+  }
+
+  // 홈 '이어하기'에 붙는 백업 알림: 기록이 쌓였는데 오래 백업하지 않았으면 눈에 띄게
+  function hasMeaningfulData() {
+    return (
+      (appState.savedDrafts || []).length > 0 ||
+      Object.keys(appState.checkedTasks || {}).length > 0 ||
+      Object.keys(appState.quizAnswers || {}).length > 0 ||
+      Object.values(appState.labsCompleted || {}).some(Boolean) ||
+      (appState.customTasks || []).length > 0
+    );
+  }
+
+  function renderBackupResumeItem() {
+    const last = appState.lastBackupAt ? new Date(appState.lastBackupAt) : null;
+    const days = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
+    const meaningful = hasMeaningfulData();
+    let text;
+    let badge;
+    let cls;
+    if (!last) {
+      text = meaningful ? "아직 백업하지 않았습니다 · 브라우저 기록을 지우면 사라져요" : "기록이 쌓이면 백업 파일로 다른 기기에 옮길 수 있어요";
+      badge = "지금 백업";
+      cls = meaningful ? "badge-amber" : "badge-gray";
+    } else {
+      text = days === 0 ? "마지막 백업: 오늘" : `마지막 백업: ${days}일 전`;
+      badge = days > 14 ? "다시 백업" : "백업됨 ✔";
+      cls = days > 14 ? "badge-amber" : "badge-green";
+    }
+    return `
+      <button type="button" class="resume-item" id="homeBackupResume" onclick="window.exportBackupJson()">
+        <div style="min-width:0; flex:1;">
+          <div class="text-xs text-muted">내 기록 백업 (.json)</div>
+          <div style="font-weight:700; font-size:0.88rem;">${escapeHtml(text)}</div>
+        </div>
+        <span class="badge ${cls}">${escapeHtml(badge)}</span>
+      </button>`;
   }
 
   function updateDashboardStats() {
@@ -1626,7 +1708,7 @@
         (d) => `
       <span class="draft-chip">
         <button type="button" onclick="window.loadSavedDraft('${d.id}')" title="${escapeHtml(d.savedAt)} 저장">${escapeHtml(d.name)}</button>
-        <button type="button" style="color:var(--text-muted);" onclick="window.deleteSavedDraft('${d.id}')" title="삭제">✕</button>
+        <button type="button" style="color:var(--text-muted);" onclick="window.deleteSavedDraft('${d.id}')" title="삭제" aria-label="${escapeHtml(d.title || '기안문')} 삭제">✕</button>
       </span>
     `
       )
@@ -1659,11 +1741,11 @@
     if (!wrap) return;
     wrap.innerHTML = builderTableRows
       .map(
-        (r) => `
+        (r, idx, _arr, rowNo = idx + 1) => `
       <div class="builder-table-row">
-        <input type="text" class="form-input btr-time" style="padding:0.4rem 0.55rem; font-size:0.82rem;" value="${escapeHtml(r.time)}" placeholder="시간" oninput="window.updateBuilderTableCell(${r.id}, 'time', this.value)" />
-        <input type="text" class="form-input btr-content" style="padding:0.4rem 0.55rem; font-size:0.82rem;" value="${escapeHtml(r.content)}" placeholder="세부 내용" oninput="window.updateBuilderTableCell(${r.id}, 'content', this.value)" />
-        <input type="text" class="form-input btr-owner" style="padding:0.4rem 0.55rem; font-size:0.82rem;" value="${escapeHtml(r.owner)}" placeholder="담당" oninput="window.updateBuilderTableCell(${r.id}, 'owner', this.value)" />
+        <input type="text" class="form-input btr-time" style="padding:0.4rem 0.55rem; font-size:0.82rem;" value="${escapeHtml(r.time)}" placeholder="시간" aria-label="${rowNo}행 시간" oninput="window.updateBuilderTableCell(${r.id}, 'time', this.value)" />
+        <input type="text" class="form-input btr-content" style="padding:0.4rem 0.55rem; font-size:0.82rem;" value="${escapeHtml(r.content)}" placeholder="세부 내용" aria-label="${rowNo}행 세부 내용" oninput="window.updateBuilderTableCell(${r.id}, 'content', this.value)" />
+        <input type="text" class="form-input btr-owner" style="padding:0.4rem 0.55rem; font-size:0.82rem;" value="${escapeHtml(r.owner)}" placeholder="담당" aria-label="${rowNo}행 담당" oninput="window.updateBuilderTableCell(${r.id}, 'owner', this.value)" />
         <button type="button" class="btn btn-sm btn-secondary btr-del" onclick="window.removeBuilderTableRow(${r.id})" aria-label="행 삭제">✕</button>
       </div>
     `
@@ -2139,7 +2221,7 @@
         .map((r) => {
           totalExp += r.amount;
           if (r.bimok.includes("간식") || r.desc.includes("간식")) snackExp += r.amount;
-          return `<tr><td><span class="badge badge-blue">${escapeHtml(r.bimok.replace(/\(.*\)/, ""))}</span></td><td>${escapeHtml(r.desc)}</td><td class="font-mono text-xs">${escapeHtml(r.formula)}</td><td style="font-weight:700; text-align:right;">${formatNumber(r.amount)}</td><td><button type="button" class="btn btn-sm btn-secondary" onclick="window.removePreBudgetRow(${r.id})">✕</button></td></tr>`;
+          return `<tr><td><span class="badge badge-blue">${escapeHtml(r.bimok.replace(/\(.*\)/, ""))}</span></td><td>${escapeHtml(r.desc)}</td><td class="font-mono text-xs">${escapeHtml(r.formula)}</td><td style="font-weight:700; text-align:right;">${formatNumber(r.amount)}</td><td><button type="button" class="btn btn-sm btn-secondary" onclick="window.removePreBudgetRow(${r.id})" aria-label="${escapeHtml(r.desc || '행')} 삭제">✕</button></td></tr>`;
         })
         .join("") +
       `<tr style="background:var(--bg-accent); font-weight:800;"><td colspan="3" style="text-align:center;">합 계</td><td style="text-align:right; color:var(--brand-primary);">${formatNumber(totalExp)}원</td><td></td></tr>`;
@@ -2198,15 +2280,15 @@
     if (!tbody) return;
     tbody.innerHTML = (appState.pumuiItems || [])
       .map(
-        (item) => `
+        (item, idx, _arr, rowNo = idx + 1) => `
       <tr>
-        <td data-label="품명"><input type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.name)}" placeholder="품명" oninput="window.updatePumuiCell(${item.id}, 'name', this.value)" /></td>
-        <td data-label="규격"><input type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.spec)}" placeholder="규격" oninput="window.updatePumuiCell(${item.id}, 'spec', this.value)" /></td>
-        <td data-label="단위" style="width:85px;"><input type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.unit)}" oninput="window.updatePumuiCell(${item.id}, 'unit', this.value)" /></td>
-        <td data-label="수량" style="width:90px;"><input type="number" class="form-input" style="padding:0.4rem 0.55rem;" value="${item.qty}" min="1" oninput="window.updatePumuiCell(${item.id}, 'qty', this.value)" /></td>
-        <td data-label="예상단가(원)" style="width:120px;"><input type="number" class="form-input" style="padding:0.4rem 0.55rem;" value="${item.price}" step="100" oninput="window.updatePumuiCell(${item.id}, 'price', this.value)" /></td>
+        <td data-label="품명"><input aria-label="${rowNo}행 품명" type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.name)}" placeholder="품명" oninput="window.updatePumuiCell(${item.id}, 'name', this.value)" /></td>
+        <td data-label="규격"><input aria-label="${rowNo}행 규격" type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.spec)}" placeholder="규격" oninput="window.updatePumuiCell(${item.id}, 'spec', this.value)" /></td>
+        <td data-label="단위" style="width:85px;"><input aria-label="${rowNo}행 단위" type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.unit)}" oninput="window.updatePumuiCell(${item.id}, 'unit', this.value)" /></td>
+        <td data-label="수량" style="width:90px;"><input aria-label="${rowNo}행 수량" type="number" class="form-input" style="padding:0.4rem 0.55rem;" value="${item.qty}" min="1" oninput="window.updatePumuiCell(${item.id}, 'qty', this.value)" /></td>
+        <td data-label="예상단가(원)" style="width:120px;"><input aria-label="${rowNo}행 예상단가(원)" type="number" class="form-input" style="padding:0.4rem 0.55rem;" value="${item.price}" step="100" oninput="window.updatePumuiCell(${item.id}, 'price', this.value)" /></td>
         <td data-label="예상금액(원)" id="pumui-sub-${item.id}" style="font-weight:700; text-align:right; white-space:nowrap;">${formatNumber(item.qty * item.price)}원</td>
-        <td data-label="삭제"><button type="button" class="btn btn-sm btn-secondary" onclick="window.removePumuiItemRow(${item.id})">✕</button></td>
+        <td data-label="삭제"><button type="button" class="btn btn-sm btn-secondary" onclick="window.removePumuiItemRow(${item.id})" aria-label="${rowNo}행 삭제">✕</button></td>
       </tr>
     `
       )
@@ -2287,20 +2369,20 @@
     const rows = appState.settlement.rows || [];
     document.getElementById("settlementTableBody").innerHTML = rows
       .map(
-        (r) => `
+        (r, idx, _arr, rowNo = idx + 1) => `
       <tr>
-        <td data-label="사용일자" style="width:140px;"><input type="date" class="form-input" style="padding:0.38rem 0.5rem;" value="${escapeHtml(r.date)}" oninput="window.updateSettlementCell(${r.id}, 'date', this.value)" /></td>
-        <td data-label="사용업체명"><input type="text" class="form-input" style="padding:0.38rem 0.5rem;" value="${escapeHtml(r.vendor)}" placeholder="사용업체명" oninput="window.updateSettlementCell(${r.id}, 'vendor', this.value)" /></td>
+        <td data-label="사용일자" style="width:140px;"><input aria-label="${rowNo}행 사용일자" type="date" class="form-input" style="padding:0.38rem 0.5rem;" value="${escapeHtml(r.date)}" oninput="window.updateSettlementCell(${r.id}, 'date', this.value)" /></td>
+        <td data-label="사용업체명"><input aria-label="${rowNo}행 사용업체명" type="text" class="form-input" style="padding:0.38rem 0.5rem;" value="${escapeHtml(r.vendor)}" placeholder="사용업체명" oninput="window.updateSettlementCell(${r.id}, 'vendor', this.value)" /></td>
         <td data-label="증빙구분" style="width:125px;">
-          <select class="form-select" style="padding:0.38rem 0.5rem;" onchange="window.updateSettlementCell(${r.id}, 'proof', this.value)">
+          <select aria-label="${rowNo}행 증빙구분" class="form-select" style="padding:0.38rem 0.5rem;" onchange="window.updateSettlementCell(${r.id}, 'proof', this.value)">
             <option value="전산자료" ${r.proof === "전산자료" ? "selected" : ""}>전산자료(카드)</option>
             <option value="현금영수증" ${r.proof === "현금영수증" ? "selected" : ""}>현금영수증</option>
             <option value="간이영수증" ${r.proof === "간이영수증" ? "selected" : ""}>기타 영수증</option>
           </select>
         </td>
-        <td data-label="사용내역"><input type="text" class="form-input" style="padding:0.38rem 0.5rem;" value="${escapeHtml(r.desc)}" placeholder="사용내역" oninput="window.updateSettlementCell(${r.id}, 'desc', this.value)" /></td>
-        <td data-label="사용금액(원)" style="width:125px;"><input type="number" class="form-input" style="padding:0.38rem 0.5rem; text-align:right;" value="${r.amount}" step="100" oninput="window.updateSettlementCell(${r.id}, 'amount', this.value)" /></td>
-        <td data-label="삭제" class="no-print"><button type="button" class="btn btn-sm btn-secondary" onclick="window.removeSettlementRow(${r.id})">✕</button></td>
+        <td data-label="사용내역"><input aria-label="${rowNo}행 사용내역" type="text" class="form-input" style="padding:0.38rem 0.5rem;" value="${escapeHtml(r.desc)}" placeholder="사용내역" oninput="window.updateSettlementCell(${r.id}, 'desc', this.value)" /></td>
+        <td data-label="사용금액(원)" style="width:125px;"><input aria-label="${rowNo}행 사용금액(원)" type="number" class="form-input" style="padding:0.38rem 0.5rem; text-align:right;" value="${r.amount}" step="100" oninput="window.updateSettlementCell(${r.id}, 'amount', this.value)" /></td>
+        <td data-label="삭제" class="no-print"><button type="button" class="btn btn-sm btn-secondary" onclick="window.removeSettlementRow(${r.id})" aria-label="${rowNo}행 삭제">✕</button></td>
       </tr>
     `
       )
@@ -3476,9 +3558,12 @@
 
   function updateActiveSearchItem() {
     document.querySelectorAll(".search-result-item").forEach((el, idx) => {
-      el.classList.toggle("active", idx === activeSearchIdx);
-      if (idx === activeSearchIdx) el.scrollIntoView({ block: "nearest" });
+      const on = idx === activeSearchIdx;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-selected", String(on));
+      if (on) el.scrollIntoView({ block: "nearest" });
     });
+    document.getElementById("globalSearchModalInput").setAttribute("aria-activedescendant", `search-opt-${activeSearchIdx}`);
   }
 
   window.jumpFromSearch = function (idx) {
@@ -3530,7 +3615,7 @@
   function focusAndPulse(elId) {
     const el = document.getElementById(elId);
     if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     el.classList.remove("flash-highlight");
     void el.offsetWidth;
     el.classList.add("flash-highlight");
@@ -3625,14 +3710,22 @@
     });
 
     currentSearchResults = results.slice(0, 24);
+    const input = document.getElementById("globalSearchModalInput");
+    const status = document.getElementById("globalSearchStatus");
     if (currentSearchResults.length === 0) {
       box.innerHTML = `<div class="text-muted" style="padding:1.5rem; text-align:center;">'${escapeHtml(rawQ)}'에 대한 검색 결과가 없습니다.</div>`;
+      if (status) status.textContent = "검색 결과가 없습니다.";
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
       return;
     }
 
     activeSearchIdx = 0;
+    if (status) status.textContent = `검색 결과 ${currentSearchResults.length}건. 위아래 화살표로 고르고 Enter로 이동합니다.`;
+    input.setAttribute("aria-expanded", "true");
+    input.setAttribute("aria-activedescendant", "search-opt-0");
     box.innerHTML = currentSearchResults
-      .map((r, i) => `<div class="search-result-item ${i === 0 ? "active" : ""}" onclick="window.jumpFromSearch(${i})"><div class="row-between" style="margin-bottom:0.2rem;"><span class="badge ${r.cmdRun ? "badge-purple" : "badge-blue"}">${escapeHtml(r.badge)}</span><span class="text-xs" style="color:var(--brand-primary); font-weight:700;">${r.cmdRun ? "즉시 실행 →" : "바로 이동 →"}</span></div><div style="font-weight:700; font-size:0.91rem;">${highlightText(r.title, rawQ)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${highlightText(r.desc, rawQ)}</div></div>`)
+      .map((r, i) => `<div class="search-result-item ${i === 0 ? "active" : ""}" id="search-opt-${i}" role="option" aria-selected="${i === 0}" onclick="window.jumpFromSearch(${i})"><div class="row-between" style="margin-bottom:0.2rem;"><span class="badge ${r.cmdRun ? "badge-purple" : "badge-blue"}">${escapeHtml(r.badge)}</span><span class="text-xs" style="color:var(--brand-primary); font-weight:700;">${r.cmdRun ? "즉시 실행 →" : "바로 이동 →"}</span></div><div style="font-weight:700; font-size:0.91rem;">${highlightText(r.title, rawQ)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${highlightText(r.desc, rawQ)}</div></div>`)
       .join("");
   }
 

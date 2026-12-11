@@ -1916,7 +1916,7 @@ code {
   .btn-sm { min-height: 44px; min-width: 44px; font-size: 0.875rem; padding: 0.45rem 0.8rem; }
   .brand-wrap { min-height: 44px; }
   /* 16px 이상이어야 아이폰이 입력칸을 누를 때 화면을 확대하지 않는다 */
-  .form-input, .form-select, .form-textarea { min-height: 44px; font-size: 16px; }
+  .form-input, .form-select, .form-textarea { min-height: 44px; font-size: 16px !important; }
   body input[type="checkbox"], body input[type="radio"], body .check-item input[type="checkbox"] { width: 22px; height: 22px; min-width: 22px; flex-shrink: 0; }
   .mobile-nav-btn { min-height: 50px; font-size: 0.8125rem; }
   .text-xs { font-size: 0.8125rem; }
@@ -1959,3 +1959,85 @@ code {
   .basis-note { font-size: 0.8125rem; }
   .basis-link { min-height: 44px; padding: 0 0.4rem; }
 }
+
+/* 키보드 사용자: 지금 어디에 있는지 분명히 보이게 */
+:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+.form-input:focus-visible, .form-select:focus-visible, .form-textarea:focus-visible,
+.global-search-input:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 1px;
+}
+.hero-card :focus-visible { outline-color: #ffffff; }
+#mainContent:focus { outline: none; }
+
+/* 본문으로 건너뛰기 링크 (Tab 키를 누르면 처음에 나타남) */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -100px;
+  z-index: 1000;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--brand-primary);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { top: 0.75rem; }
+
+/* 운영체제에서 '동작 줄이기'를 켠 사용자에게는 움직임을 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 빔프로젝터 발표 모드: 글씨 1.4배 · 고대비 · 화면 정리 */
+html[data-present="on"] { font-size: 22.4px; }
+html[data-present="on"] {
+  --text-secondary: var(--text-primary);
+  --text-muted: var(--text-primary);
+  --border-color: var(--border-strong);
+}
+html[data-present="on"][data-theme="light"] { --text-primary: #000000; --border-strong: #64748b; }
+html[data-present="on"][data-theme="dark"] { --text-primary: #ffffff; --border-strong: #94a3b8; }
+html[data-present="on"] .header-tools,
+html[data-present="on"] .global-search-wrap,
+html[data-present="on"] .mobile-only,
+html[data-present="on"] .brand-subtitle,
+html[data-present="on"] .brand-badge,
+html[data-present="on"] .ys-credit,
+html[data-present="on"] .basis-link,
+html[data-present="on"] .mobile-bottom-nav { display: none !important; }
+html[data-present="on"] .main-container { max-width: none; }
+html[data-present="on"] .card,
+html[data-present="on"] .surface-box { border-width: 2px; }
+.present-exit-btn { display: none; }
+html[data-present="on"] .present-exit-btn {
+  display: inline-flex;
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 500;
+  padding: 0.6rem 1rem;
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--bg-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.85;
+}
+html[data-present="on"] .present-exit-btn:hover,
+html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
+@media print { .present-exit-btn, .skip-link { display: none !important; } }

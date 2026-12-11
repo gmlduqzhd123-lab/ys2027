@@ -209,3 +209,72 @@ test("계산기 결과마다 기준 연도가 표시되고 기준표가 열린�
   assert.ok(rows >= 10, `기준표 행 ${rows}`);
   await ctx.close();
 });
+
+test("서비스 워커 버전과 index.html의 ?v= 버전이 같고, 미리 저장할 파일이 모두 있다", () => {
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const version = sw.match(/const VERSION = "([^"]+)"/)[1];
+  const used = [...html.matchAll(/\?v=([\d.]+)/g)].map((m) => m[1]);
+  assert.ok(used.length >= 6, "CSS·JS에 버전이 붙어 있어야 함");
+  assert.deepEqual([...new Set(used)], [version]);
+  const assets = [...sw.matchAll(/"\.\/([^"`?]*)"|`\.\/([^`?]+)\?v=/g)].map((m) => m[1] ?? m[2]).filter(Boolean);
+  for (const a of assets) assert.ok(fs.existsSync(path.join(ROOT, a)), `${a} 파일 없음`);
+});
+
+test("한 번 연 뒤에는 인터넷이 끊겨도 앱이 열린다 (서비스 워커)", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.waitForFunction(() => typeof window.switchMainTab === "function");
+  assert.ok(await page.isVisible("#tab-home"));
+  await ctx.setOffline(false);
+  await ctx.close();
+});
+
+test("저장에 실패하면 알리고, 백업하면 홈에 마지막 백업이 표시된다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-home"));
+  assert.match(await page.textContent("#homeBackupResume"), /백업/);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#homeBackupResume")]);
+  // (헤드리스 Chromium은 한글 파일명을 'download'로 바꾸므로 내용으로 확인한다)
+  const backup = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
+  assert.ok(backup.lastBackupAt, "백업 파일에 백업 시각이 있어야 함");
+  assert.ok(backup.settlement && Array.isArray(backup.savedDrafts), "앱 기록이 담겨 있어야 함");
+  assert.match(await page.textContent("#homeBackupResume"), /오늘/);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new Error("QuotaExceededError"); };
+  });
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  await page.click("#quizListContainer .quiz-option:not([disabled])");
+  await page.waitForTimeout(100);
+  assert.match(await page.textContent("#toastContainer"), /저장하지 못했습니다/);
+  await ctx.close();
+});
+
+test("모든 입력칸에 이름(라벨)이 있다", async () => {
+  const { ctx, page } = await openPage();
+  const missing = await page.evaluate(() =>
+    [...document.querySelectorAll("input,textarea,select")]
+      .filter((i) => i.type !== "hidden" && !i.labels?.length && !i.getAttribute("aria-label") && !i.getAttribute("aria-labelledby"))
+      .map((i) => i.id || i.className)
+  );
+  assert.deepEqual(missing, []);
+  await ctx.close();
+});
+
+test("발표 모드를 켜면 글씨가 커지고 Esc로 끈다", async () => {
+  const { ctx, page } = await openPage();
+  const base = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  await page.click("#presentModeBtn");
+  const big = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  assert.ok(big >= base * 1.35, `글씨 ${base} → ${big}`);
+  assert.ok(await page.isVisible("#presentExitBtn"));
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.present), undefined);
+  await ctx.close();
+});
