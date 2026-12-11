@@ -1377,5 +1377,18 @@ window.EDU_DATA = {
     contractTwoQuoteConstGeneral: 400000000,
     contractTwoQuoteConstSpecial: 200000000,
     contractTwoQuoteConstOther: 160000000
+  },
+
+  // 연수 실습 1(성립전 예산 요구서) 채점 기준.
+  // 강사 요구액은 instructorRates의 단가로 계산하므로 단가를 바꾸면 정답도 따라 바뀝니다.
+  labs: {
+    lab1: {
+      total: 1200000, // 교부금액
+      snackMaxRatio: 0.3, // 간식비 상한(교부금액 대비, 미만)
+      snackAnswer: 300000, // 모범 답안의 간식비
+      snackTimes: 6,
+      materialTimes: 3,
+      instructor: { rateId: "general2", hoursPerDay: 2, people: 1, visits: 3 }
+    }
   }
 };

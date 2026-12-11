@@ -1,0 +1,66 @@
+// 금액 기준(js/data.js)과 퀴즈·FAQ·실습·기안문 예시 문구가 서로 맞는지 확인한다.
+// 해마다 지침이 바뀌어 단가를 고쳤는데 다른 곳을 빠뜨리면 여기서 실패하고, 고칠 곳을 알려 준다.
+// 실행: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/data.js"), "utf8"), sandbox);
+const D = sandbox.window.EDU_DATA;
+const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const won = (n) => `${n.toLocaleString("en-US")}원`;
+const man = (n) => `${n / 10000}만 원`;
+const rate = (id) => D.instructorRates.find((r) => r.id === id);
+
+test("기준 연도 표시가 rateBasis.year와 같다", () => {
+  assert.ok(D.rateBasis.label.includes(String(D.rateBasis.year)), "rateBasis.label에 연도를 같이 고쳐 주세요");
+  for (const key of ["instructor", "travel", "contract", "classOp", "promo"]) assert.ok(D.rateBasis.sources[key], `rateBasis.sources.${key} 없음`);
+});
+
+test("강사 단가표의 설명(note)이 단가와 같다", () => {
+  const num = (m) => (m ? Number(m[1].replace(/,/g, "")) : null);
+  for (const r of D.instructorRates) {
+    const first = num(r.note.match(/첫 1시간 ([\d,]+)원/)) ?? num(r.note.match(/시간당 정액 ([\d,]+)원/));
+    const extra = num(r.note.match(/초과 시간당 ([\d,]+)원/));
+    if (first !== null) assert.equal(first, r.baseRate, `${r.name}: note의 첫 1시간 금액`);
+    if (extra !== null) assert.equal(extra, r.extraRate, `${r.name}: note의 초과 시간당 금액`);
+  }
+});
+
+test("회계 FAQ Q17의 강사수당 단가가 단가표와 같다", () => {
+  const q17 = D.accountingFaqs.find((f) => f.q.startsWith("Q17."));
+  assert.ok(q17, "FAQ Q17 없음");
+  for (const id of ["special1", "special2", "general1", "general2"]) {
+    const r = rate(id);
+    const name = r.name.replace(/\s*\(.*\)$/, "");
+    assert.ok(q17.a.includes(`**${name}**: 기본 ${man(r.baseRate)} / 초과 ${man(r.extraRate)}`), `FAQ Q17의 ${name} 단가를 ${man(r.baseRate)} / ${man(r.extraRate)}로 고쳐 주세요`);
+  }
+  assert.ok(q17.a.includes(`실기 ${man(rate("assist_prac").baseRate)} / 전산 ${man(rate("assist_it").baseRate)}`), "FAQ Q17의 보조강사 단가");
+});
+
+test("실습 1 정답 · 퀴즈 8번 · 기안문 예시 · 비목 마법사의 강사수당이 단가표 계산과 같다", () => {
+  const lab = D.labs.lab1;
+  const r = rate(lab.instructor.rateId);
+  const perVisit = r.baseRate + r.extraRate * (lab.instructor.hoursPerDay - 1);
+  const amount = perVisit * lab.instructor.people * lab.instructor.visits;
+  const snackLimit = Math.round(lab.total * lab.snackMaxRatio);
+
+  assert.ok(lab.snackAnswer < snackLimit, "labs.lab1.snackAnswer는 간식비 상한보다 작아야 함");
+  assert.ok(lab.total - lab.snackAnswer - amount > 0, "교육 자료 구입비가 0원 이하가 됨 (labs.lab1.total 확인)");
+  assert.ok(html.includes(`교부금액: <strong>${won(lab.total)}</strong>`), "index.html 실습 1 조건의 교부금액");
+  assert.ok(html.includes(`(${won(snackLimit)} 미만)`), "index.html 실습 1 조건의 간식비 상한");
+
+  const quiz = D.quizQuestions.find((q) => q.id === 8);
+  assert.equal(quiz.options[quiz.answer], won(amount), "퀴즈 8번 정답 보기");
+  assert.ok(quiz.explanation.includes(won(r.baseRate)) && quiz.explanation.includes(won(r.extraRate)) && quiz.explanation.includes(`= ${won(amount)}`), "퀴즈 8번 해설의 금액");
+
+  const preset = JSON.stringify(D.builderPresets);
+  assert.ok(preset.includes(`금${won(amount)}`) && preset.includes(`[${won(perVisit)}×1명×3회]`), "기안문 빌더 예시(builderPresets)의 강사수당");
+  const wizard = JSON.stringify(D.costWizardTree);
+  assert.ok(wizard.includes(`일반강사Ⅱ 기본 ${r.baseRate / 10000}만+초과 ${r.extraRate / 10000}만`), "비목 마법사(costWizardTree)의 일반강사Ⅱ 안내");
+});

@@ -57,7 +57,7 @@ export function useApp() {
     page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
     page.on("dialog", (d) => d.accept());
     await page.goto(env.BASE, { waitUntil: "load" });
-    await page.waitForFunction(() => typeof window.switchMainTab === "function");
+    await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
     return { ctx, page, errors };
   };
 

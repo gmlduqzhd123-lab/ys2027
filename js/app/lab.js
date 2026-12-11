@@ -42,22 +42,42 @@
     });
   }
 
+  // 실습 1 정답 값: js/data.js의 labs.lab1과 강사 단가(instructorRates)에서 계산
+  function lab1Key() {
+    const cfg = window.EDU_DATA.labs.lab1;
+    const rate = window.EDU_DATA.instructorRates.find((r) => r.id === cfg.instructor.rateId);
+    const perVisit = rate.baseRate + rate.extraRate * Math.max(0, cfg.instructor.hoursPerDay - 1);
+    const instructor = perVisit * cfg.instructor.people * cfg.instructor.visits;
+    const snackLimit = Math.round(cfg.total * cfg.snackMaxRatio);
+    const material = cfg.total - cfg.snackAnswer - instructor;
+    return { cfg, rate, perVisit, instructor, snackLimit, material };
+  }
+
+  // "단가×수량×횟수=합계" 산출식 (나누어떨어지지 않으면 1회로 적는다)
+  function lab1Formula(amount, unit, times) {
+    const t = amount % times === 0 ? times : 1;
+    return `${formatNumber(amount / t)}원×1${unit}×${t}회=${formatNumber(amount)}원`;
+  }
+
   window.fillLab1Answer = function () {
+    const k = lab1Key();
     document.getElementById("lab1Bimok1").value = "교육운영비";
-    document.getElementById("lab1Formula1").value = "150,000원×1식×3회=450,000원";
-    document.getElementById("lab1Amt1").value = "450000";
+    document.getElementById("lab1Formula1").value = lab1Formula(k.material, "식", k.cfg.materialTimes);
+    document.getElementById("lab1Amt1").value = String(k.material);
     document.getElementById("lab1Bimok2").value = "교육운영비";
-    document.getElementById("lab1Formula2").value = "50,000원×1식×6회=300,000원";
-    document.getElementById("lab1Amt2").value = "300000";
+    document.getElementById("lab1Formula2").value = lab1Formula(k.cfg.snackAnswer, "식", k.cfg.snackTimes);
+    document.getElementById("lab1Amt2").value = String(k.cfg.snackAnswer);
     document.getElementById("lab1Bimok3").value = "운영수당";
-    document.getElementById("lab1Formula3").value = "150,000원×1명×3회=450,000원";
-    document.getElementById("lab1Amt3").value = "450000";
+    document.getElementById("lab1Formula3").value = `${formatNumber(k.perVisit)}원×${k.cfg.instructor.people}명×${k.cfg.instructor.visits}회=${formatNumber(k.instructor)}원`;
+    document.getElementById("lab1Amt3").value = String(k.instructor);
     document.getElementById("lab1RevBimok").value = "목적사업비전입금";
     captureLabDraft("lab1", LAB1_IDS);
     window.gradeLab1();
   };
 
   window.gradeLab1 = function () {
+    const k = lab1Key();
+    const total = k.cfg.total;
     const b1 = document.getElementById("lab1Bimok1").value;
     const a1 = parseInt(document.getElementById("lab1Amt1").value, 10) || 0;
     const b2 = document.getElementById("lab1Bimok2").value;
@@ -65,12 +85,15 @@
     const b3 = document.getElementById("lab1Bimok3").value;
     const a3 = parseInt(document.getElementById("lab1Amt3").value, 10) || 0;
     const revB = document.getElementById("lab1RevBimok").value;
+    const snackOk = b2 === "교육운영비" && a2 > 0 && a2 < k.snackLimit;
+    const rateName = k.rate.name.replace(/\s*\(.*\)$/, "");
+    const { people, visits, hoursPerDay } = k.cfg.instructor;
 
     const checks = [
       { pass: b1 === "교육운영비" && a1 > 0, title: "조건 1) 학생용 교육 자료 구입 원가통계비목", detail: b1 === "교육운영비" ? "정답! 교육용 재료 구입은 '교육운영비'입니다." : "오답: 학생 교육용 자료 구입은 '교육운영비'를 선택해야 합니다." },
-      { pass: b2 === "교육운영비" && a2 > 0 && a2 < 360000, title: "조건 2) 학생용 간식 구입 비목 및 30% 미만 의무", detail: b2 === "교육운영비" && a2 > 0 && a2 < 360000 ? `정답! '교육운영비'이며 ${formatNumber(a2)}원(${((a2 / 1200000) * 100).toFixed(1)}%)으로 30% 미만 충족!` : "오답: 학생 간식비는 '교육운영비'이며 360,000원 미만(예: 300,000원)으로 편성해야 합니다." },
-      { pass: b3 === "운영수당" && a3 === 450000, title: "조건 3) 외부 강사 편성 (일반강사 Ⅱ 1명, 2시간 × 3회)", detail: b3 === "운영수당" && a3 === 450000 ? "정답! '운영수당'이며 일반강사Ⅱ 150,000원(9만+6만) × 1명 × 3회 = 450,000원입니다." : "오답: 비목은 '운영수당', 요구액은 150,000원 × 3회 = 450,000원이어야 합니다." },
-      { pass: a1 + a2 + a3 === 1200000 && revB === "목적사업비전입금", title: "조건 4) 총 교부금액(1,200,000원) 일치 및 세입 비목", detail: a1 + a2 + a3 === 1200000 ? "정답! 세입·세출 합계(1,200,000원)가 완벽히 일치합니다." : `현재 세출 합계는 ${formatNumber(a1 + a2 + a3)}원입니다. 1,200,000원과 일치해야 합니다.` }
+      { pass: snackOk, title: `조건 2) 학생용 간식 구입 비목 및 ${Math.round(k.cfg.snackMaxRatio * 100)}% 미만 의무`, detail: snackOk ? `정답! '교육운영비'이며 ${formatNumber(a2)}원(${((a2 / total) * 100).toFixed(1)}%)으로 ${Math.round(k.cfg.snackMaxRatio * 100)}% 미만 충족!` : `오답: 학생 간식비는 '교육운영비'이며 ${formatNumber(k.snackLimit)}원 미만(예: ${formatNumber(k.cfg.snackAnswer)}원)으로 편성해야 합니다.` },
+      { pass: b3 === "운영수당" && a3 === k.instructor, title: `조건 3) 외부 강사 편성 (${rateName} ${people}명, ${hoursPerDay}시간 × ${visits}회)`, detail: b3 === "운영수당" && a3 === k.instructor ? `정답! '운영수당'이며 ${rateName} ${formatNumber(k.perVisit)}원 × ${people}명 × ${visits}회 = ${formatNumber(k.instructor)}원입니다.` : `오답: 비목은 '운영수당', 요구액은 ${formatNumber(k.perVisit)}원 × ${people}명 × ${visits}회 = ${formatNumber(k.instructor)}원이어야 합니다.` },
+      { pass: a1 + a2 + a3 === total && revB === "목적사업비전입금", title: `조건 4) 총 교부금액(${formatNumber(total)}원) 일치 및 세입 비목`, detail: a1 + a2 + a3 === total ? `정답! 세입·세출 합계(${formatNumber(total)}원)가 완벽히 일치합니다.` : `현재 세출 합계는 ${formatNumber(a1 + a2 + a3)}원입니다. ${formatNumber(total)}원과 일치해야 합니다.` }
     ];
     const allPass = checks.every((c) => c.pass);
     if (allPass) {

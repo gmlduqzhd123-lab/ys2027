@@ -333,3 +333,29 @@ test("보안 정책(CSP): 인라인 스크립트가 없고, 탭·버튼을 써�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("실습 1·2 모범 답안은 4/4로 통과하고, 강사 단가를 바꾸면 실습 1 정답도 따라 바뀐다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-1"));
+  await page.evaluate(() => window.fillLab1Answer());
+  assert.match(await page.textContent("#lab1FeedbackBox"), /완벽 통과 \(4\/4\)/);
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-2"));
+  await page.evaluate(() => window.fillLab2Answer());
+  assert.match(await page.textContent("#lab2FeedbackBox"), /통과 \(4\/4\)/);
+
+  await page.evaluate(() => {
+    const r = window.EDU_DATA.instructorRates.find((x) => x.id === "general2");
+    r.baseRate = 100000;
+    r.extraRate = 70000;
+    window.switchMainTab("tab-lab", "lab-sub-1");
+    window.fillLab1Answer();
+  });
+  assert.equal(await page.inputValue("#lab1Amt3"), "510000", "170,000원 × 1명 × 3회");
+  assert.equal(await page.inputValue("#lab1Formula3"), "170,000원×1명×3회=510,000원");
+  assert.match(await page.textContent("#lab1FeedbackBox"), /완벽 통과 \(4\/4\)/);
+  await page.fill("#lab1Amt3", "450000");
+  await page.evaluate(() => window.gradeLab1());
+  assert.match(await page.textContent("#lab1FeedbackBox"), /170,000원 × 1명 × 3회 = 510,000원이어야/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
