@@ -2041,3 +2041,27 @@ html[data-present="on"] .present-exit-btn {
 html[data-present="on"] .present-exit-btn:hover,
 html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
 @media print { .present-exit-btn, .skip-link { display: none !important; } }
+
+/* 공통 유틸리티 (인라인 style 대신 사용) */
+.fw-600 { font-weight: 600; }
+.fw-700 { font-weight: 700; }
+.fw-800 { font-weight: 800; }
+.flex-1 { flex: 1; }
+.min-w-0 { min-width: 0; }
+.w-auto { width: auto; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.nowrap { white-space: nowrap; }
+.pre-line { white-space: pre-line; }
+.text-brand { color: var(--brand-primary); }
+.text-muted-color { color: var(--text-muted); }
+.cursor-pointer { cursor: pointer; }
+.justify-end { justify-self: end; }
+.input-compact { padding: 0.4rem 0.55rem; }
+.builder-table-row .input-compact { font-size: 0.82rem; }
+.formula-box {
+  background: var(--bg-secondary);
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+}
