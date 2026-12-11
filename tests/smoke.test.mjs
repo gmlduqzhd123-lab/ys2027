@@ -278,3 +278,52 @@ test("발표 모드를 켜면 글씨가 커지고 Esc로 끈다", async () => {
   assert.equal(await page.evaluate(() => document.documentElement.dataset.present), undefined);
   await ctx.close();
 });
+
+test("악성 백업 파일을 불러와도 스크립트가 실행되지 않고, 정상 기록은 복원된다", async () => {
+  const { ctx, page, errors } = await openPage();
+  const evil = "x\\');window.__xss=1;//";
+  const tag = '<img src=x onerror="window.__xss=1">';
+  const backup = {
+    theme: "dark",
+    profile: { teacherName: tag },
+    recentSearches: [evil, "강사료"],
+    checkedTasks: { [evil]: true },
+    quizAnswers: { 1: 0, "<b>": 2 },
+    savedDrafts: [
+      { id: evil, name: tag, savedAt: tag, payload: { bTitle: tag, tableRows: [{ id: evil, time: tag, content: tag, owner: tag }] } },
+      { id: "draft-1", name: "정상 기안문", savedAt: "2026. 12. 1.", payload: { bTitle: "정상 기안문" } }
+    ],
+    customTasks: [{ id: evil, deptId: "dept-academic", month: `3${tag}`, title: tag, detail: tag }],
+    pumuiItems: [{ id: "1);window.__xss=1;//", name: tag, spec: tag, unit: tag, qty: '1" onfocus="window.__xss=1" autofocus="', price: 1000 }],
+    preBudgetDraft: { projectName: tag, totalGrant: 100, rows: [{ id: evil, bimok: tag, desc: tag, formula: tag, amount: "1<script>" }] },
+    settlement: { className: tag, received: 1000, rows: [{ id: evil, date: tag, vendor: tag, proof: tag, desc: tag, amount: '5" onmouseover="window.__xss=1' }] }
+  };
+  const file = path.join(await fs.promises.mkdtemp(path.join((await import("node:os")).tmpdir(), "ys-")), "evil.json");
+  fs.writeFileSync(file, JSON.stringify(backup));
+  await page.evaluate(() => { window.__xss = 0; });
+  await page.setInputFiles("#importBackupFile", file);
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+
+  for (const tab of MAIN_TABS) {
+    await page.evaluate((t) => window.switchMainTab(t), tab);
+    const subs = await page.$$eval(`#${tab} .sub-tab`, (els) => els.map((e) => e.dataset.sub));
+    for (const sub of subs) await page.click(`#${tab} .sub-tab[data-sub="${sub}"]`);
+  }
+  await page.keyboard.press("Control+k");
+  const chips = await page.$$("#globalSearchResults .search-chip");
+  if (chips.length) await chips[0].click();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  const draftButtons = await page.$$("#builderDraftsBar button[data-id]");
+  for (const b of draftButtons) await b.hover();
+  await page.waitForTimeout(200);
+
+  assert.equal(await page.evaluate(() => window.__xss), 0, "스크립트가 실행되면 안 됨");
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem("EDU_PORTAL_STATE_2027_V2")));
+  assert.ok(state.savedDrafts.some((d) => d.name === "정상 기안문"), "정상 기안문 복원");
+  assert.equal(state.quizAnswers["1"], 0, "정상 퀴즈 답 복원");
+  assert.equal(state.quizAnswers["<b>"], undefined, "잘못된 키 제거");
+  assert.equal(typeof state.pumuiItems[0].qty, "number");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -59,6 +59,131 @@
     }
   };
 
+  // ── 저장된 기록(브라우저 저장소 · 백업 파일)을 안전한 모양으로 정리 ──
+  // 백업 파일은 다른 사람이 만든 것일 수도 있으므로, 화면에 쓰이는 값은 모두 형식과 길이를 확인한다.
+  const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+  const isObj = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  const toStr = (v, max = 2000) => (v === null || v === undefined ? "" : String(v).slice(0, max));
+  const toNum = (v, d = 0) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : d;
+  };
+  let idSeq = 0;
+  const freshId = () => Date.now() * 100 + (idSeq++ % 100);
+  const safeStrId = (v, prefix) => (SAFE_ID.test(String(v ?? "")) ? String(v) : `${prefix}-${freshId()}`);
+  const safeNumId = (v) => {
+    const n = Number(v);
+    return Number.isSafeInteger(n) && n > 0 ? n : freshId();
+  };
+  const PROOF_TYPES = ["전산자료", "현금영수증", "간이영수증"];
+
+  function normalizeFieldMap(v, maxLen = 5000) {
+    if (!isObj(v)) return null;
+    const out = {};
+    Object.keys(v).forEach((k) => {
+      if (!SAFE_ID.test(k)) return;
+      const val = v[k];
+      if (typeof val === "boolean") out[k] = val;
+      else if (typeof val === "string" || typeof val === "number") out[k] = toStr(val, maxLen);
+    });
+    return out;
+  }
+
+  function normalizeBuilderDraft(v) {
+    const fields = normalizeFieldMap(v);
+    if (!fields) return null;
+    if (Array.isArray(v.tableRows)) {
+      fields.tableRows = v.tableRows.filter(isObj).slice(0, 60).map((r) => ({
+        id: safeNumId(r.id),
+        time: toStr(r.time, 60),
+        content: toStr(r.content, 300),
+        owner: toStr(r.owner, 60)
+      }));
+    }
+    return fields;
+  }
+
+  function normalizeState(input) {
+    const p = isObj(input) ? input : {};
+    const base = clone(defaultState);
+    const deptIds = new Set(((window.EDU_DATA && window.EDU_DATA.departments) || []).map((d) => d.id));
+    const knownDept = (id) => deptIds.size === 0 || deptIds.has(id);
+
+    const checkedTasks = {};
+    if (isObj(p.checkedTasks)) Object.keys(p.checkedTasks).forEach((k) => { if (SAFE_ID.test(k) && p.checkedTasks[k]) checkedTasks[k] = true; });
+
+    const quizAnswers = {};
+    if (isObj(p.quizAnswers))
+      Object.keys(p.quizAnswers).forEach((k) => {
+        const a = Number(p.quizAnswers[k]);
+        if (/^\d{1,4}$/.test(k) && Number.isInteger(a) && a >= 0 && a < 10) quizAnswers[k] = a;
+      });
+
+    const ps = isObj(p.settlement) ? p.settlement : {};
+    const pb = isObj(p.preBudgetDraft) ? p.preBudgetDraft : {};
+    const pl = isObj(p.labsCompleted) ? p.labsCompleted : {};
+    const pd = isObj(p.labDrafts) ? p.labDrafts : {};
+    const selectedDepts = Array.isArray(p.selectedDepts) ? p.selectedDepts.map((d) => toStr(d, 64)).filter((d) => SAFE_ID.test(d) && knownDept(d)) : [];
+    const lastBackup = toStr(p.lastBackupAt, 40);
+
+    return {
+      ...base,
+      theme: p.theme === "dark" ? "dark" : "light",
+      fontScale: p.fontScale === "large" ? "large" : "normal",
+      profile: { teacherName: toStr(isObj(p.profile) ? p.profile.teacherName : "", 40).trim() || base.profile.teacherName },
+      lintCount: Math.max(0, Math.floor(toNum(p.lintCount))),
+      visitCount: Math.max(0, Math.floor(toNum(p.visitCount))),
+      lastBackupAt: lastBackup && !Number.isNaN(Date.parse(lastBackup)) ? lastBackup : null,
+      checkedTasks,
+      selectedDepts: selectedDepts.length > 0 ? [...new Set(selectedDepts)] : ["dept-academic"],
+      customTasks: (Array.isArray(p.customTasks) ? p.customTasks : []).filter(isObj).slice(0, 200).map((t) => ({
+        id: safeStrId(t.id, "custom"),
+        deptId: SAFE_ID.test(toStr(t.deptId, 64)) && knownDept(t.deptId) ? t.deptId : "dept-academic",
+        month: Math.min(12, Math.max(1, Math.floor(toNum(t.month, 3)))),
+        title: toStr(t.title, 200),
+        detail: toStr(t.detail, 300)
+      })),
+      savedDrafts: (Array.isArray(p.savedDrafts) ? p.savedDrafts : []).filter(isObj).slice(0, 20).map((d) => ({
+        id: safeStrId(d.id, "draft"),
+        name: toStr(d.name, 60) || "제목 없는 기안문",
+        savedAt: toStr(d.savedAt, 40),
+        payload: normalizeBuilderDraft(d.payload)
+      })),
+      recentSearches: (Array.isArray(p.recentSearches) ? p.recentSearches : []).filter((r) => typeof r === "string" && r.trim()).slice(0, 10).map((r) => r.slice(0, 60)),
+      builderDraft: normalizeBuilderDraft(p.builderDraft),
+      preBudgetDraft: {
+        projectName: pb.projectName === undefined ? base.preBudgetDraft.projectName : toStr(pb.projectName, 200),
+        totalGrant: Math.max(0, toNum(pb.totalGrant, base.preBudgetDraft.totalGrant)),
+        rows: Array.isArray(pb.rows)
+          ? pb.rows.filter(isObj).slice(0, 100).map((r) => ({ id: safeNumId(r.id), bimok: toStr(r.bimok, 60), desc: toStr(r.desc, 200), formula: toStr(r.formula, 200), amount: toNum(r.amount) }))
+          : clone(defaultPreBudgetRows)
+      },
+      pumuiItems: Array.isArray(p.pumuiItems)
+        ? p.pumuiItems.filter(isObj).slice(0, 200).map((r) => ({ id: safeNumId(r.id), name: toStr(r.name, 120), spec: toStr(r.spec, 120), unit: toStr(r.unit, 20), qty: toNum(r.qty, 1), price: toNum(r.price) }))
+        : clone(defaultPumuiItems),
+      labDrafts: { lab1: normalizeFieldMap(pd.lab1), lab2: normalizeFieldMap(pd.lab2), lab3: normalizeFieldMap(pd.lab3) },
+      labsCompleted: { lab1: Boolean(pl.lab1), lab2: Boolean(pl.lab2), lab3: Boolean(pl.lab3) },
+      quizAnswers,
+      quizBestScore: p.quizBestScore === null || p.quizBestScore === undefined ? null : Math.max(0, Math.min(100, toNum(p.quizBestScore, 0))),
+      settlement: {
+        received: Math.max(0, toNum(ps.received, base.settlement.received)),
+        endDate: /^\d{4}-\d{2}-\d{2}$/.test(toStr(ps.endDate, 10)) ? ps.endDate : base.settlement.endDate,
+        teacher: toStr(ps.teacher, 40),
+        className: ps.className === undefined ? base.settlement.className : toStr(ps.className, 40),
+        rows: Array.isArray(ps.rows)
+          ? ps.rows.filter(isObj).slice(0, 200).map((r) => ({
+              id: safeNumId(r.id),
+              date: /^\d{4}-\d{2}-\d{2}$/.test(toStr(r.date, 10)) ? r.date : "",
+              vendor: toStr(r.vendor, 120),
+              proof: PROOF_TYPES.includes(r.proof) ? r.proof : PROOF_TYPES[0],
+              desc: toStr(r.desc, 200),
+              amount: toNum(r.amount)
+            }))
+          : clone(base.settlement.rows)
+      }
+    };
+  }
+
   let appState = loadState();
   let currentDeptId = (appState.selectedDepts && appState.selectedDepts[0]) || "dept-academic";
   let roleViewMode = "dept";
@@ -103,29 +228,7 @@
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
       if (!raw) return clone(defaultState);
       const sanitizedRaw = raw.replace(/[가-힣]{2,}초등학교/g, "○○초등학교");
-      const parsed = JSON.parse(sanitizedRaw);
-      return {
-        ...clone(defaultState),
-        ...parsed,
-        profile: { teacherName: (parsed.profile && parsed.profile.teacherName) || defaultState.profile.teacherName },
-        labsCompleted: { ...defaultState.labsCompleted, ...(parsed.labsCompleted || {}) },
-        labDrafts: { ...defaultState.labDrafts, ...(parsed.labDrafts || {}) },
-        preBudgetDraft: {
-          ...clone(defaultState.preBudgetDraft),
-          ...(parsed.preBudgetDraft || {}),
-          rows: Array.isArray(parsed.preBudgetDraft?.rows) ? parsed.preBudgetDraft.rows : clone(defaultPreBudgetRows)
-        },
-        pumuiItems: Array.isArray(parsed.pumuiItems) ? parsed.pumuiItems : clone(defaultPumuiItems),
-        savedDrafts: Array.isArray(parsed.savedDrafts) ? parsed.savedDrafts : [],
-        recentSearches: Array.isArray(parsed.recentSearches) ? parsed.recentSearches : [],
-        settlement: {
-          ...clone(defaultState.settlement),
-          ...(parsed.settlement || {}),
-          rows: Array.isArray(parsed.settlement?.rows) ? parsed.settlement.rows : clone(defaultState.settlement.rows)
-        },
-        selectedDepts: Array.isArray(parsed.selectedDepts) && parsed.selectedDepts.length > 0 ? parsed.selectedDepts : ["dept-academic"],
-        customTasks: Array.isArray(parsed.customTasks) ? parsed.customTasks : []
-      };
+      return normalizeState(JSON.parse(sanitizedRaw));
     } catch (e) {
       return clone(defaultState);
     }
@@ -165,11 +268,12 @@
   }
 
   function escapeHtml(str) {
-    return String(str || "")
+    return (str === null || str === undefined || str === false ? "" : String(str))
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function escapeRegex(str) {
@@ -800,18 +904,10 @@
     reader.onload = () => {
       try {
         const imported = JSON.parse(String(reader.result));
-        if (!imported || typeof imported !== "object") throw new Error("invalid");
-        appState = {
-          ...clone(defaultState),
-          ...imported,
-          profile: { ...defaultState.profile, ...(imported.profile || {}) },
-          labsCompleted: { ...defaultState.labsCompleted, ...(imported.labsCompleted || {}) },
-          labDrafts: { ...defaultState.labDrafts, ...(imported.labDrafts || {}) },
-          preBudgetDraft: { ...clone(defaultState.preBudgetDraft), ...(imported.preBudgetDraft || {}) },
-          pumuiItems: Array.isArray(imported.pumuiItems) ? imported.pumuiItems : clone(defaultPumuiItems),
-          savedDrafts: Array.isArray(imported.savedDrafts) ? imported.savedDrafts : [],
-          settlement: { ...clone(defaultState.settlement), ...(imported.settlement || {}) }
-        };
+        if (!isObj(imported)) throw new Error("invalid");
+        const keepVisits = appState.visitCount;
+        appState = normalizeState(imported);
+        appState.visitCount = Math.max(keepVisits, appState.visitCount);
         if (appState.builderDraft?.tableRows) builderTableRows = clone(appState.builderDraft.tableRows);
         saveState();
         applyTheme(appState.theme);
@@ -936,7 +1032,7 @@
             .map((t) => {
               const checked = Boolean(appState.checkedTasks && appState.checkedTasks[t.id]);
               return `<label class="check-item ${checked ? "checked" : ""}" style="padding:0.5rem 0.72rem; margin-bottom:0.4rem;">
-                <input type="checkbox" ${checked ? "checked" : ""} onchange="window.toggleDeptTask('${t.id}')" />
+                <input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" onchange="window.toggleDeptTask(this.dataset.id)" />
                 <div style="flex:1; min-width:0;">
                   <div class="row-between" style="gap:0.4rem;">
                     <span class="check-title text-sm" style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(t.title)}</span>
@@ -1707,8 +1803,8 @@
       .map(
         (d) => `
       <span class="draft-chip">
-        <button type="button" onclick="window.loadSavedDraft('${d.id}')" title="${escapeHtml(d.savedAt)} 저장">${escapeHtml(d.name)}</button>
-        <button type="button" style="color:var(--text-muted);" onclick="window.deleteSavedDraft('${d.id}')" title="삭제" aria-label="${escapeHtml(d.title || '기안문')} 삭제">✕</button>
+        <button type="button" data-id="${escapeHtml(d.id)}" onclick="window.loadSavedDraft(this.dataset.id)" title="${escapeHtml(d.savedAt)} 저장">${escapeHtml(d.name)}</button>
+        <button type="button" style="color:var(--text-muted);" data-id="${escapeHtml(d.id)}" onclick="window.deleteSavedDraft(this.dataset.id)" title="삭제" aria-label="${escapeHtml(d.title || '기안문')} 삭제">✕</button>
       </span>
     `
       )
@@ -2285,8 +2381,8 @@
         <td data-label="품명"><input aria-label="${rowNo}행 품명" type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.name)}" placeholder="품명" oninput="window.updatePumuiCell(${item.id}, 'name', this.value)" /></td>
         <td data-label="규격"><input aria-label="${rowNo}행 규격" type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.spec)}" placeholder="규격" oninput="window.updatePumuiCell(${item.id}, 'spec', this.value)" /></td>
         <td data-label="단위" style="width:85px;"><input aria-label="${rowNo}행 단위" type="text" class="form-input" style="padding:0.4rem 0.55rem;" value="${escapeHtml(item.unit)}" oninput="window.updatePumuiCell(${item.id}, 'unit', this.value)" /></td>
-        <td data-label="수량" style="width:90px;"><input aria-label="${rowNo}행 수량" type="number" class="form-input" style="padding:0.4rem 0.55rem;" value="${item.qty}" min="1" oninput="window.updatePumuiCell(${item.id}, 'qty', this.value)" /></td>
-        <td data-label="예상단가(원)" style="width:120px;"><input aria-label="${rowNo}행 예상단가(원)" type="number" class="form-input" style="padding:0.4rem 0.55rem;" value="${item.price}" step="100" oninput="window.updatePumuiCell(${item.id}, 'price', this.value)" /></td>
+        <td data-label="수량" style="width:90px;"><input aria-label="${rowNo}행 수량" type="number" class="form-input" style="padding:0.4rem 0.55rem;" value="${toNum(item.qty, 1)}" min="1" oninput="window.updatePumuiCell(${item.id}, 'qty', this.value)" /></td>
+        <td data-label="예상단가(원)" style="width:120px;"><input aria-label="${rowNo}행 예상단가(원)" type="number" class="form-input" style="padding:0.4rem 0.55rem;" value="${toNum(item.price)}" step="100" oninput="window.updatePumuiCell(${item.id}, 'price', this.value)" /></td>
         <td data-label="예상금액(원)" id="pumui-sub-${item.id}" style="font-weight:700; text-align:right; white-space:nowrap;">${formatNumber(item.qty * item.price)}원</td>
         <td data-label="삭제"><button type="button" class="btn btn-sm btn-secondary" onclick="window.removePumuiItemRow(${item.id})" aria-label="${rowNo}행 삭제">✕</button></td>
       </tr>
@@ -2381,7 +2477,7 @@
           </select>
         </td>
         <td data-label="사용내역"><input aria-label="${rowNo}행 사용내역" type="text" class="form-input" style="padding:0.38rem 0.5rem;" value="${escapeHtml(r.desc)}" placeholder="사용내역" oninput="window.updateSettlementCell(${r.id}, 'desc', this.value)" /></td>
-        <td data-label="사용금액(원)" style="width:125px;"><input aria-label="${rowNo}행 사용금액(원)" type="number" class="form-input" style="padding:0.38rem 0.5rem; text-align:right;" value="${r.amount}" step="100" oninput="window.updateSettlementCell(${r.id}, 'amount', this.value)" /></td>
+        <td data-label="사용금액(원)" style="width:125px;"><input aria-label="${rowNo}행 사용금액(원)" type="number" class="form-input" style="padding:0.38rem 0.5rem; text-align:right;" value="${toNum(r.amount)}" step="100" oninput="window.updateSettlementCell(${r.id}, 'amount', this.value)" /></td>
         <td data-label="삭제" class="no-print"><button type="button" class="btn btn-sm btn-secondary" onclick="window.removeSettlementRow(${r.id})" aria-label="${rowNo}행 삭제">✕</button></td>
       </tr>
     `
@@ -2968,7 +3064,7 @@
           </div>
           ${monthTasks.length === 0 ? `<div class="surface-box text-muted" style="text-align:center; padding:1.5rem;">${selectedMonth}월 예정된 기본 과업이 없습니다.</div>` : `<div class="grid-2">${monthTasks.map((t) => {
             const checked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${t.id}"><input type="checkbox" ${checked ? "checked" : ""} onchange="window.toggleDeptTask('${t.id}')" /><div style="flex:1;"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" onclick="window.deleteCustomRoleTask('${t.id}', event)">삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title" style="font-weight:700; font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div style="flex:1;"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" onclick="window.deleteCustomRoleTask(this.dataset.id, event)">삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title" style="font-weight:700; font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`}
         </div>
       `;
@@ -2989,12 +3085,12 @@
         <div class="grid-3">
           ${dept.periods.map((p) => `<div class="surface-box"><div style="font-weight:800; font-size:0.94rem; margin-bottom:0.7rem; color:var(--brand-primary);">${escapeHtml(p.period)}</div>${p.tasks.map((t) => {
             const isChecked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${t.id}"><input type="checkbox" ${isChecked ? "checked" : ""} onchange="window.toggleDeptTask('${t.id}')" /><div><div class="check-title" style="font-weight:700; font-size:0.86rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div><div class="check-title" style="font-weight:700; font-size:0.86rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`).join("")}
         </div>
         ${myCustomForDept.length > 0 ? `<div class="surface-box mt-2"><div style="font-weight:800; font-size:0.9rem; margin-bottom:0.55rem; color:var(--purple);">우리 학교 추가 업무 (${myCustomForDept.length}건)</div><div class="grid-2">${myCustomForDept.map((ct) => {
           const isChecked = Boolean(appState.checkedTasks[ct.id]);
-          return `<label class="check-item ${isChecked ? "checked" : ""}"><input type="checkbox" ${isChecked ? "checked" : ""} onchange="window.toggleDeptTask('${ct.id}')" /><div style="flex:1;"><div class="row-between"><span class="badge badge-purple">${ct.month}월</span><button type="button" class="btn btn-sm btn-secondary" onclick="window.deleteCustomRoleTask('${ct.id}', event)">삭제</button></div><div class="check-title" style="font-weight:700; font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(ct.title)}</div></div></label>`;
+          return `<label class="check-item ${isChecked ? "checked" : ""}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(ct.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div style="flex:1;"><div class="row-between"><span class="badge badge-purple">${Number(ct.month)}월</span><button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(ct.id)}" onclick="window.deleteCustomRoleTask(this.dataset.id, event)">삭제</button></div><div class="check-title" style="font-weight:700; font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(ct.title)}</div></div></label>`;
         }).join("")}</div></div>` : ""}
       </div>
     `;
@@ -3636,13 +3732,13 @@
             recent.length > 0
               ? `<div>
                   <div class="row-between mb-1"><span class="text-xs text-muted" style="font-weight:700;">최근 검색어</span><button type="button" class="btn btn-sm btn-secondary" style="padding:0.15rem 0.5rem; font-size:0.72rem;" onclick="window.clearRecentSearches()">지우기</button></div>
-                  <div class="row-wrap">${recent.map((r) => `<button type="button" class="search-chip" onclick="window.applySearchChip('${escapeHtml(r).replace(/'/g, "\\'")}')">${escapeHtml(r)}</button>`).join("")}</div>
+                  <div class="row-wrap">${recent.map((r) => `<button type="button" class="search-chip" data-keyword="${escapeHtml(r)}" onclick="window.applySearchChip(this.dataset.keyword)">${escapeHtml(r)}</button>`).join("")}</div>
                 </div>`
               : ""
           }
           <div>
             <div class="text-xs text-muted mb-1" style="font-weight:700;">추천 검색어 (클릭하여 바로 검색)</div>
-            <div class="row-wrap">${recKeywords.map((k) => `<button type="button" class="search-chip" onclick="window.applySearchChip('${k}')">${k}</button>`).join("")}</div>
+            <div class="row-wrap">${recKeywords.map((k) => `<button type="button" class="search-chip" data-keyword="${escapeHtml(k)}" onclick="window.applySearchChip(this.dataset.keyword)">${escapeHtml(k)}</button>`).join("")}</div>
           </div>
           <div>
             <div class="text-xs text-muted mb-1" style="font-weight:700;">빠른 실행 명령 (커맨드 팔레트)</div>
