@@ -1811,15 +1811,151 @@ code {
 .ys-credit { margin: 2rem 0 1rem; text-align: center; font-size: .8rem; color: var(--text-muted, #64748b); }
 .ys-credit a { color: inherit; }
 @media (max-width: 768px) { .ys-wide { display: none; } }
-@media (max-width: 768px) {
-  .header-actions { flex: 1 1 100%; max-width: none; gap: 0.35rem; flex-wrap: wrap; }
-  .global-search-wrap { flex: 1 1 140px; min-width: 120px; }
-  .header-actions .icon-btn { padding: 0.45rem 0.52rem; flex: 0 0 auto; }
-  #openSettingsBtn span, #themeLabel { display: none; }
+
+/* ==========================================
+   v3.1 모바일 사용성: 한 줄 헤더 · 스크롤 시 헤더 숨김 · 하위 탭 고정
+   ========================================== */
+:root { --header-h: 114px; }
+
+.header-tools { display: flex; align-items: center; gap: 0.5rem; }
+.mobile-only, .menu-only { display: none; }
+.lbl-short { display: none; }
+
+.app-header { transition: transform 0.22s ease; }
+
+/* 하위 탭: 긴 화면에서도 늘 보이도록 헤더 바로 아래에 고정 */
+.sub-nav {
+  position: sticky;
+  top: calc(var(--header-h) + 0.5rem);
+  z-index: 90;
+  transition: top 0.22s ease;
+  /* 고정된 하위 탭 위 틈으로 본문이 비치지 않게 배경색으로 덮는다 */
+  box-shadow: 0 -0.6rem 0 0.15rem var(--bg-primary), var(--shadow-xs);
 }
-@media (max-width: 540px) {
-  .global-search-wrap { order: 10; flex: 1 1 100%; max-width: none; }
-  .header-actions { justify-content: flex-start; }
+
+@media (min-width: 769px) {
+  .sticky-preview-col { top: calc(var(--header-h) + 5rem); }
+}
+
+@media (max-width: 768px) {
+  .header-top { padding: 0.5rem 0.75rem; gap: 0.5rem; flex-wrap: nowrap; }
+  .brand-wrap { gap: 0.55rem; min-width: 0; flex: 1 1 auto; }
+  .brand-logo { width: 34px; height: 34px; border-radius: 9px; }
+  .brand-badge { display: none; }
+  .brand-title { font-size: 1rem; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .header-actions { flex: 0 0 auto; max-width: none; gap: 0.4rem; position: static; }
+  .global-search-wrap { display: none; }
+  .mobile-only { display: inline-flex; }
+  .header-actions .icon-btn.mobile-only { width: 44px; height: 44px; padding: 0; }
+
+  /* 더보기(⋯) 메뉴 */
+  .header-tools {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0.75rem;
+    z-index: 300;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    min-width: 13rem;
+    padding: 0.4rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+  }
+  .header-tools.open { display: flex; }
+  .header-tools .icon-btn {
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.95rem;
+    border: none;
+    background: transparent;
+  }
+  .header-tools .icon-btn:hover, .header-tools .icon-btn:focus-visible { background: var(--bg-tertiary); }
+  .header-tools .icon-btn-accent { background: var(--brand-light); }
+  .menu-only { display: inline; }
+  .app-header { position: sticky; }
+
+  /* 아래로 스크롤하면 헤더를 접고, 위로 올리면 다시 보인다 */
+  body.header-hidden .app-header { transform: translateY(-100%); }
+  .sub-nav { top: calc(var(--header-h) + 0.35rem); margin-left: -0.15rem; margin-right: -0.15rem; }
+  body.header-hidden .sub-nav { top: 0.35rem; }
+
+  /* 하위 탭: 짧은 이름 + 옆으로 더 있음을 알려 주는 흐림 */
+  .sub-tab .lbl-full {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .sub-tab .lbl-short { display: inline; }
+  .sub-tab { min-height: 44px; font-size: 0.9rem; padding: 0.5rem 0.9rem; }
+  .sub-nav.fade-right { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .sub-nav.fade-left { -webkit-mask-image: linear-gradient(to left, #000 85%, transparent); mask-image: linear-gradient(to left, #000 85%, transparent); }
+  .sub-nav.fade-left.fade-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent); }
 }
 /* 휴대폰에서 표가 든 카드가 화면 밖으로 밀려나지 않게 (표는 카드 안에서 가로 스크롤) */
 .grid-2 > *, .grid-3 > *, .grid-4 > *, .stack-sm > *, .stack-md > *, .stack-lg > * { min-width: 0; }
+
+/* 다시 방문한 사용자: 소개 배너를 간결하게 (할 일 · 이어하기가 먼저 보이도록) */
+.hero-card.hero-compact { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.hero-card.hero-compact .hero-eyebrow,
+.hero-card.hero-compact .hero-content > p { display: none; }
+.hero-card.hero-compact .hero-content h1 { font-size: 1.15rem; margin-bottom: 0.75rem; }
+@media (max-width: 768px) {
+  .hero-card.hero-compact .hero-stats { gap: 0.45rem; }
+  .hero-card.hero-compact .hero-stat-box { padding: 0.5rem 0.6rem; display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; text-align: left; }
+  .hero-card.hero-compact .hero-stat-num { font-size: 1.05rem; order: 2; }
+  .hero-card.hero-compact .hero-stat-label { line-height: 1.3; word-break: keep-all; }
+}
+
+/* 휴대폰: 누르기 쉬운 크기(44px)와 읽기 쉬운 최소 글씨(13px) */
+@media (max-width: 768px) {
+  .btn, .hero-btn { min-height: 44px; }
+  .btn-sm { min-height: 44px; min-width: 44px; font-size: 0.875rem; padding: 0.45rem 0.8rem; }
+  .brand-wrap { min-height: 44px; }
+  /* 16px 이상이어야 아이폰이 입력칸을 누를 때 화면을 확대하지 않는다 */
+  .form-input, .form-select, .form-textarea { min-height: 44px; font-size: 16px; }
+  body input[type="checkbox"], body input[type="radio"], body .check-item input[type="checkbox"] { width: 22px; height: 22px; min-width: 22px; flex-shrink: 0; }
+  .mobile-nav-btn { min-height: 50px; font-size: 0.8125rem; }
+  .text-xs { font-size: 0.8125rem; }
+  .badge { font-size: 0.8125rem; }
+  .hero-stat-label { font-size: 0.8125rem; }
+  code { font-size: 0.9em; }
+  .ys-credit { font-size: 0.875rem; }
+  .ys-credit a { display: inline-block; padding: 0.5rem 0.25rem; }
+}
+
+/* 금액·한도 기준 연도 표시 */
+.basis-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.basis-tag {
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1px solid var(--warning-border);
+}
+.basis-link {
+  border: none;
+  background: none;
+  padding: 0.1rem 0.2rem;
+  color: var(--brand-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .basis-note { font-size: 0.8125rem; }
+  .basis-link { min-height: 44px; padding: 0 0.4rem; }
+}

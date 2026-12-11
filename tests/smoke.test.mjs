@@ -166,3 +166,46 @@ test("휴대폰에서 어느 탭도 가로로 넘치지 않는다", async () => 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("휴대폰 헤더가 한 줄로 작고, 아래로 스크롤하면 숨고 하위 탭은 고정된다", async () => {
+  const { ctx, page } = await openPage(devices["iPhone 13"]);
+  const headerH = await page.$eval(".app-header", (h) => h.getBoundingClientRect().height);
+  assert.ok(headerH <= 72, `헤더 높이 ${headerH}px`);
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-finder"));
+  await page.waitForTimeout(600);
+  await page.mouse.wheel(0, 1500);
+  await page.waitForTimeout(500);
+  assert.ok(await page.evaluate(() => document.body.classList.contains("header-hidden")), "헤더 숨김");
+  const navTop = await page.$eval("#tab-budget .sub-nav", (n) => n.getBoundingClientRect().top);
+  assert.ok(navTop >= 0 && navTop < 20, `하위 탭 위치 ${navTop}px`);
+  // 더보기 메뉴로 설정을 열 수 있다
+  await page.click("#headerMoreBtn");
+  assert.ok(await page.isVisible("#openSettingsBtn"));
+  await page.click("#openSettingsBtn");
+  assert.ok(await page.isVisible("#settingsModalBackdrop.open"));
+  await ctx.close();
+});
+
+test("다시 방문하면 홈에서 할 일 · 이어하기 카드가 소개 배너보다 먼저 나온다", async () => {
+  const { ctx, page } = await openPage();
+  const firstOrder = await page.evaluate(() => document.getElementById("homeWorkspaceHub").compareDocumentPosition(document.querySelector("#tab-home .hero-card")));
+  const PRECEDING = 2;
+  const FOLLOWING = 4;
+  assert.equal(firstOrder & PRECEDING, PRECEDING, "첫 방문은 배너가 먼저");
+  await page.reload();
+  await page.waitForFunction(() => typeof window.switchMainTab === "function");
+  const order = await page.evaluate(() => document.getElementById("homeWorkspaceHub").compareDocumentPosition(document.querySelector("#tab-home .hero-card")));
+  assert.equal(order & FOLLOWING, FOLLOWING, "재방문은 할 일 카드가 먼저");
+  await ctx.close();
+});
+
+test("계산기 결과마다 기준 연도가 표시되고 기준표가 열린다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-calc"));
+  assert.match(await page.textContent("#instCalcResultBox"), /연수 자료 기준/);
+  await page.click("#rateBasisBanner button");
+  assert.ok(await page.isVisible("#rateBasisModalBackdrop.open"));
+  const rows = await page.$$eval("#rateBasisModalBody tbody tr", (r) => r.length);
+  assert.ok(rows >= 10, `기준표 행 ${rows}`);
+  await ctx.close();
+});

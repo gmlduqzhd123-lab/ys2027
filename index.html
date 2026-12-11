@@ -60,28 +60,37 @@
           <span class="search-kbd">Ctrl+K</span>
         </div>
 
-        <button type="button" data-ys-install class="icon-btn icon-btn-accent" title="홈 화면에 앱으로 설치">
-          <span>📲 <span class="ys-wide">앱 </span>설치</span>
+        <button type="button" id="mobileSearchBtn" class="icon-btn mobile-only" aria-label="통합 검색 열기">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button type="button" id="headerMoreBtn" class="icon-btn mobile-only" aria-label="더보기 메뉴" aria-expanded="false" aria-controls="headerTools">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
         </button>
 
-        <button type="button" id="openQrShareBtn" class="icon-btn" title="현재 화면 QR 코드로 연수생과 공유">
-          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
-          <span>QR</span>
-        </button>
+        <div class="header-tools" id="headerTools">
+          <button type="button" data-ys-install class="icon-btn icon-btn-accent" title="홈 화면에 앱으로 설치">
+            <span>📲 <span class="ys-wide">앱 </span>설치</span>
+          </button>
 
-        <button type="button" id="fontScaleToggleBtn" class="icon-btn" title="빔프로젝터·연수 강사용 큰 글씨 모드">
-          <span id="fontScaleLabel">가+</span>
-        </button>
+          <button type="button" id="openQrShareBtn" class="icon-btn" title="현재 화면 QR 코드로 연수생과 공유">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+            <span>QR</span><span class="menu-only">코드 공유</span>
+          </button>
 
-        <button type="button" id="openSettingsBtn" class="icon-btn" title="사용자 설정 · JSON 백업/복원">
-          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>설정</span>
-        </button>
+          <button type="button" id="fontScaleToggleBtn" class="icon-btn" title="빔프로젝터·연수 강사용 큰 글씨 모드">
+            <span id="fontScaleLabel">가+</span><span class="menu-only">큰 글씨</span>
+          </button>
 
-        <button type="button" id="themeToggleBtn" class="icon-btn" title="다크/라이트 모드 전환">
-          <span id="themeIcon">🌙</span>
-          <span id="themeLabel">다크</span>
-        </button>
+          <button type="button" id="openSettingsBtn" class="icon-btn" title="사용자 설정 · JSON 백업/복원">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>설정</span>
+          </button>
+
+          <button type="button" id="themeToggleBtn" class="icon-btn" title="다크/라이트 모드 전환">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">다크</span><span class="menu-only"> 모드</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -309,9 +318,9 @@
     =========================================== -->
     <section id="tab-doc" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="공문서 세부 도구">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="doc-sub-linter">공문서 바른말 린터</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-builder">기안문·표 빌더 (A4 인쇄)</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-dict">공공언어·행정용어 순화 사전</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="doc-sub-linter"><span class="lbl-full">공문서 바른말 린터</span><span class="lbl-short" aria-hidden="true">린터</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-builder"><span class="lbl-full">기안문·표 빌더 (A4 인쇄)</span><span class="lbl-short" aria-hidden="true">기안문 빌더</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-dict"><span class="lbl-full">공공언어·행정용어 순화 사전</span><span class="lbl-short" aria-hidden="true">순화 사전</span></button>
       </div>
 
       <!-- Sub 2-1: 실시간 공문서 린터 v3 (24시간제 자동변환 + 오프셋 정확 치환 + 문서성격 어조 검증) -->
@@ -564,11 +573,14 @@
     =========================================== -->
     <section id="tab-budget" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="학교회계 세부 도구">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="budget-sub-finder">원가통계비목 3초 마법사 & 비교표</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-calc">강사료 · 성립전 예산 · 품의 CSV</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-tools">출장 여비 · 수의계약 판별기</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-guide">개산급 정산 · 에듀파인 시뮬레이터 · 한도</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="budget-sub-finder"><span class="lbl-full">원가통계비목 3초 마법사 & 비교표</span><span class="lbl-short" aria-hidden="true">비목 찾기</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-calc"><span class="lbl-full">강사료 · 성립전 예산 · 품의 CSV</span><span class="lbl-short" aria-hidden="true">강사료·예산</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-tools"><span class="lbl-full">출장 여비 · 수의계약 판별기</span><span class="lbl-short" aria-hidden="true">여비·수의계약</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="budget-sub-guide"><span class="lbl-full">개산급 정산 · 에듀파인 시뮬레이터 · 한도</span><span class="lbl-short" aria-hidden="true">정산·에듀파인</span></button>
       </div>
+
+      <!-- 금액·한도 기준 연도 안내 (값은 js/data.js의 rateBasis · limits 한 곳에서 관리) -->
+      <div class="callout callout-warn basis-banner mb-2" id="rateBasisBanner"></div>
 
       <!-- Sub 3-1: 원가통계비목 3초 마법사 & 파인더 -->
       <div id="budget-sub-finder" class="sub-panel active">
@@ -1060,9 +1072,9 @@
     =========================================== -->
     <section id="tab-role" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="보직 및 협업 세부 도구">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="role-sub-dept">8대 보직 한해살이 & 월별 타임라인</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-tools">업무DB · 문서등록대장 · 4대 협업 도구</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-ai">전남교육 AI & 개인정보 가드 프롬프트</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="role-sub-dept"><span class="lbl-full">8대 보직 한해살이 & 월별 타임라인</span><span class="lbl-short" aria-hidden="true">보직 한해살이</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-tools"><span class="lbl-full">업무DB · 문서등록대장 · 4대 협업 도구</span><span class="lbl-short" aria-hidden="true">협업 도구</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-ai"><span class="lbl-full">전남교육 AI & 개인정보 가드 프롬프트</span><span class="lbl-short" aria-hidden="true">AI 프롬프트</span></button>
       </div>
 
       <!-- Sub 4-1: 8대 기능부장 한해살이 (복수 겸임 선택 + 월별 타임라인 + 커스텀 업무 + .ics) -->
@@ -1297,9 +1309,9 @@
     =========================================== -->
     <section id="tab-lab" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="연수 실습 선택">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="lab-sub-1">실습 1: 성립전 예산 수립 (p.52)</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-2">실습 2: 사전답사 기안문 (p.40)</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-3">실습 3: 업무 추진계획 초안 (PDF)</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="lab-sub-1"><span class="lbl-full">실습 1: 성립전 예산 수립 (p.52)</span><span class="lbl-short" aria-hidden="true">실습 1</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-2"><span class="lbl-full">실습 2: 사전답사 기안문 (p.40)</span><span class="lbl-short" aria-hidden="true">실습 2</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="lab-sub-3"><span class="lbl-full">실습 3: 업무 추진계획 초안 (PDF)</span><span class="lbl-short" aria-hidden="true">실습 3</span></button>
       </div>
 
       <!-- Lab 1 -->
@@ -1536,8 +1548,8 @@
     =========================================== -->
     <section id="tab-quiz" class="tab-panel">
       <div class="sub-nav" role="tablist" aria-label="퀴즈 및 회계 FAQ">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="quiz-sub-play">교직실무 마스터 퀴즈 (집중 모드 · 발표 모드)</button>
-        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="quiz-sub-faq">학교회계 FAQ 20문 20답 & 부록 사전</button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="quiz-sub-play"><span class="lbl-full">교직실무 마스터 퀴즈 (집중 모드 · 발표 모드)</span><span class="lbl-short" aria-hidden="true">퀴즈</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="quiz-sub-faq"><span class="lbl-full">학교회계 FAQ 20문 20답 & 부록 사전</span><span class="lbl-short" aria-hidden="true">회계 FAQ</span></button>
       </div>
 
       <!-- Sub 6-1: 마스터 퀴즈 (집중 모드 / 전체 모드 / 오답 노트 / 강사 발표 모드 / 영역별 분석 / 이수 리포트) -->
@@ -1642,6 +1654,16 @@
   </div>
 
   <!-- 사용자 설정 및 데이터 백업/복원 모달 -->
+  <div id="rateBasisModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rateBasisModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="card-title" id="rateBasisModalTitle">금액 · 한도 기준표</div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="window.closeRateBasisTable()">닫기</button>
+      </div>
+      <div class="modal-body" id="rateBasisModalBody"></div>
+    </div>
+  </div>
+
   <div id="settingsModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">

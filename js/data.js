@@ -1345,5 +1345,37 @@ window.EDU_DATA = {
       metro: { label: "광역시 (광주·부산·대구 등)", cap: 80000 },
       other: { label: "그 밖의 지역 (시·군)", cap: 70000 }
     }
+  },
+
+  // ─────────────────────────────────────────────
+  // 금액 · 한도 기준 (해마다 이 부분만 고치면 앱 전체 계산기에 반영됩니다)
+  // ─────────────────────────────────────────────
+  rateBasis: {
+    year: 2026,
+    label: "2026년 연수 자료 기준",
+    warning: "금액·한도 기준은 해마다 바뀔 수 있습니다. 집행 전에 올해 교육청 학교회계 예산편성 기본지침과 행정실 안내를 꼭 확인하세요.",
+    sources: {
+      instructor: "학교회계 예산편성 기본지침 p.136 · 학교회계 FAQ Q17",
+      travel: "공무원 여비 규정 (연수 강의안 출장 여비 정리)",
+      contract: "지방계약법 시행령 수의계약 기준 (연수 강의안 정리)",
+      classOp: "학교회계 FAQ Q14 학급운영비 편성 기준",
+      promo: "학교회계 FAQ 부록1-03~04 업무추진비 집행 기준"
+    }
+  },
+
+  limits: {
+    classOpPerClass: 500000,
+    classOpPerStudent: 14000,
+    promoPerPerson: 40000,
+    promoNameRequiredOver: 500000,
+    condolenceCash: 50000,
+    condolenceWreath: 100000,
+    contractOneQuote: 20000000,
+    contractOneQuotePreferred: 50000000,
+    contractOneQuoteRecommendTwoOver: 10000000,
+    contractTwoQuoteGoods: 100000000,
+    contractTwoQuoteConstGeneral: 400000000,
+    contractTwoQuoteConstSpecial: 200000000,
+    contractTwoQuoteConstOther: 160000000
   }
 };

@@ -126,12 +126,17 @@
     }
   }
 
-  function saveState() {
+  function persistState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      return true;
     } catch (e) {
-      // ignore storage quota errors
+      return false;
     }
+  }
+
+  function saveState() {
+    persistState();
     updateDashboardStats();
     renderHomeWorkspaceHub();
     renderCertificate();
@@ -152,6 +157,61 @@
   function formatNumber(num) {
     return Number(num || 0).toLocaleString("ko-KR");
   }
+
+  // 금액·한도 계산 결과 아래에 붙는 '기준 연도 · 출처' 표시
+  function basisNote(key) {
+    const b = window.EDU_DATA.rateBasis;
+    if (!b) return "";
+    const src = (b.sources && b.sources[key]) || "";
+    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>${escapeHtml(src)}</span><button type="button" class="basis-link" onclick="window.openRateBasisTable()">기준표 보기</button></div>`;
+  }
+
+  function renderRateBasisBanner() {
+    const b = window.EDU_DATA.rateBasis;
+    const el = document.getElementById("rateBasisBanner");
+    if (!b || !el) return;
+    el.innerHTML = `<div class="row-between" style="gap:0.6rem; flex-wrap:wrap;"><div><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div><button type="button" class="btn btn-sm btn-secondary" onclick="window.openRateBasisTable()">금액 기준표 보기</button></div>`;
+  }
+
+  window.openRateBasisTable = function () {
+    const D = window.EDU_DATA;
+    const b = D.rateBasis;
+    const L = D.limits;
+    const T = D.travelRules;
+    const won = (n) => `${formatNumber(n)}원`;
+    const rows = [];
+    const add = (group, item, value, src) => rows.push({ group, item, value, src });
+    D.instructorRates.forEach((r) =>
+      add("강사수당", r.name, r.isHourlyFlat ? `시간당 ${won(r.baseRate)}` : `첫 1시간 ${won(r.baseRate)} · 초과 시간당 ${won(r.extraRate)}`, b.sources.instructor)
+    );
+    add("출장 여비", "관내 4시간 미만 / 이상", `${won(T.inRegionUnder4h)} / ${won(T.inRegionOver4h)} (공용차량 ${won(T.inRegionOfficialCarDeduct)} 감액)`, b.sources.travel);
+    add("출장 여비", "관외 일비 · 식비 (1일)", `${won(T.outDailyAllowance)} · ${won(T.outMealAllowance)}`, b.sources.travel);
+    Object.values(T.lodgingCaps).forEach((c) => add("출장 여비", `숙박비 상한 (${c.label})`, `1박 ${won(c.cap)}`, b.sources.travel));
+    add("수의계약", "1인 견적 (물품·용역)", `추정가격 ${won(L.contractOneQuote)} 이하 (우선구매 대상 ${won(L.contractOneQuotePreferred)})`, b.sources.contract);
+    add("수의계약", "2인 이상 견적 (물품·용역)", `${won(L.contractTwoQuoteGoods)} 이하`, b.sources.contract);
+    add("수의계약", "2인 이상 견적 (종합·전문·기타 공사)", `${won(L.contractTwoQuoteConstGeneral)} · ${won(L.contractTwoQuoteConstSpecial)} · ${won(L.contractTwoQuoteConstOther)} 이하`, b.sources.contract);
+    add("학급운영비", "최저 편성 기준", `학급당 ${won(L.classOpPerClass)} + 학생당 ${won(L.classOpPerStudent)}`, b.sources.classOp);
+    add("업무추진비", "간담회 1인당 한도", won(L.promoPerPerson), b.sources.promo);
+    add("업무추진비", "경조사비 (축·조의금 / 화환)", `${won(L.condolenceCash)} / ${won(L.condolenceWreath)}`, b.sources.promo);
+
+    document.getElementById("rateBasisModalBody").innerHTML = `
+      <div class="callout callout-warn mb-2 text-sm"><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div>
+      <div class="table-wrap">
+        <table class="data-table responsive-stack-table">
+          <thead><tr><th>구분</th><th>항목</th><th>기준 금액</th><th>출처</th></tr></thead>
+          <tbody>${rows
+            .map((r) => `<tr><td data-label="구분">${escapeHtml(r.group)}</td><td data-label="항목">${escapeHtml(r.item)}</td><td data-label="기준 금액"><strong>${escapeHtml(r.value)}</strong></td><td data-label="출처" class="text-xs text-secondary">${escapeHtml(r.src)}</td></tr>`)
+            .join("")}</tbody>
+        </table>
+      </div>
+      <p class="text-xs text-muted mt-1">관리자 안내: 이 표의 값은 <code>js/data.js</code>의 <code>rateBasis</code> · <code>limits</code> · <code>instructorRates</code> · <code>travelRules</code>에서 한꺼번에 관리됩니다.</p>
+    `;
+    openModalAccessible("rateBasisModalBackdrop");
+  };
+
+  window.closeRateBasisTable = function () {
+    closeModalAccessible("rateBasisModalBackdrop");
+  };
 
   window.showToast = function (msg) {
     const container = document.getElementById("toastContainer");
@@ -278,6 +338,10 @@
     document.getElementById("settingsModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "settingsModalBackdrop") window.closeSettingsModal();
     });
+    document.getElementById("rateBasisModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "rateBasisModalBackdrop") window.closeRateBasisTable();
+    });
+    renderRateBasisBanner();
 
     document.getElementById("resetProgressBtn").addEventListener("click", () => {
       if (confirm("실습 완료 현황, 보직 체크리스트, 임시저장 문서, 퀴즈 기록을 모두 초기화하시겠습니까?")) {
@@ -303,6 +367,8 @@
     });
 
     document.getElementById("globalSearchTrigger").addEventListener("click", openSearchModal);
+    document.getElementById("mobileSearchBtn").addEventListener("click", openSearchModal);
+    initMobileChrome();
     document.getElementById("searchModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "searchModalBackdrop") window.closeSearchModal();
     });
@@ -331,6 +397,9 @@
       delete document.body.dataset.printTarget;
     });
 
+    appState.visitCount = (Number(appState.visitCount) || 0) + 1;
+    persistState();
+    applyHomeLayout();
     renderHomeDashboard();
     initLinterModule();
     initBuilderModule();
@@ -344,6 +413,99 @@
 
     window.addEventListener("hashchange", applyHashRoute);
     applyHashRoute();
+  }
+
+  // 휴대폰 화면 공간 확보: 더보기 메뉴 · 스크롤 시 헤더 숨김 · 헤더 높이 변수 · 하위 탭 스크롤 힌트
+  function initMobileChrome() {
+    const header = document.querySelector(".app-header");
+    const moreBtn = document.getElementById("headerMoreBtn");
+    const tools = document.getElementById("headerTools");
+    const mobileQuery = window.matchMedia("(max-width: 768px)");
+
+    const setMenu = (open) => {
+      tools.classList.toggle("open", open);
+      moreBtn.setAttribute("aria-expanded", String(open));
+      if (open) document.body.classList.remove("header-hidden");
+    };
+    moreBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !tools.classList.contains("open");
+      setMenu(willOpen);
+      if (willOpen) {
+        const first = tools.querySelector("button:not([hidden])");
+        if (first && first.offsetParent !== null) first.focus();
+      }
+    });
+    // 메뉴 안 버튼을 누르면 동작 후 메뉴를 닫는다 (모바일에서만)
+    tools.addEventListener("click", (e) => {
+      if (mobileQuery.matches && e.target.closest("button")) setMenu(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (tools.classList.contains("open") && !tools.contains(e.target) && e.target !== moreBtn) setMenu(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && tools.classList.contains("open")) {
+        setMenu(false);
+        moreBtn.focus();
+      }
+    });
+
+    // 헤더 높이를 CSS 변수로 알려 하위 탭 고정 위치를 맞춘다
+    const syncHeaderHeight = () => {
+      document.documentElement.style.setProperty("--header-h", `${Math.round(header.getBoundingClientRect().height)}px`);
+    };
+    syncHeaderHeight();
+    if ("ResizeObserver" in window) new ResizeObserver(syncHeaderHeight).observe(header);
+    else window.addEventListener("resize", syncHeaderHeight);
+
+    // 아래로 스크롤하면 헤더를 접고, 위로 조금만 올려도 다시 보인다
+    let lastY = window.scrollY;
+    let ticking = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY;
+          const delta = y - lastY;
+          if (!mobileQuery.matches || y < 80 || tools.classList.contains("open")) {
+            document.body.classList.remove("header-hidden");
+          } else if (delta > 6) {
+            document.body.classList.add("header-hidden");
+          } else if (delta < -6) {
+            document.body.classList.remove("header-hidden");
+          }
+          lastY = y;
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+
+    // 하위 탭이 옆으로 더 있으면 가장자리를 흐리게 보여 준다
+    document.querySelectorAll(".sub-nav").forEach((nav) => {
+      const update = () => {
+        const max = nav.scrollWidth - nav.clientWidth;
+        nav.classList.toggle("fade-left", nav.scrollLeft > 4);
+        nav.classList.toggle("fade-right", max > 4 && nav.scrollLeft < max - 4);
+      };
+      nav.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      nav._updateFade = update;
+      update();
+    });
+  }
+
+  function revealActiveSubTab(panel) {
+    const nav = panel && panel.querySelector(".sub-nav");
+    if (!nav) return;
+    const active = nav.querySelector(".sub-tab.active");
+    if (active && nav.scrollWidth > nav.clientWidth) {
+      const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+      nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    }
+    if (nav._updateFade) nav._updateFade();
   }
 
   function registerPwa() {
@@ -413,6 +575,7 @@
     closeModalAccessible("searchModalBackdrop");
     closeModalAccessible("settingsModalBackdrop");
     closeModalAccessible("qrModalBackdrop");
+    closeModalAccessible("rateBasisModalBackdrop");
   }
 
   function handleModalFocusTrap(e) {
@@ -500,6 +663,8 @@
     }
     if (pushHash) updateHash(tabId, activeSub);
     window.scrollTo({ top: 0, behavior: "smooth" });
+    document.body.classList.remove("header-hidden");
+    if (panel) requestAnimationFrame(() => revealActiveSubTab(panel));
   };
 
   function activateSubTab(tabId, subId, pushHash) {
@@ -512,6 +677,14 @@
     });
     panel.querySelectorAll(".sub-panel").forEach((p) => p.classList.toggle("active", p.id === subId));
     if (pushHash) updateHash(tabId, subId);
+    revealActiveSubTab(panel);
+    // 아래쪽에서 하위 탭을 바꾸면 새 화면의 처음부터 보이도록 하위 탭 위치로 올린다
+    const nav = panel.querySelector(".sub-nav");
+    if (pushHash && nav) {
+      const headerH = document.querySelector(".app-header").getBoundingClientRect().height;
+      const target = Math.max(0, nav.parentElement.getBoundingClientRect().top + window.scrollY - headerH - 8);
+      if (window.scrollY > target + 2) window.scrollTo({ top: target, behavior: "auto" });
+    }
   }
 
   function applyTheme(theme) {
@@ -621,6 +794,16 @@
   // ==========================================
   // 3. 홈 대시보드 & 통계
   // ==========================================
+  // 다시 찾은 사용자에게는 소개 배너를 줄이고 '이달의 할 일 · 이어하기'를 맨 위에 둔다
+  function applyHomeLayout() {
+    const hero = document.querySelector("#tab-home .hero-card");
+    const hub = document.getElementById("homeWorkspaceHub");
+    if (!hero || !hub) return;
+    const returning = appState.visitCount > 1;
+    hero.classList.toggle("hero-compact", returning);
+    if (returning && hub.nextElementSibling !== hero) hero.parentNode.insertBefore(hub, hero);
+  }
+
   function renderHomeDashboard() {
     document.getElementById("modulesOverviewGrid").innerHTML = window.EDU_DATA.modulesOverview
       .map(
@@ -1867,6 +2050,7 @@
       <div class="text-xs text-secondary mb-1">${escapeHtml(breakdownText)}</div>
       <div style="font-size:1.25rem; font-weight:800; color:var(--brand-primary); margin-bottom:0.35rem;">총 강사수당: ${formatNumber(d.total)}원 <span class="badge badge-blue">운영수당</span></div>
       <div class="font-mono text-xs" style="background:var(--bg-secondary); padding:0.4rem 0.6rem; border-radius:6px; border:1px solid var(--border-color);">에듀파인 산출식: <strong>${escapeHtml(d.formula)}</strong></div>
+      ${basisNote("instructor")}
     `;
   }
 
@@ -2235,6 +2419,7 @@
       <div style="font-size:1.22rem; font-weight:800; color:var(--brand-primary); margin-bottom:0.35rem;">총 출장 여비: ${formatNumber(d.total)}원 <span class="badge badge-blue">여비 (B10-01)</span></div>
       <div class="font-mono text-xs mb-1" style="background:var(--bg-secondary); padding:0.4rem 0.6rem; border-radius:6px; border:1px solid var(--border-color);">에듀파인 산출식: <strong>${escapeHtml(d.formula)}</strong></div>
       <div class="text-xs text-muted">${escapeHtml(d.note)}</div>
+      ${basisNote("travel")}
     `;
   }
 
@@ -2265,9 +2450,16 @@
     const totalVatIncl = vatMode === "incl" ? raw : Math.round(raw * 1.1);
 
     const isGoodsOrService = type === "goods" || type === "service";
-    const oneQuoteLimit = isGoodsOrService && isPref ? 50000000 : 20000000;
+    const L = window.EDU_DATA.limits;
+    const oneQuoteLimit = isGoodsOrService && isPref ? L.contractOneQuotePreferred : L.contractOneQuote;
     const twoQuoteLimit =
-      type === "constGeneral" ? 400000000 : type === "constSpecial" ? 200000000 : type === "constOther" ? 160000000 : 100000000;
+      type === "constGeneral"
+        ? L.contractTwoQuoteConstGeneral
+        : type === "constSpecial"
+          ? L.contractTwoQuoteConstSpecial
+          : type === "constOther"
+            ? L.contractTwoQuoteConstOther
+            : L.contractTwoQuoteGoods;
 
     let methodTitle = "";
     let badgeCls = "badge-green";
@@ -2281,7 +2473,7 @@
       methodTitle = "1인 견적 수의계약 가능";
       badgeCls = "badge-green";
       methodDesc =
-        estPrice > 10000000 && isGoodsOrService
+        estPrice > L.contractOneQuoteRecommendTwoOver && isGoodsOrService
           ? `법령상 1인 수의계약(추정가격 ${formatNumber(oneQuoteLimit)}원 이하) 대상이나, 1천만 원 초과 시 학교·교육청 자체 기준에 따라 2인 이상 견적 비교 또는 S2B(학교장터) 이용을 적극 권장합니다.`
           : `추정가격 ${formatNumber(oneQuoteLimit)}원 이하로 1인 견적 수의계약이 가능합니다. (행정실 사전 품의 및 시장조사 권장)`;
       docs = ["지출품의서 (사전 결재)", "견적서 (1인 이상)", "사업자등록증 · 통장사본", "승낙사항 (또는 계약서)", "검사·검수조서", "청렴서약서 (필요 시)"];
@@ -2315,6 +2507,7 @@
           ${docs.map((doc) => `<div class="contract-doc-item"><span style="color:var(--brand-primary);">✔</span><span>${escapeHtml(doc)}</span></div>`).join("")}
         </div>
       </div>
+      ${basisNote("contract")}
     `;
   }
 
@@ -2550,23 +2743,27 @@
   function calculateClassOperation() {
     const classes = Math.max(1, parseInt(document.getElementById("classOpClasses").value, 10) || 1);
     const students = Math.max(1, parseInt(document.getElementById("classOpStudents").value, 10) || 1);
-    const baseAmt = classes * 500000;
-    const studentAmt = students * 14000;
+    const L = window.EDU_DATA.limits;
+    const baseAmt = classes * L.classOpPerClass;
+    const studentAmt = students * L.classOpPerStudent;
     document.getElementById("classOpResultBox").innerHTML = `
       <div style="font-size:1.12rem; font-weight:800; color:var(--brand-primary); margin-bottom:0.3rem;">최저 편성 기준액: ${formatNumber(baseAmt + studentAmt)}원 이상</div>
-      <div class="text-xs text-secondary">학급당(${formatNumber(baseAmt)}원) + 학생당(14,000원 × ${students}명 = ${formatNumber(studentAmt)}원) · 개산급 집행 완료 후 <strong>5일 이내</strong> 정산 제출</div>
+      <div class="text-xs text-secondary">학급당(${formatNumber(baseAmt)}원) + 학생당(${formatNumber(L.classOpPerStudent)}원 × ${students}명 = ${formatNumber(studentAmt)}원) · 개산급 집행 완료 후 <strong>5일 이내</strong> 정산 제출</div>
+      ${basisNote("classOp")}
     `;
   }
 
   function calculatePromoLimit() {
     const people = Math.max(1, parseInt(document.getElementById("promoPeople").value, 10) || 1);
     const total = Math.max(0, parseInt(document.getElementById("promoTotal").value, 10) || 0);
-    const maxLimit = people * 40000;
+    const L = window.EDU_DATA.limits;
+    const maxLimit = people * L.promoPerPerson;
     const perPerson = Math.round(total / people);
     const isOk = total <= maxLimit;
     document.getElementById("promoResultBox").innerHTML = `
-      <div class="row-between mb-1"><span style="font-weight:800;">1인당 평균: ${formatNumber(perPerson)}원</span><span class="badge ${isOk ? "badge-green" : "badge-red"}">${isOk ? "40,000원 한도 준수" : `한도 초과 (최대 ${formatNumber(maxLimit)}원)`}</span></div>
-      <div class="text-xs text-secondary">간담회 1인당 40,000원 이내 (50만 원 이상 시 상대방 소속·성명 기재) · 경조사비는 <strong>기관운영업무추진비</strong>에서만 집행(축·조의금 5만 / 화환 10만)</div>
+      <div class="row-between mb-1"><span style="font-weight:800;">1인당 평균: ${formatNumber(perPerson)}원</span><span class="badge ${isOk ? "badge-green" : "badge-red"}">${isOk ? `${formatNumber(L.promoPerPerson)}원 한도 준수` : `한도 초과 (최대 ${formatNumber(maxLimit)}원)`}</span></div>
+      <div class="text-xs text-secondary">간담회 1인당 ${formatNumber(L.promoPerPerson)}원 이내 (${formatNumber(L.promoNameRequiredOver)}원 이상 시 상대방 소속·성명 기재) · 경조사비는 <strong>기관운영업무추진비</strong>에서만 집행(축·조의금 ${formatNumber(L.condolenceCash)}원 / 화환 ${formatNumber(L.condolenceWreath)}원)</div>
+      ${basisNote("promo")}
     `;
   }
 
