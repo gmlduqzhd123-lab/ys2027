@@ -19,7 +19,7 @@
     document.getElementById("modulesOverviewGrid").innerHTML = window.EDU_DATA.modulesOverview
       .map(
         (m) => `
-      <div class="card card-hover cursor-pointer" onclick="window.switchMainTab('${m.targetTab}')">
+      <div class="card card-hover cursor-pointer" ${bindAction("click", "switchMainTab", m.targetTab)}>
         <div class="row-between mb-1">
           <span class="badge badge-blue">MODULE ${m.num}</span>
           <span class="text-xs text-brand fw-700">도구 열기 →</span>
@@ -103,7 +103,7 @@
             .map((t) => {
               const checked = Boolean(appState.checkedTasks && appState.checkedTasks[t.id]);
               return `<label class="check-item ${checked ? "checked" : ""}" style="padding:0.5rem 0.72rem; margin-bottom:0.4rem;">
-                <input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" onchange="window.toggleDeptTask(this.dataset.id)" />
+                <input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} />
                 <div class="flex-1 min-w-0">
                   <div class="row-between" style="gap:0.4rem;">
                     <span class="check-title text-sm fw-700 nowrap" style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(t.title)}</span>
@@ -141,14 +141,14 @@
     const nextLabText = labsDone === 3 ? "실습 3종 모두 완료!" : !appState.labsCompleted.lab1 ? "다음: 실습 1 (성립전 예산)" : !appState.labsCompleted.lab2 ? "다음: 실습 2 (사전답사 기안문)" : "다음: 실습 3 (업무 추진계획)";
 
     resumeWrap.innerHTML = `
-      <button type="button" class="resume-item" onclick="window.switchMainTab('tab-doc', 'doc-sub-builder')">
+      <button type="button" class="resume-item" ${bindAction("click", "switchMainTab", "tab-doc", "doc-sub-builder")}>
         <div class="min-w-0 flex-1">
           <div class="text-xs text-muted">임시저장 기안문 · 내 기안함 ${draftCnt}건</div>
           <div class="fw-700 nowrap" style="font-size:0.88rem; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(draftTitle)}</div>
         </div>
         <span class="badge badge-blue">이어쓰기 →</span>
       </button>
-      <button type="button" class="resume-item" onclick="window.switchMainTab('tab-budget', 'budget-sub-guide')">
+      <button type="button" class="resume-item" ${bindAction("click", "switchMainTab", "tab-budget", "budget-sub-guide")}>
         <div class="min-w-0 flex-1">
           <div class="text-xs text-muted">학급운영비 개산급 정산 (${escapeHtml(appState.settlement.className)})</div>
           <div class="tabular-nums fw-700" style="font-size:0.88rem;">집행 ${formatNumber(spent)}원 · 잔액 ${formatNumber(remain)}원</div>
@@ -156,7 +156,7 @@
         <span class="badge ${dCls}">${escapeHtml(dTag)}</span>
       </button>
       ${renderBackupResumeItem()}
-      <button type="button" class="resume-item" onclick="window.switchMainTab('tab-lab', '${nextLabSub}')">
+      <button type="button" class="resume-item" ${bindAction("click", "switchMainTab", "tab-lab", nextLabSub)}>
         <div class="min-w-0 flex-1">
           <div class="text-xs text-muted">연수 실습 워크북 (${labsDone} / 3 완료)</div>
           <div class="fw-700" style="font-size:0.88rem;">${escapeHtml(nextLabText)}</div>
@@ -194,7 +194,7 @@
       cls = days > 14 ? "badge-amber" : "badge-green";
     }
     return `
-      <button type="button" class="resume-item" id="homeBackupResume" onclick="window.exportBackupJson()">
+      <button type="button" class="resume-item" id="homeBackupResume" ${bindAction("click", "exportBackupJson")}>
         <div class="min-w-0 flex-1">
           <div class="text-xs text-muted">내 기록 백업 (.json)</div>
           <div class="fw-700" style="font-size:0.88rem;">${escapeHtml(text)}</div>

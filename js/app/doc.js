@@ -467,7 +467,7 @@
       if (iss.start > pos) htmlOut += escapeHtml(body.slice(pos, iss.start));
       const cls = iss.type === "warn" ? "lint-mark-warn" : "lint-mark-error";
       const tip = `${iss.right} (${iss.category})`;
-      htmlOut += `<span class="${cls}" title="${escapeHtml(tip)}" onclick="window.applySingleLintFix(${idx})">${escapeHtml(body.slice(iss.start, iss.end))}</span>`;
+      htmlOut += `<span class="${cls}" title="${escapeHtml(tip)}" ${bindAction("click", "applySingleLintFix", idx)}>${escapeHtml(body.slice(iss.start, iss.end))}</span>`;
       pos = iss.end;
     }
     if (pos < body.length) htmlOut += escapeHtml(body.slice(pos));
@@ -496,7 +496,7 @@
           <div style="font-size:0.9rem; margin-bottom:0.22rem;"><span class="lint-wrong">${escapeHtml(iss.wrong)}</span><span style="margin:0 0.3rem;">→</span><span class="lint-right">${escapeHtml(iss.right)}</span></div>
           <div class="text-xs text-secondary">${escapeHtml(iss.reason)}</div>
         </div>
-        ${iss.fixTarget !== "none" ? `<button type="button" class="btn btn-sm btn-secondary" onclick="window.applySingleLintFix(${idx})">적용</button>` : ""}
+        ${iss.fixTarget !== "none" ? `<button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "applySingleLintFix", idx)}>적용</button>` : ""}
       </div>
     `
       )
@@ -637,8 +637,8 @@
       .map(
         (d) => `
       <span class="draft-chip">
-        <button type="button" data-id="${escapeHtml(d.id)}" onclick="window.loadSavedDraft(this.dataset.id)" title="${escapeHtml(d.savedAt)} 저장">${escapeHtml(d.name)}</button>
-        <button type="button" class="text-muted-color" data-id="${escapeHtml(d.id)}" onclick="window.deleteSavedDraft(this.dataset.id)" title="삭제" aria-label="${escapeHtml(d.title || '기안문')} 삭제">✕</button>
+        <button type="button" data-id="${escapeHtml(d.id)}" ${bindAction("click", "loadSavedDraft", "$data.id")} title="${escapeHtml(d.savedAt)} 저장">${escapeHtml(d.name)}</button>
+        <button type="button" class="text-muted-color" data-id="${escapeHtml(d.id)}" ${bindAction("click", "deleteSavedDraft", "$data.id")} title="삭제" aria-label="${escapeHtml(d.title || '기안문')} 삭제">✕</button>
       </span>
     `
       )
@@ -673,10 +673,10 @@
       .map(
         (r, idx, _arr, rowNo = idx + 1) => `
       <div class="builder-table-row">
-        <input type="text" class="form-input btr-time input-compact" value="${escapeHtml(r.time)}" placeholder="시간" aria-label="${rowNo}행 시간" oninput="window.updateBuilderTableCell(${r.id}, 'time', this.value)" />
-        <input type="text" class="form-input btr-content input-compact" value="${escapeHtml(r.content)}" placeholder="세부 내용" aria-label="${rowNo}행 세부 내용" oninput="window.updateBuilderTableCell(${r.id}, 'content', this.value)" />
-        <input type="text" class="form-input btr-owner input-compact" value="${escapeHtml(r.owner)}" placeholder="담당" aria-label="${rowNo}행 담당" oninput="window.updateBuilderTableCell(${r.id}, 'owner', this.value)" />
-        <button type="button" class="btn btn-sm btn-secondary btr-del" onclick="window.removeBuilderTableRow(${r.id})" aria-label="행 삭제">✕</button>
+        <input type="text" class="form-input btr-time input-compact" value="${escapeHtml(r.time)}" placeholder="시간" aria-label="${rowNo}행 시간" ${bindAction("input", "updateBuilderTableCell", r.id, "time", "$value")} />
+        <input type="text" class="form-input btr-content input-compact" value="${escapeHtml(r.content)}" placeholder="세부 내용" aria-label="${rowNo}행 세부 내용" ${bindAction("input", "updateBuilderTableCell", r.id, "content", "$value")} />
+        <input type="text" class="form-input btr-owner input-compact" value="${escapeHtml(r.owner)}" placeholder="담당" aria-label="${rowNo}행 담당" ${bindAction("input", "updateBuilderTableCell", r.id, "owner", "$value")} />
+        <button type="button" class="btn btn-sm btn-secondary btr-del" ${bindAction("click", "removeBuilderTableRow", r.id)} aria-label="행 삭제">✕</button>
       </div>
     `
       )

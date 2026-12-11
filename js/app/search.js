@@ -144,19 +144,19 @@
           ${
             recent.length > 0
               ? `<div>
-                  <div class="row-between mb-1"><span class="text-xs text-muted fw-700">최근 검색어</span><button type="button" class="btn btn-sm btn-secondary" style="padding:0.15rem 0.5rem; font-size:0.72rem;" onclick="window.clearRecentSearches()">지우기</button></div>
-                  <div class="row-wrap">${recent.map((r) => `<button type="button" class="search-chip" data-keyword="${escapeHtml(r)}" onclick="window.applySearchChip(this.dataset.keyword)">${escapeHtml(r)}</button>`).join("")}</div>
+                  <div class="row-between mb-1"><span class="text-xs text-muted fw-700">최근 검색어</span><button type="button" class="btn btn-sm btn-secondary" style="padding:0.15rem 0.5rem; font-size:0.72rem;" ${bindAction("click", "clearRecentSearches")}>지우기</button></div>
+                  <div class="row-wrap">${recent.map((r) => `<button type="button" class="search-chip" data-keyword="${escapeHtml(r)}" ${bindAction("click", "applySearchChip", "$data.keyword")}>${escapeHtml(r)}</button>`).join("")}</div>
                 </div>`
               : ""
           }
           <div>
             <div class="text-xs text-muted mb-1 fw-700">추천 검색어 (클릭하여 바로 검색)</div>
-            <div class="row-wrap">${recKeywords.map((k) => `<button type="button" class="search-chip" data-keyword="${escapeHtml(k)}" onclick="window.applySearchChip(this.dataset.keyword)">${escapeHtml(k)}</button>`).join("")}</div>
+            <div class="row-wrap">${recKeywords.map((k) => `<button type="button" class="search-chip" data-keyword="${escapeHtml(k)}" ${bindAction("click", "applySearchChip", "$data.keyword")}>${escapeHtml(k)}</button>`).join("")}</div>
           </div>
           <div>
             <div class="text-xs text-muted mb-1 fw-700">빠른 실행 명령 (커맨드 팔레트)</div>
             <div class="row-wrap">
-              ${QUICK_COMMANDS.map((c) => `<button type="button" class="search-chip search-chip-cmd" onclick="window.runQuickCommandById('${c.id}')">⚡ ${escapeHtml(c.title)}</button>`).join("")}
+              ${QUICK_COMMANDS.map((c) => `<button type="button" class="search-chip search-chip-cmd" ${bindAction("click", "runQuickCommandById", c.id)}>⚡ ${escapeHtml(c.title)}</button>`).join("")}
             </div>
           </div>
         </div>
@@ -234,6 +234,6 @@
     input.setAttribute("aria-expanded", "true");
     input.setAttribute("aria-activedescendant", "search-opt-0");
     box.innerHTML = currentSearchResults
-      .map((r, i) => `<div class="search-result-item ${i === 0 ? "active" : ""}" id="search-opt-${i}" role="option" aria-selected="${i === 0}" onclick="window.jumpFromSearch(${i})"><div class="row-between" style="margin-bottom:0.2rem;"><span class="badge ${r.cmdRun ? "badge-purple" : "badge-blue"}">${escapeHtml(r.badge)}</span><span class="text-xs text-brand fw-700">${r.cmdRun ? "즉시 실행 →" : "바로 이동 →"}</span></div><div class="fw-700" style="font-size:0.91rem;">${highlightText(r.title, rawQ)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${highlightText(r.desc, rawQ)}</div></div>`)
+      .map((r, i) => `<div class="search-result-item ${i === 0 ? "active" : ""}" id="search-opt-${i}" role="option" aria-selected="${i === 0}" ${bindAction("click", "jumpFromSearch", i)}><div class="row-between" style="margin-bottom:0.2rem;"><span class="badge ${r.cmdRun ? "badge-purple" : "badge-blue"}">${escapeHtml(r.badge)}</span><span class="text-xs text-brand fw-700">${r.cmdRun ? "즉시 실행 →" : "바로 이동 →"}</span></div><div class="fw-700" style="font-size:0.91rem;">${highlightText(r.title, rawQ)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${highlightText(r.desc, rawQ)}</div></div>`)
       .join("");
   }

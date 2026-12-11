@@ -1,65 +1,13 @@
 // 교직실무 포털 스모크 테스트 (node:test + Playwright)
 // 실행: npm test   (Playwright와 Chromium이 설치되어 있어야 합니다)
-import { test, before, after } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
+import { useApp, ROOT, devices } from "./helpers.mjs";
 
-const require = createRequire(import.meta.url);
-const { chromium, devices } = require("playwright");
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg"
-};
-
-let server;
-let browser;
-let BASE;
-
-before(async () => {
-  server = http.createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    let file = path.join(ROOT, urlPath === "/" ? "index.html" : urlPath);
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404);
-      res.end("not found");
-      return;
-    }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
-    fs.createReadStream(file).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  BASE = `http://127.0.0.1:${server.address().port}/index.html`;
-  browser = await chromium.launch();
-});
-
-after(async () => {
-  await browser?.close();
-  await new Promise((r) => server.close(r));
-});
-
-async function openPage(contextOptions = { viewport: { width: 1366, height: 850 } }) {
-  // 서비스 워커는 테스트마다 캐시가 섞이지 않도록 막는다.
-  const ctx = await browser.newContext({ ...contextOptions, serviceWorkers: "block" });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
-  page.on("dialog", (d) => d.accept());
-  await page.goto(BASE, { waitUntil: "load" });
-  await page.waitForFunction(() => typeof window.switchMainTab === "function");
-  return { ctx, page, errors };
-}
+const app = useApp();
+const openPage = (...a) => app.openPage(...a);
 
 const MAIN_TABS = ["tab-home", "tab-doc", "tab-budget", "tab-role", "tab-lab", "tab-quiz"];
 
@@ -80,7 +28,7 @@ test("모든 탭과 하위 탭이 오류 없이 열린다 (데스크톱)", async
 
 test("해시 주소로 하위 탭에 바로 들어간다", async () => {
   const { ctx, page } = await openPage();
-  await page.goto(BASE + "#tab-budget/budget-sub-calc");
+  await page.goto(app.BASE + "#tab-budget/budget-sub-calc");
   await page.waitForTimeout(150);
   assert.ok(await page.isVisible("#budget-sub-calc"));
   await ctx.close();
@@ -139,8 +87,10 @@ test("통합 검색(Ctrl+K)이 결과를 보여준다", async () => {
   const { ctx, page } = await openPage();
   await page.keyboard.press("Control+k");
   await page.fill("#globalSearchModalInput", "강사");
-  const count = await page.$$eval("#globalSearchResults [onclick], #globalSearchResults button", (els) => els.length);
+  const count = await page.$$eval("#globalSearchResults [role=option]", (els) => els.length);
   assert.ok(count > 0, "검색 결과가 있어야 함");
+  await page.click("#globalSearchResults [role=option]");
+  assert.ok(!(await page.isVisible("#globalSearchModalInput")), "결과를 누르면 검색 창이 닫히고 이동");
   await ctx.close();
 });
 
@@ -222,9 +172,9 @@ test("서비스 워커 버전과 index.html의 ?v= 버전이 같고, 미리 저�
 });
 
 test("한 번 연 뒤에는 인터넷이 끊겨도 앱이 열린다 (서비스 워커)", async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 } });
+  const ctx = await app.browser.newContext({ viewport: { width: 1000, height: 800 } });
   const page = await ctx.newPage();
-  await page.goto(BASE);
+  await page.goto(app.BASE);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
@@ -324,6 +274,88 @@ test("악성 백업 파일을 불러와도 스크립트가 실행되지 않고, 
   assert.equal(state.quizAnswers["1"], 0, "정상 퀴즈 답 복원");
   assert.equal(state.quizAnswers["<b>"], undefined, "잘못된 키 제거");
   assert.equal(typeof state.pumuiItems[0].qty, "number");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("보안 정책(CSP): 인라인 스크립트가 없고, 탭·버튼을 써도 차단 위반이 나지 않는다", async () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.match(html, /http-equiv="Content-Security-Policy" content="[^"]*script-src 'self';/);
+  const inline = / on(click|change|input|keydown|keyup|submit|load|error|focus|blur|mouse\w+)=/;
+  for (const f of ["index.html", ...fs.readdirSync(path.join(ROOT, "js/app")).map((n) => `js/app/${n}`)]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), "utf8"), inline, `${f}에 인라인 이벤트 처리기가 남아 있음`);
+  }
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/, "src 없는 인라인 <script>가 있음");
+
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => {
+    window.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  for (const tab of MAIN_TABS) {
+    await page.evaluate((t) => window.switchMainTab(t), tab);
+    for (const sub of await page.$$eval(`#${tab} .sub-tab`, (els) => els.map((e) => e.dataset.sub))) {
+      await page.click(`#${tab} .sub-tab[data-sub="${sub}"]`);
+    }
+  }
+  // HTML에 적힌 연결(data-on-click)과 JS가 그린 연결이 실제로 동작하는지
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
+  await page.click('[data-on-click="loadLinterSample"][data-args="[1]"]');
+  assert.ok((await page.inputValue("#lintBodyInput")).length > 20, "예시 문서 불러오기 버튼 동작");
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  const rowsBefore = await page.$$eval("#settlementTableBody tr", (r) => r.length);
+  await page.click('[data-on-click="addSettlementRow"]');
+  assert.equal(await page.$$eval("#settlementTableBody tr", (r) => r.length), rowsBefore + 1);
+  await page.fill("#settlementTableBody tr:last-child input[aria-label$='사용금액(원)']", "7700");
+  assert.equal(await page.evaluate(() => appState.settlement.rows.at(-1).amount), 7700, "입력 연결(data-on-input) 동작");
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-faq"));
+  const faq = page.locator("#faqAccordionContainer .faq-question").first();
+  await faq.click();
+  assert.equal(await faq.getAttribute("aria-expanded"), "true");
+  await page.evaluate(() => window.switchMainTab("tab-doc"));
+  await page.focus(".brand-wrap");
+  await page.keyboard.press("Enter");
+  assert.ok(await page.isVisible("#tab-home"), "로고에서 Enter로 홈 이동");
+
+  // 브라우저 기본 함수(eval 등)는 data-on-click으로 부를 수 없다
+  await page.evaluate(() => {
+    window.__evil = 0;
+    const b = document.createElement("button");
+    b.id = "evilBtn";
+    b.setAttribute("data-on-click", "eval");
+    b.setAttribute("data-args", JSON.stringify(["window.__evil = 1"]));
+    document.body.appendChild(b);
+  });
+  await page.click("#evilBtn");
+  assert.equal(await page.evaluate(() => window.__evil), 0);
+
+  assert.deepEqual(await page.evaluate(() => window.__csp), []);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("실습 1·2 모범 답안은 4/4로 통과하고, 강사 단가를 바꾸면 실습 1 정답도 따라 바뀐다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-1"));
+  await page.evaluate(() => window.fillLab1Answer());
+  assert.match(await page.textContent("#lab1FeedbackBox"), /완벽 통과 \(4\/4\)/);
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-2"));
+  await page.evaluate(() => window.fillLab2Answer());
+  assert.match(await page.textContent("#lab2FeedbackBox"), /통과 \(4\/4\)/);
+
+  await page.evaluate(() => {
+    const r = window.EDU_DATA.instructorRates.find((x) => x.id === "general2");
+    r.baseRate = 100000;
+    r.extraRate = 70000;
+    window.switchMainTab("tab-lab", "lab-sub-1");
+    window.fillLab1Answer();
+  });
+  assert.equal(await page.inputValue("#lab1Amt3"), "510000", "170,000원 × 1명 × 3회");
+  assert.equal(await page.inputValue("#lab1Formula3"), "170,000원×1명×3회=510,000원");
+  assert.match(await page.textContent("#lab1FeedbackBox"), /완벽 통과 \(4\/4\)/);
+  await page.fill("#lab1Amt3", "450000");
+  await page.evaluate(() => window.gradeLab1());
+  assert.match(await page.textContent("#lab1FeedbackBox"), /170,000원 × 1명 × 3회 = 510,000원이어야/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

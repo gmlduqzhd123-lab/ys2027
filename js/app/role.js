@@ -34,7 +34,7 @@
     const months = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];
     const bar = document.getElementById("monthFilterBar");
     if (!bar) return;
-    bar.innerHTML = months.map((m) => `<button type="button" class="month-chip ${selectedMonth === m ? "active" : ""}" onclick="window.selectMonthFilter(${m})">${m}월</button>`).join("");
+    bar.innerHTML = months.map((m) => `<button type="button" class="month-chip ${selectedMonth === m ? "active" : ""}" ${bindAction("click", "selectMonthFilter", m)}>${m}월</button>`).join("");
   }
 
   window.selectOrToggleDepartment = function (deptId) {
@@ -93,7 +93,7 @@
       .map((d) => {
         const { total, done } = getDeptTaskStats(d);
         const isSelected = roleViewMode === "month" ? appState.selectedDepts.includes(d.id) : d.id === currentDeptId;
-        return `<button type="button" class="btn btn-sm ${isSelected ? "btn-primary" : "btn-secondary"}" onclick="window.selectOrToggleDepartment('${d.id}')"><span>${roleViewMode === "month" ? (isSelected ? "☑ " : "☐ ") : ""}${escapeHtml(d.name)}</span><span class="badge ${isSelected ? "badge-gray" : "badge-blue"}">${done}/${total}</span></button>`;
+        return `<button type="button" class="btn btn-sm ${isSelected ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "selectOrToggleDepartment", d.id)}><span>${roleViewMode === "month" ? (isSelected ? "☑ " : "☐ ") : ""}${escapeHtml(d.name)}</span><span class="badge ${isSelected ? "badge-gray" : "badge-blue"}">${done}/${total}</span></button>`;
       })
       .join("");
 
@@ -116,12 +116,12 @@
       detail.innerHTML = `
         <div class="card">
           <div class="card-header">
-            <div><div class="card-title">${selectedMonth}월 이달의 필수 보직 업무 (${myDepts.map((d) => d.name.split(" ")[0]).join(" · ")})</div><div class="card-subtitle">선택된 ${myDepts.length}개 담당 부서의 ${selectedMonth}월 과업을 한눈에 관리합니다.</div></div>
+            <div><h2 class="card-title">${selectedMonth}월 이달의 필수 보직 업무 (${myDepts.map((d) => d.name.split(" ")[0]).join(" · ")})</h2><div class="card-subtitle">선택된 ${myDepts.length}개 담당 부서의 ${selectedMonth}월 과업을 한눈에 관리합니다.</div></div>
             <div class="text-right" style="min-width:180px;"><div class="text-xs fw-700" style="margin-bottom:0.25rem;">${selectedMonth}월 달성률: ${pct}% (${doneCnt}/${monthTasks.length})</div><div class="progress-track"><div class="progress-fill success" style="width:${pct}%;"></div></div></div>
           </div>
           ${monthTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${selectedMonth}월 예정된 기본 과업이 없습니다.</div>` : `<div class="grid-2">${monthTasks.map((t) => {
             const checked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" onclick="window.deleteCustomRoleTask(this.dataset.id, event)">삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`}
         </div>
       `;
@@ -136,21 +136,58 @@
     detail.innerHTML = `
       <div class="card" id="dept-panel-${dept.id}">
         <div class="card-header">
-          <div><div class="card-title">${escapeHtml(dept.name)} 연간 한해살이 <span class="badge badge-blue">${escapeHtml(dept.badge)}</span></div><div class="card-subtitle">${escapeHtml(dept.desc)}</div></div>
+          <div><h2 class="card-title">${escapeHtml(dept.name)} 연간 한해살이 <span class="badge badge-blue">${escapeHtml(dept.badge)}</span></h2><div class="card-subtitle">${escapeHtml(dept.desc)}</div></div>
           <div class="text-right" style="min-width:180px;"><div class="text-xs fw-700" style="margin-bottom:0.25rem;">부서 달성률: ${deptPct}% (${deptDone}/${deptTotal})</div><div class="progress-track"><div class="progress-fill success" style="width:${deptPct}%;"></div></div></div>
         </div>
         <div class="grid-3">
           ${dept.periods.map((p) => `<div class="surface-box"><div class="fw-800 text-brand" style="font-size:0.94rem; margin-bottom:0.7rem;">${escapeHtml(p.period)}</div>${p.tasks.map((t) => {
             const isChecked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`).join("")}
         </div>
         ${myCustomForDept.length > 0 ? `<div class="surface-box mt-2"><div class="fw-800" style="font-size:0.9rem; margin-bottom:0.55rem; color:var(--purple);">우리 학교 추가 업무 (${myCustomForDept.length}건)</div><div class="grid-2">${myCustomForDept.map((ct) => {
           const isChecked = Boolean(appState.checkedTasks[ct.id]);
-          return `<label class="check-item ${isChecked ? "checked" : ""}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(ct.id)}" onchange="window.toggleDeptTask(this.dataset.id)" /><div class="flex-1"><div class="row-between"><span class="badge badge-purple">${Number(ct.month)}월</span><button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(ct.id)}" onclick="window.deleteCustomRoleTask(this.dataset.id, event)">삭제</button></div><div class="check-title fw-700" style="font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(ct.title)}</div></div></label>`;
+          return `<label class="check-item ${isChecked ? "checked" : ""}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(ct.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-purple">${Number(ct.month)}월</span><button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(ct.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button></div><div class="check-title fw-700" style="font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(ct.title)}</div></div></label>`;
         }).join("")}</div></div>` : ""}
       </div>
     `;
+  }
+
+  // .ics 글자 규칙(RFC 5545): 역슬래시·쉼표·세미콜론·줄바꿈을 이스케이프한다.
+  function icsText(s) {
+    return String(s ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  }
+
+  // .ics 한 줄은 75바이트를 넘지 않게 접는다(이어지는 줄은 공백으로 시작).
+  function icsFold(line) {
+    const enc = new TextEncoder();
+    const parts = [];
+    let cur = "";
+    let bytes = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (bytes + b > (parts.length ? 74 : 75)) {
+        parts.push(cur);
+        cur = "";
+        bytes = 0;
+      }
+      cur += ch;
+      bytes += b;
+    }
+    parts.push(cur);
+    return parts.join("\r\n ");
+  }
+
+  function icsEvent(uid, date, summary, description, stamp) {
+    return [
+      "BEGIN:VEVENT",
+      `UID:${uid}`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${date}`,
+      `SUMMARY:${icsText(summary)}`,
+      `DESCRIPTION:${icsText(description)}`,
+      "END:VEVENT"
+    ].map(icsFold).join("\r\n");
   }
 
   // P1-3 해결: 학년도 선택(2026/2027) + 사용자 추가 업무(customTasks) 모두 .ics 포함!
@@ -158,6 +195,7 @@
     const year = parseInt(document.getElementById("icsYearSelect")?.value, 10) || 2027;
     const myDepts = window.EDU_DATA.departments.filter((d) => appState.selectedDepts.includes(d.id));
     const events = [];
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 
     myDepts.forEach((d) => {
       const shortDept = d.name.split(" ")[0];
@@ -168,7 +206,7 @@
           const m = months[0];
           const y = m <= 2 ? year + 1 : year;
           const dt = `${y}${String(m).padStart(2, "0")}02`;
-          events.push(`BEGIN:VEVENT\r\nUID:${t.id}-${year}@ys2027\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[${shortDept}] ${t.title}\r\nDESCRIPTION:${t.detail}\r\nEND:VEVENT`);
+          events.push(icsEvent(`${t.id}-${year}@ys2027`, dt, `[${shortDept}] ${t.title}`, t.detail, stamp));
         })
       );
       (appState.customTasks || []).forEach((ct) => {
@@ -176,12 +214,12 @@
         const m = ct.month || 3;
         const y = m <= 2 ? year + 1 : year;
         const dt = `${y}${String(m).padStart(2, "0")}05`;
-        events.push(`BEGIN:VEVENT\r\nUID:${ct.id}-${year}@ys2027\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[${shortDept}·추가] ${ct.title}\r\nDESCRIPTION:${ct.detail}\r\nEND:VEVENT`);
+        events.push(icsEvent(`${ct.id}-${year}@ys2027`, dt, `[${shortDept}·추가] ${ct.title}`, ct.detail, stamp));
       });
     });
 
     if (events.length === 0) return window.showToast("내보낼 미완료 업무가 없습니다.");
-    const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//YS2027 EduPortal//KR\r\n${events.join("\r\n")}\r\nEND:VCALENDAR`;
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//YS2027 EduPortal//KR", "CALSCALE:GREGORIAN", icsFold(`X-WR-CALNAME:${year}학년도 보직 업무`), ...events, "END:VCALENDAR"].join("\r\n") + "\r\n";
     downloadFile(`${year}학년도_보직교사_연간업무일정.ics`, ics, "text/calendar;charset=utf-8");
     window.showToast(`${year}학년도 미완료 업무 ${events.length}건(추가 업무 포함)이 .ics로 저장되었습니다.`);
   };
@@ -233,7 +271,7 @@
 
     if (piiHits.length > 0) {
       alertBox.style.display = "block";
-      alertBox.innerHTML = `<div class="callout callout-danger row-between text-xs"><span><strong>개인정보 감지 경고!</strong> (${escapeHtml(piiHits.join(", "))}) — JneGPT에 민감정보를 입력하지 마세요.</span><button type="button" class="btn btn-sm btn-danger" onclick="window.maskAiPiiInput()">자동 마스킹</button></div>`;
+      alertBox.innerHTML = `<div class="callout callout-danger row-between text-xs"><span><strong>개인정보 감지 경고!</strong> (${escapeHtml(piiHits.join(", "))}) — JneGPT에 민감정보를 입력하지 마세요.</span><button type="button" class="btn btn-sm btn-danger" ${bindAction("click", "maskAiPiiInput")}>자동 마스킹</button></div>`;
     } else {
       alertBox.style.display = "none";
     }

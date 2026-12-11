@@ -133,7 +133,7 @@
     }
 
     const presenterBannerHtml = quizPresenterMode
-      ? `<div class="presenter-banner"><span><strong>연수장 발표 모드 작동 중</strong> — 선택지 클릭이 잠기며 정답이 가려집니다. 연수생과 토론 후 <strong>[정답·해설 공개]</strong>(또는 <code>Space</code>)를 눌러 확인하세요.</span><button type="button" class="btn btn-sm btn-secondary" onclick="window.toggleQuizPresenterMode()">발표 모드 종료</button></div>`
+      ? `<div class="presenter-banner"><span><strong>연수장 발표 모드 작동 중</strong> — 선택지 클릭이 잠기며 정답이 가려집니다. 연수생과 토론 후 <strong>[정답·해설 공개]</strong>(또는 <code>Space</code>)를 눌러 확인하세요.</span><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "toggleQuizPresenterMode")}>발표 모드 종료</button></div>`
       : "";
 
     const renderCard = (q, displayIndex, totalLen) => {
@@ -143,7 +143,7 @@
           <div class="surface-box">
             <div class="row-between mb-1">
               <span class="badge badge-purple">발표 문항 ${q.id} (${displayIndex + 1}/${totalLen}) · ${escapeHtml(q.category)}</span>
-              <button type="button" class="btn btn-sm ${revealed ? "btn-secondary" : "btn-primary"}" onclick="window.togglePresenterReveal(${q.id})">${revealed ? "정답 숨기기" : "정답 · 해설 공개"}</button>
+              <button type="button" class="btn btn-sm ${revealed ? "btn-secondary" : "btn-primary"}" ${bindAction("click", "togglePresenterReveal", q.id)}>${revealed ? "정답 숨기기" : "정답 · 해설 공개"}</button>
             </div>
             <div class="fw-700" style="font-size:1.02rem; margin-bottom:0.85rem;">${escapeHtml(q.q)}</div>
             <div>${q.options
@@ -163,13 +163,13 @@
         <div class="surface-box">
           <div class="row-between mb-1">
             <span class="badge badge-blue">문제 ${q.id} (${displayIndex + 1}/${totalLen}) · ${escapeHtml(q.category)}</span>
-            <div class="row-wrap">${answered ? `<span class="badge ${userAns === q.answer ? "badge-green" : "badge-red"}">${userAns === q.answer ? "정답" : "오답"}</span>${userAns !== q.answer ? `<button type="button" class="btn btn-sm btn-secondary" onclick="window.retrySingleQuiz(${q.id})">다시 풀기</button>` : ""}` : `<span class="badge badge-gray">미응시</span>`}</div>
+            <div class="row-wrap">${answered ? `<span class="badge ${userAns === q.answer ? "badge-green" : "badge-red"}">${userAns === q.answer ? "정답" : "오답"}</span>${userAns !== q.answer ? `<button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "retrySingleQuiz", q.id)}>다시 풀기</button>` : ""}` : `<span class="badge badge-gray">미응시</span>`}</div>
           </div>
           <div class="fw-700" style="font-size:0.97rem; margin-bottom:0.85rem;">${escapeHtml(q.q)}</div>
           <div>${q.options.map((opt, oIdx) => {
             let cls = "quiz-option";
             if (answered) { if (oIdx === q.answer) cls += " correct"; else if (oIdx === userAns) cls += " wrong"; }
-            return `<button type="button" class="${cls}" ${answered ? "disabled" : ""} onclick="window.answerQuiz(${q.id}, ${oIdx})"><span class="badge badge-gray">${oIdx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
+            return `<button type="button" class="${cls}" ${answered ? "disabled" : ""} ${bindAction("click", "answerQuiz", q.id, oIdx)}><span class="badge badge-gray">${oIdx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
           }).join("")}</div>
           ${answered ? `<div class="callout callout-info mt-1 text-sm"><strong>해설:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
         </div>
@@ -181,7 +181,7 @@
       if (quizFocusIndex >= list.length) quizFocusIndex = list.length - 1;
       const q = list[quizFocusIndex];
       const progressPct = Math.round(((quizFocusIndex + 1) / list.length) * 100);
-      container.innerHTML = `${presenterBannerHtml}<div class="mb-1"><div class="row-between text-xs text-muted mb-1"><span>집중 학습 진행도 (키보드 1~4 선택 · ←/→ 이동)</span><span>${quizFocusIndex + 1} / ${list.length} 문항</span></div><div class="progress-track"><div class="progress-fill" style="width:${progressPct}%;"></div></div></div>${renderCard(q, quizFocusIndex, list.length)}<div class="row-between mt-2"><button type="button" class="btn btn-secondary" ${quizFocusIndex === 0 ? "disabled" : ""} onclick="window.moveQuizFocus(-1)">← 이전 문제</button><button type="button" class="btn btn-primary" ${quizFocusIndex === list.length - 1 ? "disabled" : ""} onclick="window.moveQuizFocus(1)">다음 문제 →</button></div>`;
+      container.innerHTML = `${presenterBannerHtml}<div class="mb-1"><div class="row-between text-xs text-muted mb-1"><span>집중 학습 진행도 (키보드 1~4 선택 · ←/→ 이동)</span><span>${quizFocusIndex + 1} / ${list.length} 문항</span></div><div class="progress-track"><div class="progress-fill" style="width:${progressPct}%;"></div></div></div>${renderCard(q, quizFocusIndex, list.length)}<div class="row-between mt-2"><button type="button" class="btn btn-secondary" ${quizFocusIndex === 0 ? "disabled" : ""} ${bindAction("click", "moveQuizFocus", -1)}>← 이전 문제</button><button type="button" class="btn btn-primary" ${quizFocusIndex === list.length - 1 ? "disabled" : ""} ${bindAction("click", "moveQuizFocus", 1)}>다음 문제 →</button></div>`;
     } else {
       container.innerHTML = `${presenterBannerHtml}<div class="stack-md">${list.map((q, i) => renderCard(q, i, list.length)).join("")}</div>`;
     }
@@ -234,10 +234,18 @@
       return;
     }
     container.innerHTML = filtered
-      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" onclick="this.parentElement.classList.toggle('open')"><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}</div></div>`)
+      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" aria-expanded="${Boolean(qLow) || forceExpandId === f.id}" ${bindAction("click", "toggleFaqItem", "$el")}><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}</div></div>`)
       .join("");
   }
 
+  window.toggleFaqItem = function (btn) {
+    const open = btn.parentElement.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(open));
+  };
+
   window.toggleAllFaqs = function (expand) {
-    document.querySelectorAll("#faqAccordionContainer .faq-item").forEach((el) => el.classList.toggle("open", expand));
+    document.querySelectorAll("#faqAccordionContainer .faq-item").forEach((el) => {
+      el.classList.toggle("open", expand);
+      el.querySelector(".faq-question")?.setAttribute("aria-expanded", String(expand));
+    });
   };

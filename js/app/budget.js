@@ -111,7 +111,7 @@
           <div class="card" style="border:2px solid var(--brand-primary);">
             <div class="row-between mb-1">
               <span class="badge badge-blue">세목 코드: ${escapeHtml(opt.result.code)}</span>
-              <button type="button" class="btn btn-sm btn-secondary" onclick="window.stepBackCostWizard()">← 이전 단계</button>
+              <button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "stepBackCostWizard")}>← 이전 단계</button>
             </div>
             <div class="fw-800 text-brand" style="font-size:1.25rem; margin-bottom:0.4rem;">추천 원가통계비목: 『${escapeHtml(opt.result.item)}』</div>
             <p class="text-sm mb-1"><strong>판단 근거:</strong> ${escapeHtml(opt.result.reason)}</p>
@@ -127,12 +127,12 @@
       <div class="wizard-steps">
         ${breadcrumbs.map((b, i) => `<span class="wizard-step-pill done">${i + 1}. ${escapeHtml(b)}</span>`).join("")}
         <span class="wizard-step-pill active">Step ${costWizardPath.length + 1} 선택</span>
-        ${costWizardPath.length > 0 ? `<button type="button" class="btn btn-sm btn-secondary" onclick="window.stepBackCostWizard()">← 이전</button>` : ""}
+        ${costWizardPath.length > 0 ? `<button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "stepBackCostWizard")}>← 이전</button>` : ""}
       </div>
       <div class="fw-800" style="font-size:0.95rem; margin-bottom:0.65rem;">${escapeHtml(node.question)}</div>
       <div class="wizard-choices">
         ${node.options
-          .map((opt, idx) => `<button type="button" class="wizard-choice-btn" onclick="window.chooseCostWizardOption(${idx})">${escapeHtml(opt.label)}<span class="wizard-choice-sub">${escapeHtml(opt.sub)}</span></button>`)
+          .map((opt, idx) => `<button type="button" class="wizard-choice-btn" ${bindAction("click", "chooseCostWizardOption", idx)}>${escapeHtml(opt.label)}<span class="wizard-choice-sub">${escapeHtml(opt.sub)}</span></button>`)
           .join("")}
       </div>
     `;
@@ -288,7 +288,7 @@
         .map((r) => {
           totalExp += r.amount;
           if (r.bimok.includes("간식") || r.desc.includes("간식")) snackExp += r.amount;
-          return `<tr><td><span class="badge badge-blue">${escapeHtml(r.bimok.replace(/\(.*\)/, ""))}</span></td><td>${escapeHtml(r.desc)}</td><td class="font-mono text-xs">${escapeHtml(r.formula)}</td><td class="fw-700 text-right">${formatNumber(r.amount)}</td><td><button type="button" class="btn btn-sm btn-secondary" onclick="window.removePreBudgetRow(${r.id})" aria-label="${escapeHtml(r.desc || '행')} 삭제">✕</button></td></tr>`;
+          return `<tr><td><span class="badge badge-blue">${escapeHtml(r.bimok.replace(/\(.*\)/, ""))}</span></td><td>${escapeHtml(r.desc)}</td><td class="font-mono text-xs">${escapeHtml(r.formula)}</td><td class="fw-700 text-right">${formatNumber(r.amount)}</td><td><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "removePreBudgetRow", r.id)} aria-label="${escapeHtml(r.desc || '행')} 삭제">✕</button></td></tr>`;
         })
         .join("") +
       `<tr class="fw-800" style="background:var(--bg-accent);"><td colspan="3" class="text-center">합 계</td><td class="text-right text-brand">${formatNumber(totalExp)}원</td><td></td></tr>`;
@@ -349,13 +349,13 @@
       .map(
         (item, idx, _arr, rowNo = idx + 1) => `
       <tr>
-        <td data-label="품명"><input aria-label="${rowNo}행 품명" type="text" class="form-input input-compact" value="${escapeHtml(item.name)}" placeholder="품명" oninput="window.updatePumuiCell(${item.id}, 'name', this.value)" /></td>
-        <td data-label="규격"><input aria-label="${rowNo}행 규격" type="text" class="form-input input-compact" value="${escapeHtml(item.spec)}" placeholder="규격" oninput="window.updatePumuiCell(${item.id}, 'spec', this.value)" /></td>
-        <td data-label="단위" style="width:85px;"><input aria-label="${rowNo}행 단위" type="text" class="form-input input-compact" value="${escapeHtml(item.unit)}" oninput="window.updatePumuiCell(${item.id}, 'unit', this.value)" /></td>
-        <td data-label="수량" style="width:90px;"><input aria-label="${rowNo}행 수량" type="number" class="form-input input-compact" value="${toNum(item.qty, 1)}" min="1" oninput="window.updatePumuiCell(${item.id}, 'qty', this.value)" /></td>
-        <td data-label="예상단가(원)" style="width:120px;"><input aria-label="${rowNo}행 예상단가(원)" type="number" class="form-input input-compact" value="${toNum(item.price)}" step="100" oninput="window.updatePumuiCell(${item.id}, 'price', this.value)" /></td>
+        <td data-label="품명"><input aria-label="${rowNo}행 품명" type="text" class="form-input input-compact" value="${escapeHtml(item.name)}" placeholder="품명" ${bindAction("input", "updatePumuiCell", item.id, "name", "$value")} /></td>
+        <td data-label="규격"><input aria-label="${rowNo}행 규격" type="text" class="form-input input-compact" value="${escapeHtml(item.spec)}" placeholder="규격" ${bindAction("input", "updatePumuiCell", item.id, "spec", "$value")} /></td>
+        <td data-label="단위" style="width:85px;"><input aria-label="${rowNo}행 단위" type="text" class="form-input input-compact" value="${escapeHtml(item.unit)}" ${bindAction("input", "updatePumuiCell", item.id, "unit", "$value")} /></td>
+        <td data-label="수량" style="width:90px;"><input aria-label="${rowNo}행 수량" type="number" class="form-input input-compact" value="${toNum(item.qty, 1)}" min="1" ${bindAction("input", "updatePumuiCell", item.id, "qty", "$value")} /></td>
+        <td data-label="예상단가(원)" style="width:120px;"><input aria-label="${rowNo}행 예상단가(원)" type="number" class="form-input input-compact" value="${toNum(item.price)}" step="100" ${bindAction("input", "updatePumuiCell", item.id, "price", "$value")} /></td>
         <td data-label="예상금액(원)" id="pumui-sub-${item.id}" class="fw-700 text-right nowrap">${formatNumber(item.qty * item.price)}원</td>
-        <td data-label="삭제"><button type="button" class="btn btn-sm btn-secondary" onclick="window.removePumuiItemRow(${item.id})" aria-label="${rowNo}행 삭제">✕</button></td>
+        <td data-label="삭제"><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "removePumuiItemRow", item.id)} aria-label="${rowNo}행 삭제">✕</button></td>
       </tr>
     `
       )
@@ -366,8 +366,7 @@
   window.exportPumuiCsv = function () {
     const header = ["품명", "규격", "단위", "수량", "예상단가", "예상금액"];
     const rows = (appState.pumuiItems || []).map((i) => [i.name, i.spec, i.unit, i.qty, i.price, i.qty * i.price]);
-    const csvBody = [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    downloadFile("K에듀파인_품의품목_업로드양식.csv", "\uFEFF" + csvBody, "text/csv;charset=utf-8;");
+    downloadFile("K에듀파인_품의품목_업로드양식.csv", toCsv([header, ...rows]), "text/csv;charset=utf-8;");
     window.showToast("K-에듀파인 품의용 CSV 파일(UTF-8 BOM)이 다운로드되었습니다.");
   };
 
@@ -438,18 +437,18 @@
       .map(
         (r, idx, _arr, rowNo = idx + 1) => `
       <tr>
-        <td data-label="사용일자" style="width:140px;"><input aria-label="${rowNo}행 사용일자" type="date" class="form-input input-compact" value="${escapeHtml(r.date)}" oninput="window.updateSettlementCell(${r.id}, 'date', this.value)" /></td>
-        <td data-label="사용업체명"><input aria-label="${rowNo}행 사용업체명" type="text" class="form-input input-compact" value="${escapeHtml(r.vendor)}" placeholder="사용업체명" oninput="window.updateSettlementCell(${r.id}, 'vendor', this.value)" /></td>
+        <td data-label="사용일자" style="width:140px;"><input aria-label="${rowNo}행 사용일자" type="date" class="form-input input-compact" value="${escapeHtml(r.date)}" ${bindAction("input", "updateSettlementCell", r.id, "date", "$value")} /></td>
+        <td data-label="사용업체명"><input aria-label="${rowNo}행 사용업체명" type="text" class="form-input input-compact" value="${escapeHtml(r.vendor)}" placeholder="사용업체명" ${bindAction("input", "updateSettlementCell", r.id, "vendor", "$value")} /></td>
         <td data-label="증빙구분" style="width:125px;">
-          <select aria-label="${rowNo}행 증빙구분" class="form-select input-compact" onchange="window.updateSettlementCell(${r.id}, 'proof', this.value)">
+          <select aria-label="${rowNo}행 증빙구분" class="form-select input-compact" ${bindAction("change", "updateSettlementCell", r.id, "proof", "$value")}>
             <option value="전산자료" ${r.proof === "전산자료" ? "selected" : ""}>전산자료(카드)</option>
             <option value="현금영수증" ${r.proof === "현금영수증" ? "selected" : ""}>현금영수증</option>
             <option value="간이영수증" ${r.proof === "간이영수증" ? "selected" : ""}>기타 영수증</option>
           </select>
         </td>
-        <td data-label="사용내역"><input aria-label="${rowNo}행 사용내역" type="text" class="form-input input-compact" value="${escapeHtml(r.desc)}" placeholder="사용내역" oninput="window.updateSettlementCell(${r.id}, 'desc', this.value)" /></td>
-        <td data-label="사용금액(원)" style="width:125px;"><input aria-label="${rowNo}행 사용금액(원)" type="number" class="form-input input-compact text-right" value="${toNum(r.amount)}" step="100" oninput="window.updateSettlementCell(${r.id}, 'amount', this.value)" /></td>
-        <td data-label="삭제" class="no-print"><button type="button" class="btn btn-sm btn-secondary" onclick="window.removeSettlementRow(${r.id})" aria-label="${rowNo}행 삭제">✕</button></td>
+        <td data-label="사용내역"><input aria-label="${rowNo}행 사용내역" type="text" class="form-input input-compact" value="${escapeHtml(r.desc)}" placeholder="사용내역" ${bindAction("input", "updateSettlementCell", r.id, "desc", "$value")} /></td>
+        <td data-label="사용금액(원)" style="width:125px;"><input aria-label="${rowNo}행 사용금액(원)" type="number" class="form-input input-compact text-right" value="${toNum(r.amount)}" step="100" ${bindAction("input", "updateSettlementCell", r.id, "amount", "$value")} /></td>
+        <td data-label="삭제" class="no-print"><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "removeSettlementRow", r.id)} aria-label="${rowNo}행 삭제">✕</button></td>
       </tr>
     `
       )
@@ -502,8 +501,7 @@
   window.exportSettlementCsv = function () {
     const header = ["사용일자", "사용업체명", "증빙구분", "사용내역", "사용금액"];
     const rows = (appState.settlement.rows || []).map((r) => [r.date, r.vendor, r.proof, r.desc, r.amount]);
-    const csvBody = [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-    downloadFile(`학급운영비_개산급정산서_${appState.settlement.className}.csv`, "\uFEFF" + csvBody, "text/csv;charset=utf-8;");
+    downloadFile(`학급운영비_개산급정산서_${safeFileName(appState.settlement.className)}.csv`, toCsv([header, ...rows]), "text/csv;charset=utf-8;");
     window.showToast("개산급 정산내역 CSV 파일이 다운로드되었습니다.");
   };
 
@@ -756,17 +754,17 @@
         </div>
         <div class="sim-toolbar">
           <div class="row-wrap">
-            <button type="button" class="btn btn-sm ${settleSim.stage === 0 ? "btn-primary" : "btn-secondary"}" onclick="window.settleSimAction('search')">1. 수령일 조회</button>
-            <button type="button" class="btn btn-sm ${settleSim.stage === 3 ? "btn-primary" : "btn-secondary"}" onclick="window.settleSimAction('save')">3. 저장</button>
-            <button type="button" class="btn btn-sm ${settleSim.stage === 4 ? "btn-primary" : "btn-secondary"}" onclick="window.settleSimAction('submit')">4. 정산서제출</button>
-            <button type="button" class="btn btn-sm ${settleSim.stage === 5 ? "btn-success" : "btn-outline"}" onclick="window.settleSimAction('print')">5. 출력</button>
+            <button type="button" class="btn btn-sm ${settleSim.stage === 0 ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "settleSimAction", "search")}>1. 수령일 조회</button>
+            <button type="button" class="btn btn-sm ${settleSim.stage === 3 ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "settleSimAction", "save")}>3. 저장</button>
+            <button type="button" class="btn btn-sm ${settleSim.stage === 4 ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "settleSimAction", "submit")}>4. 정산서제출</button>
+            <button type="button" class="btn btn-sm ${settleSim.stage === 5 ? "btn-success" : "btn-outline"}" ${bindAction("click", "settleSimAction", "print")}>5. 출력</button>
           </div>
         </div>
         <div class="sim-body stack-sm">
           ${
             settleSim.stage === 0
               ? `<div class="surface-box text-sm text-muted text-center">상단 [1. 수령일 조회]를 클릭하면 개산급 미정산 목록이 표시됩니다.</div>`
-              : `<div class="sim-row ${settleSim.stage >= 2 ? "selected" : ""}" onclick="window.settleSimAction('selectRow')">
+              : `<div class="sim-row ${settleSim.stage >= 2 ? "selected" : ""}" ${bindAction("click", "settleSimAction", "selectRow")}>
                   <span class="fw-800 text-brand">${settleSim.stage >= 2 ? "✔" : "▶"}</span>
                   <span class="badge badge-gray">학급운영비</span>
                   <strong>3학년 1반 학급운영비 개산급 (수령액 640,000원)</strong>
@@ -782,7 +780,7 @@
                   </div>
                   <div class="row-wrap">
                     <label class="text-xs fw-700" for="simProofSelect">카드 영수증 증빙구분 선택:</label>
-                    <select id="simProofSelect" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.84rem;" onchange="window.settleSimAction('selectProof', this.value)" ${settleSim.stage >= 4 ? "disabled" : ""}>
+                    <select id="simProofSelect" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.84rem;" ${bindAction("change", "settleSimAction", "selectProof", "$value")} ${settleSim.stage >= 4 ? "disabled" : ""}>
                       <option value="">-- 증빙구분 선택 --</option>
                       <option value="간이영수증" ${settleSim.selectedProof === "간이영수증" ? "selected" : ""}>간이영수증</option>
                       <option value="전산자료" ${settleSim.selectedProof === "전산자료" ? "selected" : ""}>전산자료</option>
@@ -871,14 +869,14 @@
         </div>
         <div class="sim-toolbar">
           <div class="row-wrap">
-            <button type="button" class="btn btn-sm ${recallSim.stage === 0 && recallSim.checked ? "btn-primary" : "btn-secondary"}" onclick="window.simClickAction('recall')">1. 회수</button>
-            <button type="button" class="btn btn-sm ${recallSim.stage === 1 && recallSim.checked ? "btn-primary" : "btn-secondary"}" onclick="window.simClickAction('return')">2. 삭제 / 연계반송</button>
+            <button type="button" class="btn btn-sm ${recallSim.stage === 0 && recallSim.checked ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "simClickAction", "recall")}>1. 회수</button>
+            <button type="button" class="btn btn-sm ${recallSim.stage === 1 && recallSim.checked ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "simClickAction", "return")}>2. 삭제 / 연계반송</button>
           </div>
-          <button type="button" class="btn btn-sm ${recallSim.stage === 2 ? "btn-success" : "btn-outline"}" onclick="window.simClickAction('openPumui')">3. 학교회계 &gt; 품의목록에서 수정</button>
+          <button type="button" class="btn btn-sm ${recallSim.stage === 2 ? "btn-success" : "btn-outline"}" ${bindAction("click", "simClickAction", "openPumui")}>3. 학교회계 &gt; 품의목록에서 수정</button>
         </div>
         <div class="sim-body">
-          <div class="sim-row ${recallSim.checked ? "selected" : ""}" onclick="window.simToggleCheck()">
-            <input type="checkbox" ${recallSim.checked ? "checked" : ""} onclick="event.stopPropagation(); window.simToggleCheck();" aria-label="품의 문서 선택" />
+          <div class="sim-row ${recallSim.checked ? "selected" : ""}" ${bindAction("click", "simToggleCheck")}>
+            <input type="checkbox" ${recallSim.checked ? "checked" : ""} ${bindAction("click", "simToggleCheck")} aria-label="품의 문서 선택" />
             <span class="badge badge-gray">지출품의</span>
             <strong>교무실 사무용품 구입 (내부/일반)</strong>
             <span class="badge ${statusCls} sim-status-badge justify-end">${statusText}</span>

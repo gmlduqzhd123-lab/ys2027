@@ -17,6 +17,24 @@
 
 값을 고치면 계산기와 '금액 기준표'에 함께 반영됩니다. `rateBasis.year`와 `rateBasis.label`도 같이 고쳐 주세요.
 
+### 새 지침이 나오면: 체크리스트
+
+| 할 일 | 위치 |
+|---|---|
+| ☐ 기준 연도·문구·출처 | `js/data.js` → `rateBasis` |
+| ☐ 강사수당 단가 | `js/data.js` → `instructorRates` (설명 `note`의 금액도 함께) |
+| ☐ 출장 여비 | `js/data.js` → `travelRules` |
+| ☐ 수의계약·학급운영비·업무추진비 한도 | `js/data.js` → `limits` |
+| ☐ 회계 FAQ 원문(특히 Q17 강사수당) | `js/data.js` → `accountingFaqs` |
+| ☐ 퀴즈 금액 문제·해설(8번 등) | `js/data.js` → `quizQuestions` |
+| ☐ 기안문 빌더 예시의 금액 | `js/data.js` → `builderPresets` |
+| ☐ 비목 마법사 안내 문구 | `js/data.js` → `costWizardTree` |
+| ☐ 실습 1 교부금액·간식비 비율 | `js/data.js` → `labs.lab1`, 실습 조건 문구는 `index.html`의 `#lab-sub-1` |
+| ☐ 실습·예시 문서의 연도(2026 → 2027) | `grep -n "2026" index.html js/data.js js/app/lab.js` 로 찾기 |
+
+실습 1 정답의 강사수당은 `instructorRates` 단가로 자동 계산됩니다. 단가를 고친 뒤 `npm test`를 돌리면
+`tests/data.test.mjs`가 FAQ·퀴즈·기안문 예시 중 **같이 고치지 않은 곳**을 알려 줍니다.
+
 ## 새 버전 올리기
 
 CSS나 JS를 고친 뒤에는 버전을 올려야 이미 앱을 쓰던 사람들도 새 파일을 받습니다.
@@ -27,13 +45,30 @@ node scripts/bump-version.mjs 3.2.0
 
 `sw.js`의 버전, `index.html`의 `?v=` 주소, 헤더 배지가 한 번에 바뀝니다.
 
+## 글꼴
+
+Pretendard(SIL OFL) 가변 글꼴에서 앱에 쓰인 글자와 자주 쓰는 한글 2,350자만 남긴 파일(`fonts/pretendard-subset.woff2`, 약 0.5MB)을 씁니다.
+화면 문구에 드문 한자·기호를 새로 넣었다면 `scripts/subset-font.py` 맨 위 안내대로 다시 만드세요. 담기지 않은 글자는 기기 기본 글꼴로 보입니다.
+
+## 보안 정책(CSP)과 버튼 연결
+
+`index.html`의 CSP가 페이지 안 인라인 스크립트를 막습니다. 그래서 버튼에 `onclick="…"`을 쓰면 동작하지 않습니다.
+대신 이렇게 적습니다.
+
+```html
+<button data-on-click="exportPumuiCsv">CSV 받기</button>
+<button data-on-click="switchMainTab" data-args='["tab-budget", "budget-sub-calc"]'>계산기로</button>
+```
+
+JS 템플릿 안에서는 `${bindAction("click", "removeSettlementRow", r.id)}`처럼 씁니다. 입력칸 값은 `"$value"`로 넘깁니다(`js/app/core.js` 참고).
+
 ## 파일 구조
 
 ```
 index.html          화면
 css/styles.css      디자인
 js/data.js          연수 자료·금액 기준 데이터
-js/app/core.js      저장·백업 정리·공통 도구
+js/app/core.js      저장·백업 정리·공통 도구·버튼 연결(bindAction)
 js/app/shell.js     앱 시작·헤더·탭 이동·설정
 js/app/home.js      홈 대시보드
 js/app/doc.js       공문서 린터·기안문 빌더
@@ -44,6 +79,8 @@ js/app/quiz.js      퀴즈·FAQ
 js/app/search.js    통합 검색
 js/app.js           시작 파일
 sw.js               오프라인 저장(서비스 워커)
+fonts/              Pretendard 부분 글꼴과 라이선스
+tests/              자동 테스트(화면·제출 파일·금액 기준 일치)
 ```
 
 ## 테스트

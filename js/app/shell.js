@@ -68,6 +68,7 @@
 
     document.getElementById("resetProgressBtn").addEventListener("click", () => {
       if (confirm("실습 완료 현황, 보직 체크리스트, 임시저장 문서, 퀴즈 기록을 모두 초기화하시겠습니까?")) {
+        flushPendingInits();
         const savedTheme = appState.theme;
         const savedFont = appState.fontScale;
         const savedProfile = clone(appState.profile);
@@ -89,8 +90,12 @@
       }
     });
 
-    document.getElementById("globalSearchTrigger").addEventListener("click", openSearchModal);
-    document.getElementById("mobileSearchBtn").addEventListener("click", openSearchModal);
+    const openSearchWhenReady = () => {
+      flushPendingInits();
+      openSearchModal();
+    };
+    document.getElementById("globalSearchTrigger").addEventListener("click", openSearchWhenReady);
+    document.getElementById("mobileSearchBtn").addEventListener("click", openSearchWhenReady);
     initMobileChrome();
     document.getElementById("searchModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "searchModalBackdrop") window.closeSearchModal();
@@ -102,7 +107,7 @@
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        openSearchModal();
+        openSearchWhenReady();
         return;
       }
       if (e.key === "Escape") {
@@ -126,18 +131,36 @@
     requestPersistentStorage();
     applyHomeLayout();
     renderHomeDashboard();
-    initLinterModule();
-    initBuilderModule();
-    initPurifiedDictModule();
-    initBudgetModule();
-    initRoleModule();
-    initLabModule();
-    initQuizAndFaqModule();
-    updateDashboardStats();
-    renderCertificate();
+
+    // 홈을 먼저 그리고, 나머지 탭은 순서대로 잘게 나누어 준비한다(저사양 휴대폰에서 첫 화면이 멈추지 않게).
+    // 다른 탭으로 가거나 검색·초기화를 하면 남은 준비를 그 자리에서 마저 끝낸다.
+    scheduleInits([initLinterModule, initBuilderModule, initPurifiedDictModule, initBudgetModule, initRoleModule, initLabModule, initQuizAndFaqModule, updateDashboardStats, renderCertificate]);
 
     window.addEventListener("hashchange", applyHashRoute);
     applyHashRoute();
+  }
+
+  const pendingInits = [];
+
+  function finishInits() {
+    document.documentElement.dataset.appReady = "1";
+  }
+
+  function flushPendingInits() {
+    if (!pendingInits.length) return;
+    while (pendingInits.length) pendingInits.shift()();
+    finishInits();
+  }
+
+  function scheduleInits(fns) {
+    pendingInits.push(...fns);
+    const step = () => {
+      if (!pendingInits.length) return;
+      pendingInits.shift()();
+      if (pendingInits.length) setTimeout(step, 0);
+      else finishInits();
+    };
+    setTimeout(step, 0);
   }
 
   // 휴대폰 화면 공간 확보: 더보기 메뉴 · 스크롤 시 헤더 숨김 · 헤더 높이 변수 · 하위 탭 스크롤 힌트
@@ -386,6 +409,7 @@
   }
 
   window.switchMainTab = function (tabId, subId, pushHash = true) {
+    if (tabId !== "tab-home") flushPendingInits();
     document.querySelectorAll(".nav-tab, .mobile-nav-btn").forEach((b) => {
       const isAct = b.dataset.tab === tabId;
       b.classList.toggle("active", isAct);
