@@ -2119,3 +2119,10 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
   border-radius: 6px;
   border: 1px solid var(--border-color);
 }
+
+/* 휴대폰에서 긴 목록 접기(더 보기) */
+.mc-toggle { display: none; }
+@media screen and (max-width: 768px) {
+  .mc-hidden { display: none !important; }
+  .mc-toggle:not([hidden]) { display: flex; width: 100%; justify-content: center; margin-top: 0.75rem; min-height: 44px; }
+}

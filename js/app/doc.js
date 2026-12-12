@@ -870,4 +870,5 @@
     document.getElementById("dictTableBody").innerHTML = filtered
       .map((item) => `<tr><td><span class="badge badge-gray">${escapeHtml(item.category)}</span></td><td><span class="lint-wrong">${escapeHtml(item.wrong)}</span></td><td><span class="lint-right">${escapeHtml(item.right)}</span></td><td>${escapeHtml(item.reason)}</td></tr>`)
       .join("");
+    applyMobileCollapse(document.getElementById("dictTableBody"), Boolean(q) || cat !== "ALL");
   }

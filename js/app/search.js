@@ -170,6 +170,7 @@
   function focusAndPulse(elId) {
     const el = document.getElementById(elId);
     if (!el) return;
+    revealCollapsed(el);
     el.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     el.classList.remove("flash-highlight");
     void el.offsetWidth;

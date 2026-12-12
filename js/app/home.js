@@ -72,6 +72,7 @@
     `
       )
       .join("");
+    applyMobileCollapse(document.getElementById("modulesOverviewGrid"));
 
     document.getElementById("shortcutsTableBody").innerHTML = window.EDU_DATA.shortcuts
       .map((s) => `<tr><td class="nowrap"><kbd>${escapeHtml(s.key)}</kbd></td><td>${escapeHtml(s.desc)}</td></tr>`)

@@ -414,6 +414,46 @@
     });
   }
 
+  // 휴대폰(768px 이하)에서 긴 목록은 앞의 몇 개만 보이고 '더 보기'로 펼친다.
+  // 컨테이너에 data-mobile-collapse="보일 개수"를 두고, 그린 뒤 이 함수를 부른다.
+  // showAll: 검색·분류 필터가 걸려 있으면 접지 않고 모두 보인다.
+  function applyMobileCollapse(el, showAll = false) {
+    if (!el) return;
+    const limit = parseInt(el.dataset.mobileCollapse, 10) || 0;
+    const items = [...el.children];
+    const expanded = showAll || el.dataset.mcExpanded === "1";
+    items.forEach((child, i) => child.classList.toggle("mc-hidden", !expanded && i >= limit));
+    const anchor = el.tagName === "TBODY" ? el.closest(".table-wrap") || el : el;
+    let btn = anchor.nextElementSibling && anchor.nextElementSibling.classList.contains("mc-toggle") ? anchor.nextElementSibling : null;
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-secondary mc-toggle";
+      if (!el.id) el.id = "mc-" + Math.random().toString(36).slice(2, 8);
+      btn.setAttribute("aria-controls", el.id);
+      btn.addEventListener("click", () => {
+        const opening = el.dataset.mcExpanded !== "1";
+        el.dataset.mcExpanded = opening ? "1" : "";
+        applyMobileCollapse(el);
+        if (!opening) anchor.scrollIntoView({ block: "nearest" });
+      });
+      anchor.after(btn);
+    }
+    const rest = items.length - limit;
+    btn.hidden = showAll || rest <= 0;
+    btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    btn.textContent = el.dataset.mcExpanded === "1" ? "접기 ▴" : `나머지 ${rest}개 더 보기 ▾`;
+  }
+
+  // 접힌 항목으로 바로 가야 할 때(검색 결과 이동 등) 펼친다.
+  function revealCollapsed(target) {
+    const box = target && target.closest("[data-mobile-collapse]");
+    if (box && target.closest(".mc-hidden")) {
+      box.dataset.mcExpanded = "1";
+      applyMobileCollapse(box);
+    }
+  }
+
   // 예전 방식 복사(클립보드 권한이 없거나 막힌 브라우저용)
   function legacyCopy(text) {
     const ta = document.createElement("textarea");

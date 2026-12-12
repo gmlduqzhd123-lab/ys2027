@@ -158,6 +158,7 @@
     `
       )
       .join("");
+    applyMobileCollapse(document.getElementById("costFinderGrid"), Boolean(q) || target !== "ALL");
   }
 
   function renderCostVsCards() {
@@ -174,6 +175,7 @@
     `
       )
       .join("");
+    applyMobileCollapse(document.getElementById("costVsGrid"));
   }
 
   function getInstructorCalcData() {

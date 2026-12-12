@@ -449,3 +449,46 @@ test("금액 입력칸 아래에 쉼표와 만 원 단위가 보인다", async (
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("휴대폰에서 긴 목록은 접혀 있고 '더 보기'로 펼친다", async () => {
+  const { ctx, page, errors } = await openPage(devices["iPhone 13"]);
+  const visibleRows = () => page.evaluate(() => [...document.querySelectorAll("#dictTableBody tr")].filter((r) => r.offsetParent).length);
+  const total = await page.evaluate(() => window.EDU_DATA.purifiedTerms.length);
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-dict"));
+  assert.equal(await visibleRows(), 12);
+  const more = page.locator("#doc-sub-dict .mc-toggle");
+  assert.equal(await more.textContent(), `나머지 ${total - 12}개 더 보기 ▾`);
+  await more.click();
+  assert.equal(await visibleRows(), total);
+  assert.equal(await more.getAttribute("aria-expanded"), "true");
+  await more.click();
+  assert.equal(await visibleRows(), 12);
+  // 검색하면 접지 않고 찾은 것을 모두 보인다
+  await page.fill("#dictSearchInput", "익일");
+  assert.ok(await more.isHidden());
+  // 통합 검색으로 접힌 비목 카드에 가면 펼쳐서 보여 준다
+  await page.fill("#dictSearchInput", "");
+  const last = await page.evaluate(() => window.EDU_DATA.costFinderCases.at(-1));
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-finder"));
+  assert.ok(await page.isHidden(`#cost-card-${last.id}`), "처음에는 접혀 있음");
+  await page.keyboard.press("Control+k");
+  await page.fill("#globalSearchModalInput", last.item);
+  await page.locator("#globalSearchResults [role=option]", { hasText: `원가통계비목 (${last.code})` }).first().click();
+  await page.waitForTimeout(300);
+  assert.ok(await page.isVisible(`#cost-card-${last.id}`), "검색으로 가면 펼쳐짐");
+  // 홈 화면이 예전보다 크게 짧아졌다
+  await page.evaluate(() => window.switchMainTab("tab-home"));
+  const h = await page.evaluate(() => document.getElementById("modulesOverviewGrid").getBoundingClientRect().height);
+  assert.ok(h < 1400, `모듈 요약 높이 ${h}px`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("데스크톱에서는 목록을 접지 않는다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-dict"));
+  const total = await page.evaluate(() => window.EDU_DATA.purifiedTerms.length);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll("#dictTableBody tr")].filter((r) => r.offsetParent).length), total);
+  assert.ok(await page.isHidden("#doc-sub-dict .mc-toggle"));
+  await ctx.close();
+});
