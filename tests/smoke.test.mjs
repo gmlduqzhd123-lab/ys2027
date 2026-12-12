@@ -411,3 +411,24 @@ test("아이폰 Safari에서 기록이 쌓이면 기록 보호 안내가 뜨고,
   assert.ok(!(await desktop.page.isVisible("#homeStorageNotice")), "아이폰이 아니면 안내 없음");
   await desktop.ctx.close();
 });
+
+test("통합 검색이 화면의 도구·메뉴를 찾고, 두 단어·붙여 쓴 검색어도 찾는다", async () => {
+  const { ctx, page, errors } = await openPage();
+  const search = async (q) => {
+    await page.evaluate(() => window.closeAllModals && window.closeAllModals());
+    await page.keyboard.press("Control+k");
+    await page.fill("#globalSearchModalInput", q);
+    return page.$$eval("#globalSearchResults [role=option]", (els) => els.map((e) => e.innerText));
+  };
+  for (const q of ["기준표", "CSV", "캘린더", "한글 병기", "프롬프트", "실습 1", "T-닥터", "학급운영비 계산기", "개산급정산"]) {
+    assert.ok((await search(q)).length > 0, `'${q}' 검색 결과 없음`);
+  }
+  const found = await search("학급운영비 계산기");
+  assert.match(found[0], /학급운영비[^\n]*계산기/, "제목에 두 단어가 다 있는 도구가 맨 위");
+  assert.ok(found.slice(0, 3).some((t) => t.includes("학급운영비 최저 편성 기준 계산기")));
+  await page.click("#globalSearchResults [role=option]");
+  await page.waitForTimeout(200);
+  assert.ok(await page.isVisible("#budget-sub-guide"), "도구가 있는 화면으로 이동");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
