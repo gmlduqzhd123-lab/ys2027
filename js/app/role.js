@@ -74,10 +74,16 @@
 
   window.deleteCustomRoleTask = function (taskId, e) {
     if (e) e.stopPropagation();
-    appState.customTasks = appState.customTasks.filter((t) => t.id !== taskId);
+    const wasChecked = Boolean(appState.checkedTasks[taskId]);
     delete appState.checkedTasks[taskId];
-    saveState();
-    renderDepartments();
+    removeWithUndo({
+      get: () => appState.customTasks,
+      set: (tasks) => { appState.customTasks = tasks; },
+      match: (t) => t.id === taskId,
+      message: "추가한 업무를 지웠습니다.",
+      after: () => { saveState(); renderDepartments(); },
+      restore: () => { if (wasChecked) appState.checkedTasks[taskId] = true; }
+    });
   };
 
   function getDeptTaskStats(dept) {

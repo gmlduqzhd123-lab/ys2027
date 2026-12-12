@@ -271,9 +271,13 @@
   };
 
   window.removePreBudgetRow = function (id) {
-    appState.preBudgetDraft.rows = appState.preBudgetDraft.rows.filter((r) => r.id !== id);
-    saveState();
-    renderPreBudgetTable();
+    removeWithUndo({
+      get: () => appState.preBudgetDraft.rows,
+      set: (rows) => { appState.preBudgetDraft.rows = rows; },
+      match: (r) => r.id === id,
+      message: "예산 요구서 행을 지웠습니다.",
+      after: () => { saveState(); renderPreBudgetTable(); }
+    });
   };
 
   function renderPreBudgetTable() {
@@ -321,9 +325,13 @@
   };
 
   window.removePumuiItemRow = function (id) {
-    appState.pumuiItems = appState.pumuiItems.filter((i) => i.id !== id);
-    saveState();
-    renderPumuiCsvTable();
+    removeWithUndo({
+      get: () => appState.pumuiItems,
+      set: (items) => { appState.pumuiItems = items; },
+      match: (i) => i.id === id,
+      message: "품의 품목을 지웠습니다.",
+      after: () => { saveState(); renderPumuiCsvTable(); }
+    });
   };
 
   window.updatePumuiCell = function (id, field, val) {
@@ -385,9 +393,13 @@
   };
 
   window.removeSettlementRow = function (id) {
-    appState.settlement.rows = appState.settlement.rows.filter((r) => r.id !== id);
-    saveState();
-    renderSettlementTable();
+    removeWithUndo({
+      get: () => appState.settlement.rows,
+      set: (rows) => { appState.settlement.rows = rows; },
+      match: (r) => r.id === id,
+      message: "영수증 행을 지웠습니다.",
+      after: () => { saveState(); renderSettlementTable(); }
+    });
   };
 
   window.updateSettlementCell = function (id, field, val) {

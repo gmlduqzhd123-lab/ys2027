@@ -359,3 +359,55 @@ test("실습 1·2 모범 답안은 4/4로 통과하고, 강사 단가를 바꾸�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("지운 항목은 알림의 '되돌리기'로 같은 자리에 되살아난다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  const before = await page.evaluate(() => appState.settlement.rows.map((r) => r.id));
+  assert.ok(before.length >= 2);
+  await page.click("#settlementTableBody tr:nth-child(2) button[aria-label$='삭제']");
+  assert.deepEqual(await page.evaluate(() => appState.settlement.rows.map((r) => r.id)), before.filter((_, i) => i !== 1));
+  await page.click("#toastContainer .toast-action");
+  assert.deepEqual(await page.evaluate(() => appState.settlement.rows.map((r) => r.id)), before, "같은 순서로 복원");
+  assert.equal(await page.$$eval("#settlementTableBody tr", (r) => r.length), before.length);
+
+  // 내 기안함: 저장 → 삭제 → 되돌리기, 새로고침해도 남아 있음
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.evaluate(() => window.saveCurrentDraft());
+  const drafts = await page.evaluate(() => appState.savedDrafts.length);
+  assert.ok(drafts >= 1);
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.click('[data-on-click="deleteSavedDraft"]');
+  assert.equal(await page.evaluate(() => appState.savedDrafts.length), drafts - 1);
+  await page.click("#toastContainer .toast-action");
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
+  assert.equal(await page.evaluate(() => appState.savedDrafts.length), drafts);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("아이폰 Safari에서 기록이 쌓이면 기록 보호 안내가 뜨고, 백업하거나 닫으면 사라진다", async () => {
+  const { ctx, page, errors } = await openPage(devices["iPhone 13"]);
+  await page.evaluate(() => window.switchMainTab("tab-home"));
+  assert.ok(!(await page.isVisible("#homeStorageNotice")), "기록이 없으면 안내 없음");
+  await page.evaluate(() => { appState.quizAnswers = { 1: 0 }; saveState(); });
+  assert.ok(await page.isVisible("#homeStorageNotice"));
+  assert.match(await page.textContent("#homeStorageNotice"), /7일/);
+  await Promise.all([page.waitForEvent("download"), page.click('#homeStorageNotice [data-on-click="exportBackupJson"]')]);
+  assert.ok(!(await page.isVisible("#homeStorageNotice")), "백업하면 사라짐");
+
+  await page.evaluate(() => { appState.lastBackupAt = null; saveState(); });
+  assert.ok(await page.isVisible("#homeStorageNotice"));
+  await page.click('#homeStorageNotice [data-on-click="dismissStorageNotice"]');
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
+  assert.ok(!(await page.isVisible("#homeStorageNotice")), "닫으면 다시 뜨지 않음");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+
+  const desktop = await openPage();
+  await desktop.page.evaluate(() => { appState.quizAnswers = { 1: 0 }; saveState(); });
+  assert.ok(!(await desktop.page.isVisible("#homeStorageNotice")), "아이폰이 아니면 안내 없음");
+  await desktop.ctx.close();
+});

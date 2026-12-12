@@ -15,6 +15,45 @@
     if (returning && hub.nextElementSibling !== hero) hero.parentNode.insertBefore(hub, hero);
   }
 
+  // 아이폰·아이패드에서 홈 화면에 추가하지 않고 Safari 탭으로 쓰는 중인지
+  function isIosBrowserTab() {
+    const ua = navigator.userAgent || "";
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    return ios && !standalone;
+  }
+
+  // Safari는 홈 화면에 추가하지 않은 사이트의 저장 기록을 7일 동안 방문하지 않으면 지울 수 있다.
+  // 기록이 쌓였는데 백업도 설치도 안 했다면 한 번 알려 준다(닫으면 다시 뜨지 않음).
+  function renderStorageNotice() {
+    const box = document.getElementById("homeStorageNotice");
+    if (!box) return;
+    const show = isIosBrowserTab() && hasMeaningfulData() && !appState.storageNoticeDismissed && !appState.lastBackupAt;
+    box.hidden = !show;
+    if (!show) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = `
+      <div class="callout callout-warn storage-notice mb-2" role="note">
+        <div class="min-w-0">
+          <strong>아이폰에서는 기록이 지워질 수 있어요</strong>
+          <div class="text-sm" style="margin-top:0.2rem;">Safari는 홈 화면에 추가하지 않은 사이트의 기록(실습·정산·기안문)을 7일 동안 열지 않으면 지울 수 있습니다. 홈 화면에 추가하거나 백업 파일을 받아 두세요.</div>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-sm btn-primary" data-ys-install>홈 화면에 추가</button>
+          <button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "exportBackupJson")}>백업 받기</button>
+          <button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "dismissStorageNotice")}>닫기</button>
+        </div>
+      </div>`;
+  }
+
+  window.dismissStorageNotice = function () {
+    appState.storageNoticeDismissed = true;
+    saveState();
+    renderStorageNotice();
+  };
+
   function renderHomeDashboard() {
     document.getElementById("modulesOverviewGrid").innerHTML = window.EDU_DATA.modulesOverview
       .map(
@@ -62,6 +101,7 @@
   };
 
   function renderHomeWorkspaceHub() {
+    renderStorageNotice();
     const tasksWrap = document.getElementById("homeMonthTasksWidget");
     const resumeWrap = document.getElementById("homeQuickResumeWidget");
     const titleEl = document.getElementById("homeMonthTasksTitle");

@@ -156,6 +156,7 @@
       profile: { teacherName: toStr(isObj(p.profile) ? p.profile.teacherName : "", 40).trim() || base.profile.teacherName },
       lintCount: Math.max(0, Math.floor(toNum(p.lintCount))),
       visitCount: Math.max(0, Math.floor(toNum(p.visitCount))),
+      storageNoticeDismissed: p.storageNoticeDismissed === true,
       lastBackupAt: lastBackup && !Number.isNaN(Date.parse(lastBackup)) ? lastBackup : null,
       checkedTasks,
       selectedDepts: selectedDepts.length > 0 ? [...new Set(selectedDepts)] : ["dept-academic"],
@@ -362,18 +363,55 @@
     closeModalAccessible("rateBasisModalBackdrop");
   };
 
-  window.showToast = function (msg) {
+  // 알림. options.actionLabel·onAction을 주면 알림 안에 버튼(예: 되돌리기)을 넣고 조금 더 오래 보여 준다.
+  window.showToast = function (msg, options = {}) {
     const container = document.getElementById("toastContainer");
     if (!container) return;
     const toast = document.createElement("div");
     toast.className = "toast";
-    toast.textContent = msg;
-    container.appendChild(toast);
-    setTimeout(() => {
+    const text = document.createElement("span");
+    text.textContent = msg;
+    toast.appendChild(text);
+    const close = () => {
       toast.style.opacity = "0";
       setTimeout(() => toast.remove(), 250);
-    }, 2600);
+    };
+    if (options.actionLabel && typeof options.onAction === "function") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-action";
+      btn.textContent = options.actionLabel;
+      btn.addEventListener("click", () => {
+        close();
+        options.onAction();
+      }, { once: true });
+      toast.appendChild(btn);
+    }
+    container.appendChild(toast);
+    setTimeout(close, options.actionLabel ? 7000 : 2600);
   };
+
+  // 목록에서 한 항목을 지우고 '되돌리기' 알림을 띄운다(잘못 눌러도 7초 안에 되살릴 수 있게).
+  // get: 현재 목록, set: 새 목록 저장, match: 지울 항목, after: 저장·다시 그리기, restore: 되살릴 때 추가로 할 일
+  function removeWithUndo({ get, set, match, message, after, restore }) {
+    const list = get() || [];
+    const idx = list.findIndex(match);
+    if (idx < 0) return;
+    const item = list[idx];
+    set(list.filter((_, i) => i !== idx));
+    after();
+    window.showToast(message, {
+      actionLabel: "되돌리기",
+      onAction: () => {
+        const cur = (get() || []).slice();
+        cur.splice(Math.min(idx, cur.length), 0, item);
+        set(cur);
+        if (restore) restore();
+        after();
+        window.showToast("되돌렸습니다.");
+      }
+    });
+  }
 
   // 예전 방식 복사(클립보드 권한이 없거나 막힌 브라우저용)
   function legacyCopy(text) {

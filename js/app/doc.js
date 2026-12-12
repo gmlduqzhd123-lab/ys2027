@@ -620,9 +620,13 @@
   };
 
   window.deleteSavedDraft = function (draftId) {
-    appState.savedDrafts = (appState.savedDrafts || []).filter((d) => d.id !== draftId);
-    saveState();
-    renderBuilderDraftsBar();
+    removeWithUndo({
+      get: () => appState.savedDrafts,
+      set: (drafts) => { appState.savedDrafts = drafts; },
+      match: (d) => d.id === draftId,
+      message: "내 기안함에서 기안문을 지웠습니다.",
+      after: () => { saveState(); renderBuilderDraftsBar(); }
+    });
   };
 
   function renderBuilderDraftsBar() {
@@ -653,10 +657,13 @@
   };
 
   window.removeBuilderTableRow = function (id) {
-    builderTableRows = builderTableRows.filter((r) => r.id !== id);
-    captureBuilderDraft();
-    renderBuilderTableEditor();
-    renderBuilderPreview();
+    removeWithUndo({
+      get: () => builderTableRows,
+      set: (rows) => { builderTableRows = rows; },
+      match: (r) => r.id === id,
+      message: "일정표 행을 지웠습니다.",
+      after: () => { captureBuilderDraft(); renderBuilderTableEditor(); renderBuilderPreview(); }
+    });
   };
 
   window.updateBuilderTableCell = function (id, field, val) {
