@@ -492,3 +492,34 @@ test("데스크톱에서는 목록을 접지 않는다", async () => {
   assert.ok(await page.isHidden("#doc-sub-dict .mc-toggle"));
   await ctx.close();
 });
+
+test("보안 정책(CSP): <style>은 허락한 설치 안내 스타일만 쓰이고, 아이콘은 일반·마스크용이 따로 있다", async () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.match(html, /style-src-elem 'self' 'sha256-[A-Za-z0-9+/=]+';/);
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => {
+    window.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await page.locator("[data-ys-install]:visible").first().click();
+  await page.waitForSelector(".ysi-card");
+  // 설치 안내 스타일이 막히지 않고 적용된다(ys-install.js의 CSS를 바꾸면 index.html의 해시도 바꿔야 함)
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".ysi-card")).borderRadius), "22px");
+  // 허락하지 않은 <style>은 막힌다
+  const blocked = await page.evaluate(() => {
+    const s = document.createElement("style");
+    s.textContent = "body{outline:7px solid red}";
+    document.head.appendChild(s);
+    return getComputedStyle(document.body).outlineWidth;
+  });
+  assert.notEqual(blocked, "7px");
+  await page.waitForTimeout(100);
+  assert.deepEqual(await page.evaluate(() => window.__csp.map((v) => v.split(" ")[0])), ["style-src-elem"]);
+  assert.deepEqual(errors.filter((e) => !e.includes("Content Security Policy")), []);
+  await ctx.close();
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
+  assert.ok(manifest.icons.every((i) => i.purpose === "any" || i.purpose === "maskable"), "any와 maskable을 한 아이콘에 섞지 않음");
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(ROOT, icon.src)), `${icon.src} 없음`);
+  assert.equal(manifest.icons.filter((i) => i.purpose === "maskable").length, 2);
+});
