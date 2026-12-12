@@ -40,7 +40,7 @@
 CSS나 JS를 고친 뒤에는 버전을 올려야 이미 앱을 쓰던 사람들도 새 파일을 받습니다.
 
 ```bash
-node scripts/bump-version.mjs 3.2.0
+node scripts/bump-version.mjs 3.3.0
 ```
 
 `sw.js`의 버전, `index.html`의 `?v=` 주소, 헤더 배지가 한 번에 바뀝니다.
@@ -61,6 +61,16 @@ Pretendard(SIL OFL) 가변 글꼴에서 앱에 쓰인 글자와 자주 쓰는 �
 ```
 
 JS 템플릿 안에서는 `${bindAction("click", "removeSettlementRow", r.id)}`처럼 씁니다. 입력칸 값은 `"$value"`로 넘깁니다(`js/app/core.js` 참고).
+
+`<style>` 요소는 `style-src-elem`의 해시로 허락한 것(설치 안내 `ys-install.js`의 CSS)만 쓰입니다. `ys-install.js`의 CSS를 고치면 `index.html`의 `sha256-…` 값도 새로 계산해 바꿔야 합니다(테스트가 알려 줍니다).
+
+## 화면 공통 도구 (`js/app/core.js`)
+
+- 날짜: `localDateStr()`·`parseLocalDate()`·`settlementDeadline()`은 기기 시간(한국 시간) 기준입니다. `toISOString()`은 UTC라 오전 9시 전에 하루가 밀리므로 날짜에 쓰지 마세요.
+- 지우기: 목록에서 지울 때는 `removeWithUndo({...})`로 '되돌리기' 알림을 띄웁니다.
+- 금액 칸: `<input data-money>`를 붙이면 아래에 `1,234,500원 (123만 4,500원)`이 보입니다.
+- 긴 목록: 컨테이너에 `data-mobile-collapse="보일 개수"`를 붙이고 그린 뒤 `applyMobileCollapse(el, 필터중인가)`를 부르면 휴대폰에서 '더 보기'로 접힙니다.
+- 통합 검색은 데이터 말고도 화면의 하위 탭 이름과 카드 제목(`h2.card-title`)을 자동으로 찾습니다. 새 도구 카드는 제목만 잘 지으면 검색됩니다.
 
 ## 파일 구조
 
