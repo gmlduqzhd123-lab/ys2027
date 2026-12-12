@@ -49,13 +49,15 @@ export function useApp() {
   });
 
   // 서비스 워커는 테스트마다 캐시가 섞이지 않도록 막는다.
-  env.openPage = async (contextOptions = { viewport: { width: 1366, height: 850 } }) => {
+  // beforeGoto(page): 페이지를 열기 전에 할 일(예: 시계 고정)
+  env.openPage = async (contextOptions = { viewport: { width: 1366, height: 850 } }, beforeGoto = null) => {
     const ctx = await env.browser.newContext({ ...contextOptions, serviceWorkers: "block" });
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
     page.on("dialog", (d) => d.accept());
+    if (beforeGoto) await beforeGoto(page);
     await page.goto(env.BASE, { waitUntil: "load" });
     await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
     return { ctx, page, errors };

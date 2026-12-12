@@ -126,12 +126,9 @@
     const remain = received - spent;
     let dTag = "정산 기한 확인";
     let dCls = "badge-blue";
-    if (appState.settlement.endDate) {
-      const end = new Date(appState.settlement.endDate + "T00:00:00");
-      const deadline = new Date(end.getTime() + 5 * 24 * 60 * 60 * 1000);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const diff = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
+    const dl = settlementDeadline(appState.settlement.endDate);
+    if (dl) {
+      const diff = dl.diff;
       dTag = diff < 0 ? `마감 D+${Math.abs(diff)}` : diff === 0 ? "오늘 마감" : `마감 D-${diff}`;
       dCls = diff < 0 ? "badge-red" : diff <= 2 ? "badge-amber" : "badge-green";
     }
@@ -179,12 +176,13 @@
 
   function renderBackupResumeItem() {
     const last = appState.lastBackupAt ? new Date(appState.lastBackupAt) : null;
-    const days = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
+    // 달력 날짜로 센다(어제 밤에 백업했으면 오늘 아침엔 '1일 전')
+    const days = last && !isNaN(last) ? Math.round((parseLocalDate(localDateStr()) - parseLocalDate(localDateStr(last))) / 86400000) : null;
     const meaningful = hasMeaningfulData();
     let text;
     let badge;
     let cls;
-    if (!last) {
+    if (days === null) {
       text = meaningful ? "아직 백업하지 않았습니다 · 브라우저 기록을 지우면 사라져요" : "기록이 쌓이면 백업 파일로 다른 기기에 옮길 수 있어요";
       badge = "지금 백업";
       cls = meaningful ? "badge-amber" : "badge-gray";

@@ -374,7 +374,7 @@
   window.addSettlementRow = function () {
     appState.settlement.rows.push({
       id: Date.now(),
-      date: new Date().toISOString().slice(0, 10),
+      date: localDateStr(),
       vendor: "",
       proof: "전산자료",
       desc: "",
@@ -406,13 +406,10 @@
     const remain = received - spent;
 
     let deadlineHtml = `<span class="badge badge-gray">집행 완료일 미입력</span>`;
-    if (appState.settlement.endDate) {
-      const end = new Date(appState.settlement.endDate + "T00:00:00");
-      const deadline = new Date(end.getTime() + 5 * 24 * 60 * 60 * 1000);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const diffDays = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
-      const dStr = deadline.toISOString().slice(0, 10);
+    const dl = settlementDeadline(appState.settlement.endDate);
+    if (dl) {
+      const diffDays = dl.diff;
+      const dStr = dl.dateStr;
       const dTag = diffDays < 0 ? `마감 경과 (D+${Math.abs(diffDays)})` : diffDays === 0 ? "오늘 마감 (D-Day)" : `마감 D-${diffDays}`;
       const cls = diffDays < 0 ? "badge-red" : diffDays <= 2 ? "badge-amber" : "badge-green";
       deadlineHtml = `<span class="badge ${cls}">정산 기한(+5일): ${dStr} (${dTag})</span>`;

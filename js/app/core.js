@@ -2,6 +2,29 @@
 // 이 파일은 js/app/ 아래 다른 파일들과 하나의 전역 범위를 함께 씁니다. 불러오는 순서는 index.html을 따르세요.
 "use strict";
 
+  // ==========================================
+  // 날짜: 이 기기 시간대(한국) 기준으로 다룬다.
+  // toISOString()은 영국 기준시라 한국 오전 9시 전에는 하루 전 날짜가 되므로 쓰지 않는다.
+  // ==========================================
+  function localDateStr(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function parseLocalDate(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+
+  // 개산급 정산 기한: 최종 집행 완료일 + 5일. 남은 날(diff)은 오늘 기준(0 = 오늘 마감).
+  function settlementDeadline(endDate) {
+    const end = parseLocalDate(endDate);
+    if (!end) return null;
+    const deadline = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 5);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return { dateStr: localDateStr(deadline), diff: Math.round((deadline - today) / 86400000) };
+  }
+
   const STORAGE_KEY = "EDU_PORTAL_STATE_2027_V2";
   const LEGACY_KEY = "EDU_PORTAL_STATE_2027_V1";
   const GITHUB_PAGES_BASE = "https://gmlduqzhd123-lab.github.io/ys2027/";
@@ -49,7 +72,7 @@
     quizBestScore: null,
     settlement: {
       received: 640000,
-      endDate: new Date().toISOString().slice(0, 10),
+      endDate: localDateStr(),
       teacher: "",
       className: "3학년 1반",
       rows: [
