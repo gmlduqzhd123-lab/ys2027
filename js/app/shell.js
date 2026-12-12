@@ -143,6 +143,7 @@
   const pendingInits = [];
 
   function finishInits() {
+    refreshMoneyHints();
     document.documentElement.dataset.appReady = "1";
   }
 
@@ -508,7 +509,7 @@
   };
 
   window.exportBackupJson = function () {
-    const stamp = new Date().toISOString().slice(0, 10);
+    const stamp = localDateStr();
     appState.lastBackupAt = new Date().toISOString();
     downloadFile(`교직실무포털_백업_${stamp}.json`, JSON.stringify(appState, null, 2), "application/json;charset=utf-8");
     saveState();

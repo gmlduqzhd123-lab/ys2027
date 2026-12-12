@@ -2,6 +2,29 @@
 // 이 파일은 js/app/ 아래 다른 파일들과 하나의 전역 범위를 함께 씁니다. 불러오는 순서는 index.html을 따르세요.
 "use strict";
 
+  // ==========================================
+  // 날짜: 이 기기 시간대(한국) 기준으로 다룬다.
+  // toISOString()은 영국 기준시라 한국 오전 9시 전에는 하루 전 날짜가 되므로 쓰지 않는다.
+  // ==========================================
+  function localDateStr(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function parseLocalDate(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+
+  // 개산급 정산 기한: 최종 집행 완료일 + 5일. 남은 날(diff)은 오늘 기준(0 = 오늘 마감).
+  function settlementDeadline(endDate) {
+    const end = parseLocalDate(endDate);
+    if (!end) return null;
+    const deadline = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 5);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return { dateStr: localDateStr(deadline), diff: Math.round((deadline - today) / 86400000) };
+  }
+
   const STORAGE_KEY = "EDU_PORTAL_STATE_2027_V2";
   const LEGACY_KEY = "EDU_PORTAL_STATE_2027_V1";
   const GITHUB_PAGES_BASE = "https://gmlduqzhd123-lab.github.io/ys2027/";
@@ -49,7 +72,7 @@
     quizBestScore: null,
     settlement: {
       received: 640000,
-      endDate: new Date().toISOString().slice(0, 10),
+      endDate: localDateStr(),
       teacher: "",
       className: "3학년 1반",
       rows: [
@@ -133,6 +156,7 @@
       profile: { teacherName: toStr(isObj(p.profile) ? p.profile.teacherName : "", 40).trim() || base.profile.teacherName },
       lintCount: Math.max(0, Math.floor(toNum(p.lintCount))),
       visitCount: Math.max(0, Math.floor(toNum(p.visitCount))),
+      storageNoticeDismissed: p.storageNoticeDismissed === true,
       lastBackupAt: lastBackup && !Number.isNaN(Date.parse(lastBackup)) ? lastBackup : null,
       checkedTasks,
       selectedDepts: selectedDepts.length > 0 ? [...new Set(selectedDepts)] : ["dept-academic"],
@@ -262,6 +286,7 @@
 
   function saveState() {
     persistState();
+    refreshMoneyHints();
     updateDashboardStats();
     renderHomeWorkspaceHub();
     renderCertificate();
@@ -339,18 +364,95 @@
     closeModalAccessible("rateBasisModalBackdrop");
   };
 
-  window.showToast = function (msg) {
+  // 알림. options.actionLabel·onAction을 주면 알림 안에 버튼(예: 되돌리기)을 넣고 조금 더 오래 보여 준다.
+  window.showToast = function (msg, options = {}) {
     const container = document.getElementById("toastContainer");
     if (!container) return;
     const toast = document.createElement("div");
     toast.className = "toast";
-    toast.textContent = msg;
-    container.appendChild(toast);
-    setTimeout(() => {
+    const text = document.createElement("span");
+    text.textContent = msg;
+    toast.appendChild(text);
+    const close = () => {
       toast.style.opacity = "0";
       setTimeout(() => toast.remove(), 250);
-    }, 2600);
+    };
+    if (options.actionLabel && typeof options.onAction === "function") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-action";
+      btn.textContent = options.actionLabel;
+      btn.addEventListener("click", () => {
+        close();
+        options.onAction();
+      }, { once: true });
+      toast.appendChild(btn);
+    }
+    container.appendChild(toast);
+    setTimeout(close, options.actionLabel ? 7000 : 2600);
   };
+
+  // 목록에서 한 항목을 지우고 '되돌리기' 알림을 띄운다(잘못 눌러도 7초 안에 되살릴 수 있게).
+  // get: 현재 목록, set: 새 목록 저장, match: 지울 항목, after: 저장·다시 그리기, restore: 되살릴 때 추가로 할 일
+  function removeWithUndo({ get, set, match, message, after, restore }) {
+    const list = get() || [];
+    const idx = list.findIndex(match);
+    if (idx < 0) return;
+    const item = list[idx];
+    set(list.filter((_, i) => i !== idx));
+    after();
+    window.showToast(message, {
+      actionLabel: "되돌리기",
+      onAction: () => {
+        const cur = (get() || []).slice();
+        cur.splice(Math.min(idx, cur.length), 0, item);
+        set(cur);
+        if (restore) restore();
+        after();
+        window.showToast("되돌렸습니다.");
+      }
+    });
+  }
+
+  // 휴대폰(768px 이하)에서 긴 목록은 앞의 몇 개만 보이고 '더 보기'로 펼친다.
+  // 컨테이너에 data-mobile-collapse="보일 개수"를 두고, 그린 뒤 이 함수를 부른다.
+  // showAll: 검색·분류 필터가 걸려 있으면 접지 않고 모두 보인다.
+  function applyMobileCollapse(el, showAll = false) {
+    if (!el) return;
+    const limit = parseInt(el.dataset.mobileCollapse, 10) || 0;
+    const items = [...el.children];
+    const expanded = showAll || el.dataset.mcExpanded === "1";
+    items.forEach((child, i) => child.classList.toggle("mc-hidden", !expanded && i >= limit));
+    const anchor = el.tagName === "TBODY" ? el.closest(".table-wrap") || el : el;
+    let btn = anchor.nextElementSibling && anchor.nextElementSibling.classList.contains("mc-toggle") ? anchor.nextElementSibling : null;
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-secondary mc-toggle";
+      if (!el.id) el.id = "mc-" + Math.random().toString(36).slice(2, 8);
+      btn.setAttribute("aria-controls", el.id);
+      btn.addEventListener("click", () => {
+        const opening = el.dataset.mcExpanded !== "1";
+        el.dataset.mcExpanded = opening ? "1" : "";
+        applyMobileCollapse(el);
+        if (!opening) anchor.scrollIntoView({ block: "nearest" });
+      });
+      anchor.after(btn);
+    }
+    const rest = items.length - limit;
+    btn.hidden = showAll || rest <= 0;
+    btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    btn.textContent = el.dataset.mcExpanded === "1" ? "접기 ▴" : `나머지 ${rest}개 더 보기 ▾`;
+  }
+
+  // 접힌 항목으로 바로 가야 할 때(검색 결과 이동 등) 펼친다.
+  function revealCollapsed(target) {
+    const box = target && target.closest("[data-mobile-collapse]");
+    if (box && target.closest(".mc-hidden")) {
+      box.dataset.mcExpanded = "1";
+      applyMobileCollapse(box);
+    }
+  }
 
   // 예전 방식 복사(클립보드 권한이 없거나 막힌 브라우저용)
   function legacyCopy(text) {
@@ -422,6 +524,51 @@
     if (!el || el.tagName === "BUTTON" || el.getAttribute?.("role") !== "button" || !el.hasAttribute("data-on-click")) return;
     e.preventDefault();
     el.click();
+  });
+
+  // ==========================================
+  // 금액 입력칸 아래 쉼표·만 원 단위 표시 (input[data-money])
+  // ==========================================
+  // 1234500 → "123만 4,500원", 1200000 → "120만 원", 100000000 → "1억 원"
+  function koreanMoneyUnit(n) {
+    const v = Math.floor(Math.abs(Number(n) || 0));
+    if (v < 10000) return "";
+    const eok = Math.floor(v / 100000000);
+    const man = Math.floor((v % 100000000) / 10000);
+    const rest = v % 10000;
+    const parts = [];
+    if (eok) parts.push(`${formatNumber(eok)}억`);
+    if (man) parts.push(`${formatNumber(man)}만`);
+    if (rest) parts.push(`${formatNumber(rest)}원`);
+    else parts[parts.length - 1] += " 원";
+    return parts.join(" ");
+  }
+
+  function updateMoneyHint(input) {
+    let hint = document.getElementById(`${input.id}-hint`);
+    if (!hint) {
+      hint = document.createElement("div");
+      hint.id = `${input.id}-hint`;
+      hint.className = "money-hint";
+      input.insertAdjacentElement("afterend", hint);
+      input.setAttribute("aria-describedby", [input.getAttribute("aria-describedby"), hint.id].filter(Boolean).join(" "));
+    }
+    const raw = String(input.value || "").trim();
+    const n = Number(raw);
+    if (!raw || !Number.isFinite(n) || n === 0) {
+      hint.textContent = "";
+      return;
+    }
+    const unit = koreanMoneyUnit(n);
+    hint.textContent = `${formatNumber(Math.floor(n))}원${unit ? ` (${unit})` : ""}`;
+  }
+
+  function refreshMoneyHints() {
+    document.querySelectorAll("input[data-money]").forEach(updateMoneyHint);
+  }
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.matches && e.target.matches("input[data-money]")) updateMoneyHint(e.target);
   });
 
   // CSV 한 칸: 엑셀이 수식으로 실행하지 않도록 =, +, @ 등으로 시작하는 글자 앞에 ' 를 붙인다.

@@ -1497,6 +1497,39 @@ mark.search-hl {
   color: #0f172a;
 }
 
+.money-hint {
+  margin-top: 0.25rem;
+  min-height: 1.1em;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.storage-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.toast-action {
+  margin-left: auto;
+  flex-shrink: 0;
+  font: inherit;
+  font-weight: 800;
+  padding: 0.35rem 0.7rem;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: #93c5fd;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .toast-action { color: #1d4ed8; }
+
 kbd {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-strong);
@@ -2085,4 +2118,11 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
   border: 1px solid var(--border-color);
+}
+
+/* 휴대폰에서 긴 목록 접기(더 보기) */
+.mc-toggle { display: none; }
+@media screen and (max-width: 768px) {
+  .mc-hidden { display: none !important; }
+  .mc-toggle:not([hidden]) { display: flex; width: 100%; justify-content: center; margin-top: 0.75rem; min-height: 44px; }
 }

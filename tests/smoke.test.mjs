@@ -359,3 +359,167 @@ test("실습 1·2 모범 답안은 4/4로 통과하고, 강사 단가를 바꾸�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("지운 항목은 알림의 '되돌리기'로 같은 자리에 되살아난다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  const before = await page.evaluate(() => appState.settlement.rows.map((r) => r.id));
+  assert.ok(before.length >= 2);
+  await page.click("#settlementTableBody tr:nth-child(2) button[aria-label$='삭제']");
+  assert.deepEqual(await page.evaluate(() => appState.settlement.rows.map((r) => r.id)), before.filter((_, i) => i !== 1));
+  await page.click("#toastContainer .toast-action");
+  assert.deepEqual(await page.evaluate(() => appState.settlement.rows.map((r) => r.id)), before, "같은 순서로 복원");
+  assert.equal(await page.$$eval("#settlementTableBody tr", (r) => r.length), before.length);
+
+  // 내 기안함: 저장 → 삭제 → 되돌리기, 새로고침해도 남아 있음
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.evaluate(() => window.saveCurrentDraft());
+  const drafts = await page.evaluate(() => appState.savedDrafts.length);
+  assert.ok(drafts >= 1);
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.click('[data-on-click="deleteSavedDraft"]');
+  assert.equal(await page.evaluate(() => appState.savedDrafts.length), drafts - 1);
+  await page.click("#toastContainer .toast-action");
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
+  assert.equal(await page.evaluate(() => appState.savedDrafts.length), drafts);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("아이폰 Safari에서 기록이 쌓이면 기록 보호 안내가 뜨고, 백업하거나 닫으면 사라진다", async () => {
+  const { ctx, page, errors } = await openPage(devices["iPhone 13"]);
+  await page.evaluate(() => window.switchMainTab("tab-home"));
+  assert.ok(!(await page.isVisible("#homeStorageNotice")), "기록이 없으면 안내 없음");
+  await page.evaluate(() => { appState.quizAnswers = { 1: 0 }; saveState(); });
+  assert.ok(await page.isVisible("#homeStorageNotice"));
+  assert.match(await page.textContent("#homeStorageNotice"), /7일/);
+  await Promise.all([page.waitForEvent("download"), page.click('#homeStorageNotice [data-on-click="exportBackupJson"]')]);
+  assert.ok(!(await page.isVisible("#homeStorageNotice")), "백업하면 사라짐");
+
+  await page.evaluate(() => { appState.lastBackupAt = null; saveState(); });
+  assert.ok(await page.isVisible("#homeStorageNotice"));
+  await page.click('#homeStorageNotice [data-on-click="dismissStorageNotice"]');
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
+  assert.ok(!(await page.isVisible("#homeStorageNotice")), "닫으면 다시 뜨지 않음");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+
+  const desktop = await openPage();
+  await desktop.page.evaluate(() => { appState.quizAnswers = { 1: 0 }; saveState(); });
+  assert.ok(!(await desktop.page.isVisible("#homeStorageNotice")), "아이폰이 아니면 안내 없음");
+  await desktop.ctx.close();
+});
+
+test("통합 검색이 화면의 도구·메뉴를 찾고, 두 단어·붙여 쓴 검색어도 찾는다", async () => {
+  const { ctx, page, errors } = await openPage();
+  const search = async (q) => {
+    await page.evaluate(() => window.closeAllModals && window.closeAllModals());
+    await page.keyboard.press("Control+k");
+    await page.fill("#globalSearchModalInput", q);
+    return page.$$eval("#globalSearchResults [role=option]", (els) => els.map((e) => e.innerText));
+  };
+  for (const q of ["기준표", "CSV", "캘린더", "한글 병기", "프롬프트", "실습 1", "T-닥터", "학급운영비 계산기", "개산급정산"]) {
+    assert.ok((await search(q)).length > 0, `'${q}' 검색 결과 없음`);
+  }
+  const found = await search("학급운영비 계산기");
+  assert.match(found[0], /학급운영비[^\n]*계산기/, "제목에 두 단어가 다 있는 도구가 맨 위");
+  assert.ok(found.slice(0, 3).some((t) => t.includes("학급운영비 최저 편성 기준 계산기")));
+  await page.click("#globalSearchResults [role=option]");
+  await page.waitForTimeout(200);
+  assert.ok(await page.isVisible("#budget-sub-guide"), "도구가 있는 화면으로 이동");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("금액 입력칸 아래에 쉼표와 만 원 단위가 보인다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  assert.equal(await page.textContent("#settleReceived-hint"), "640,000원 (64만 원)");
+  await page.fill("#settleReceived", "1234500");
+  assert.equal(await page.textContent("#settleReceived-hint"), "1,234,500원 (123만 4,500원)");
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-tools"));
+  await page.fill("#contractAmountInput", "150000000");
+  assert.equal(await page.textContent("#contractAmountInput-hint"), "150,000,000원 (1억 5,000만 원)");
+  assert.equal(await page.getAttribute("#contractAmountInput", "aria-describedby"), "contractAmountInput-hint");
+  // 코드가 값을 채워도(모범 답안) 표시가 따라온다
+  await page.evaluate(() => { window.switchMainTab("tab-lab", "lab-sub-1"); window.fillLab1Answer(); });
+  assert.equal(await page.textContent("#lab1Amt3-hint"), "450,000원 (45만 원)");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("휴대폰에서 긴 목록은 접혀 있고 '더 보기'로 펼친다", async () => {
+  const { ctx, page, errors } = await openPage(devices["iPhone 13"]);
+  const visibleRows = () => page.evaluate(() => [...document.querySelectorAll("#dictTableBody tr")].filter((r) => r.offsetParent).length);
+  const total = await page.evaluate(() => window.EDU_DATA.purifiedTerms.length);
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-dict"));
+  assert.equal(await visibleRows(), 12);
+  const more = page.locator("#doc-sub-dict .mc-toggle");
+  assert.equal(await more.textContent(), `나머지 ${total - 12}개 더 보기 ▾`);
+  await more.click();
+  assert.equal(await visibleRows(), total);
+  assert.equal(await more.getAttribute("aria-expanded"), "true");
+  await more.click();
+  assert.equal(await visibleRows(), 12);
+  // 검색하면 접지 않고 찾은 것을 모두 보인다
+  await page.fill("#dictSearchInput", "익일");
+  assert.ok(await more.isHidden());
+  // 통합 검색으로 접힌 비목 카드에 가면 펼쳐서 보여 준다
+  await page.fill("#dictSearchInput", "");
+  const last = await page.evaluate(() => window.EDU_DATA.costFinderCases.at(-1));
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-finder"));
+  assert.ok(await page.isHidden(`#cost-card-${last.id}`), "처음에는 접혀 있음");
+  await page.keyboard.press("Control+k");
+  await page.fill("#globalSearchModalInput", last.item);
+  await page.locator("#globalSearchResults [role=option]", { hasText: `원가통계비목 (${last.code})` }).first().click();
+  await page.waitForTimeout(300);
+  assert.ok(await page.isVisible(`#cost-card-${last.id}`), "검색으로 가면 펼쳐짐");
+  // 홈 화면이 예전보다 크게 짧아졌다
+  await page.evaluate(() => window.switchMainTab("tab-home"));
+  const h = await page.evaluate(() => document.getElementById("modulesOverviewGrid").getBoundingClientRect().height);
+  assert.ok(h < 1400, `모듈 요약 높이 ${h}px`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("데스크톱에서는 목록을 접지 않는다", async () => {
+  const { ctx, page } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-dict"));
+  const total = await page.evaluate(() => window.EDU_DATA.purifiedTerms.length);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll("#dictTableBody tr")].filter((r) => r.offsetParent).length), total);
+  assert.ok(await page.isHidden("#doc-sub-dict .mc-toggle"));
+  await ctx.close();
+});
+
+test("보안 정책(CSP): <style>은 허락한 설치 안내 스타일만 쓰이고, 아이콘은 일반·마스크용이 따로 있다", async () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.match(html, /style-src-elem 'self' 'sha256-[A-Za-z0-9+/=]+';/);
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => {
+    window.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await page.locator("[data-ys-install]:visible").first().click();
+  await page.waitForSelector(".ysi-card");
+  // 설치 안내 스타일이 막히지 않고 적용된다(ys-install.js의 CSS를 바꾸면 index.html의 해시도 바꿔야 함)
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".ysi-card")).borderRadius), "22px");
+  // 허락하지 않은 <style>은 막힌다
+  const blocked = await page.evaluate(() => {
+    const s = document.createElement("style");
+    s.textContent = "body{outline:7px solid red}";
+    document.head.appendChild(s);
+    return getComputedStyle(document.body).outlineWidth;
+  });
+  assert.notEqual(blocked, "7px");
+  await page.waitForTimeout(100);
+  assert.deepEqual(await page.evaluate(() => window.__csp.map((v) => v.split(" ")[0])), ["style-src-elem"]);
+  assert.deepEqual(errors.filter((e) => !e.includes("Content Security Policy")), []);
+  await ctx.close();
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
+  assert.ok(manifest.icons.every((i) => i.purpose === "any" || i.purpose === "maskable"), "any와 maskable을 한 아이콘에 섞지 않음");
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(ROOT, icon.src)), `${icon.src} 없음`);
+  assert.equal(manifest.icons.filter((i) => i.purpose === "maskable").length, 2);
+});

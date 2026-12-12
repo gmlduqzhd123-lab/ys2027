@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- 보안 정책: 이 앱 폴더의 스크립트만 실행(페이지 안 인라인 스크립트·외부 스크립트 차단). 클릭 연결은 js/app/core.js의 bindAction 참고 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-oucCs3Ow2LMZs0z2NUfWtk+vCiMNBcVkeHa2g2j6UZY='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#1d4ed8" />
   <title>슬기로운 교직실무 올인원 포털 | 2027 초등 1급 정교사 자격연수</title>
   <meta name="description" content="2027 초등 1급 정교사 자격연수(교직실무) 강의안 및 참고자료 기반 공문서 린터, 기안문 빌더, 학교회계 비목 마법사·강사료·개산급 정산, 8대 보직 한해살이, 연수 실습·퀴즈 통합 PWA 웹앱" />
@@ -24,8 +24,8 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=3.2.0" />
-  <script defer src="./ys-install.js?v=3.2.0"></script>
+  <link rel="stylesheet" href="css/styles.css?v=3.3.0" />
+  <script defer src="./ys-install.js?v=3.3.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -40,7 +40,7 @@
         <div>
           <div class="brand-title">
             슬기로운 교직실무 포털
-            <span class="brand-badge">2027 초등 1정 연수 v3.2</span>
+            <span class="brand-badge">2027 초등 1정 연수 v3.3</span>
           </div>
           <div class="brand-subtitle">
             <span>성찰하는 교사 성장하는 교실 2 · 에듀파인 · 공문서 · 학교회계 · 보직교사 · AI 협업</span>
@@ -166,6 +166,7 @@
          TAB 1: 홈 · 대시보드
     =========================================== -->
     <section id="tab-home" class="tab-panel active">
+      <div id="homeStorageNotice" hidden></div>
       <div class="hero-card">
         <div class="hero-content">
           <div class="hero-eyebrow">2027 초등 1급 정교사 자격연수 · 오프라인 PWA 지원</div>
@@ -234,7 +235,7 @@
           </div>
           <span class="badge badge-blue">92쪽 전 슬라이드 반영</span>
         </div>
-        <div id="modulesOverviewGrid" class="grid-3"></div>
+        <div id="modulesOverviewGrid" class="grid-3" data-mobile-collapse="3"></div>
       </div>
 
       <!-- 단축키 & 항목 위계 표준 -->
@@ -570,7 +571,7 @@
                   <th>교정 근거 및 설명</th>
                 </tr>
               </thead>
-              <tbody id="dictTableBody"></tbody>
+              <tbody id="dictTableBody" data-mobile-collapse="12"></tbody>
             </table>
           </div>
         </div>
@@ -626,7 +627,7 @@
             </div>
           </div>
 
-          <div id="costFinderGrid" class="grid-2"></div>
+          <div id="costFinderGrid" class="grid-2" data-mobile-collapse="4"></div>
         </div>
 
         <div class="card">
@@ -636,7 +637,7 @@
               <div class="card-subtitle">실무에서 가장 자주 혼동하는 8가지 비목 구분 기준</div>
             </div>
           </div>
-          <div id="costVsGrid" class="grid-2"></div>
+          <div id="costVsGrid" class="grid-2" data-mobile-collapse="3"></div>
         </div>
       </div>
 
@@ -700,7 +701,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="preTotalGrant">총 교부금액 (원)</label>
-                <input type="number" id="preTotalGrant" class="form-input" value="1200000" step="10000" />
+                <input type="number" id="preTotalGrant" data-money class="form-input" value="1200000" step="10000" />
               </div>
             </div>
 
@@ -849,7 +850,7 @@
               <div class="grid-2">
                 <div class="form-group">
                   <label class="form-label" for="travelFare">1인당 왕복 운임 실비 (원)</label>
-                  <input type="number" id="travelFare" class="form-input" value="0" min="0" step="1000" placeholder="철도·버스·유류비 등" />
+                  <input type="number" id="travelFare" data-money class="form-input" value="0" min="0" step="1000" placeholder="철도·버스·유류비 등" />
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="travelOutCar">공용차량 이용 여부</label>
@@ -901,7 +902,7 @@
 
             <div class="form-group">
               <label class="form-label" for="contractAmountInput">예상 계약 금액 (원)</label>
-              <input type="number" id="contractAmountInput" class="form-input" value="15000000" min="0" step="100000" placeholder="예: 15000000" />
+              <input type="number" id="contractAmountInput" data-money class="form-input" value="15000000" min="0" step="100000" placeholder="예: 15000000" />
             </div>
 
             <label class="check-item mb-1" style="margin-bottom:0.85rem;">
@@ -934,7 +935,7 @@
             <div class="grid-4 mb-1 no-print">
               <div class="form-group">
                 <label class="form-label" for="settleReceived">개산급 수령액 (원)</label>
-                <input type="number" id="settleReceived" class="form-input" value="640000" step="10000" />
+                <input type="number" id="settleReceived" data-money class="form-input" value="640000" step="10000" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="settleEndDate">최종 집행 완료일</label>
@@ -1029,7 +1030,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="promoTotal">집행 예정 총액(원)</label>
-                <input type="number" id="promoTotal" class="form-input" value="200000" step="10000" />
+                <input type="number" id="promoTotal" data-money class="form-input" value="200000" step="10000" />
               </div>
             </div>
             <div id="promoResultBox" class="surface-box"></div>
@@ -1376,7 +1377,7 @@
                         </select>
                       </td>
                       <td><input type="text" id="lab1Formula1" aria-label="1행 산출식" class="form-input" placeholder="150,000원×1식×3회" /></td>
-                      <td><input type="number" id="lab1Amt1" aria-label="1행 요구액 (원)" class="form-input" placeholder="450000" /></td>
+                      <td><input type="number" id="lab1Amt1" data-money aria-label="1행 요구액 (원)" class="form-input" placeholder="450000" /></td>
                     </tr>
                     <tr>
                       <td><strong>2) 학생용 간식 구입</strong><br/><span class="text-xs" style="color:var(--danger);">*30% 미만(36만 원 미만) 의무</span></td>
@@ -1390,7 +1391,7 @@
                         </select>
                       </td>
                       <td><input type="text" id="lab1Formula2" aria-label="2행 산출식" class="form-input" placeholder="50,000원×1식×6회" /></td>
-                      <td><input type="number" id="lab1Amt2" aria-label="2행 요구액 (원)" class="form-input" placeholder="300000" /></td>
+                      <td><input type="number" id="lab1Amt2" data-money aria-label="2행 요구액 (원)" class="form-input" placeholder="300000" /></td>
                     </tr>
                     <tr>
                       <td><strong>3) 외부 강사 편성</strong><br/><span class="text-xs text-brand">*일반강사Ⅱ 1명, 2시간×3회</span></td>
@@ -1404,7 +1405,7 @@
                         </select>
                       </td>
                       <td><input type="text" id="lab1Formula3" aria-label="3행 산출식" class="form-input" placeholder="150,000원×1명×3회" /></td>
-                      <td><input type="number" id="lab1Amt3" aria-label="3행 요구액 (원)" class="form-input" placeholder="450000" /></td>
+                      <td><input type="number" id="lab1Amt3" data-money aria-label="3행 요구액 (원)" class="form-input" placeholder="450000" /></td>
                     </tr>
                   </tbody>
                 </table>
@@ -1744,17 +1745,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script src="js/data.js?v=3.2.0"></script>
-  <script src="js/qr.js?v=3.2.0"></script>
-  <script src="js/app/core.js?v=3.2.0"></script>
-  <script src="js/app/shell.js?v=3.2.0"></script>
-  <script src="js/app/home.js?v=3.2.0"></script>
-  <script src="js/app/doc.js?v=3.2.0"></script>
-  <script src="js/app/budget.js?v=3.2.0"></script>
-  <script src="js/app/role.js?v=3.2.0"></script>
-  <script src="js/app/lab.js?v=3.2.0"></script>
-  <script src="js/app/quiz.js?v=3.2.0"></script>
-  <script src="js/app/search.js?v=3.2.0"></script>
-  <script src="js/app.js?v=3.2.0"></script>
+  <script src="js/data.js?v=3.3.0"></script>
+  <script src="js/qr.js?v=3.3.0"></script>
+  <script src="js/app/core.js?v=3.3.0"></script>
+  <script src="js/app/shell.js?v=3.3.0"></script>
+  <script src="js/app/home.js?v=3.3.0"></script>
+  <script src="js/app/doc.js?v=3.3.0"></script>
+  <script src="js/app/budget.js?v=3.3.0"></script>
+  <script src="js/app/role.js?v=3.3.0"></script>
+  <script src="js/app/lab.js?v=3.3.0"></script>
+  <script src="js/app/quiz.js?v=3.3.0"></script>
+  <script src="js/app/search.js?v=3.3.0"></script>
+  <script src="js/app.js?v=3.3.0"></script>
 </body>
 </html>

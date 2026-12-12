@@ -158,6 +158,7 @@
     `
       )
       .join("");
+    applyMobileCollapse(document.getElementById("costFinderGrid"), Boolean(q) || target !== "ALL");
   }
 
   function renderCostVsCards() {
@@ -174,6 +175,7 @@
     `
       )
       .join("");
+    applyMobileCollapse(document.getElementById("costVsGrid"));
   }
 
   function getInstructorCalcData() {
@@ -271,9 +273,13 @@
   };
 
   window.removePreBudgetRow = function (id) {
-    appState.preBudgetDraft.rows = appState.preBudgetDraft.rows.filter((r) => r.id !== id);
-    saveState();
-    renderPreBudgetTable();
+    removeWithUndo({
+      get: () => appState.preBudgetDraft.rows,
+      set: (rows) => { appState.preBudgetDraft.rows = rows; },
+      match: (r) => r.id === id,
+      message: "예산 요구서 행을 지웠습니다.",
+      after: () => { saveState(); renderPreBudgetTable(); }
+    });
   };
 
   function renderPreBudgetTable() {
@@ -321,9 +327,13 @@
   };
 
   window.removePumuiItemRow = function (id) {
-    appState.pumuiItems = appState.pumuiItems.filter((i) => i.id !== id);
-    saveState();
-    renderPumuiCsvTable();
+    removeWithUndo({
+      get: () => appState.pumuiItems,
+      set: (items) => { appState.pumuiItems = items; },
+      match: (i) => i.id === id,
+      message: "품의 품목을 지웠습니다.",
+      after: () => { saveState(); renderPumuiCsvTable(); }
+    });
   };
 
   window.updatePumuiCell = function (id, field, val) {
@@ -374,7 +384,7 @@
   window.addSettlementRow = function () {
     appState.settlement.rows.push({
       id: Date.now(),
-      date: new Date().toISOString().slice(0, 10),
+      date: localDateStr(),
       vendor: "",
       proof: "전산자료",
       desc: "",
@@ -385,9 +395,13 @@
   };
 
   window.removeSettlementRow = function (id) {
-    appState.settlement.rows = appState.settlement.rows.filter((r) => r.id !== id);
-    saveState();
-    renderSettlementTable();
+    removeWithUndo({
+      get: () => appState.settlement.rows,
+      set: (rows) => { appState.settlement.rows = rows; },
+      match: (r) => r.id === id,
+      message: "영수증 행을 지웠습니다.",
+      after: () => { saveState(); renderSettlementTable(); }
+    });
   };
 
   window.updateSettlementCell = function (id, field, val) {
@@ -406,13 +420,10 @@
     const remain = received - spent;
 
     let deadlineHtml = `<span class="badge badge-gray">집행 완료일 미입력</span>`;
-    if (appState.settlement.endDate) {
-      const end = new Date(appState.settlement.endDate + "T00:00:00");
-      const deadline = new Date(end.getTime() + 5 * 24 * 60 * 60 * 1000);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const diffDays = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
-      const dStr = deadline.toISOString().slice(0, 10);
+    const dl = settlementDeadline(appState.settlement.endDate);
+    if (dl) {
+      const diffDays = dl.diff;
+      const dStr = dl.dateStr;
       const dTag = diffDays < 0 ? `마감 경과 (D+${Math.abs(diffDays)})` : diffDays === 0 ? "오늘 마감 (D-Day)" : `마감 D-${diffDays}`;
       const cls = diffDays < 0 ? "badge-red" : diffDays <= 2 ? "badge-amber" : "badge-green";
       deadlineHtml = `<span class="badge ${cls}">정산 기한(+5일): ${dStr} (${dTag})</span>`;
