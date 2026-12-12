@@ -286,6 +286,7 @@
 
   function saveState() {
     persistState();
+    refreshMoneyHints();
     updateDashboardStats();
     renderHomeWorkspaceHub();
     renderCertificate();
@@ -483,6 +484,51 @@
     if (!el || el.tagName === "BUTTON" || el.getAttribute?.("role") !== "button" || !el.hasAttribute("data-on-click")) return;
     e.preventDefault();
     el.click();
+  });
+
+  // ==========================================
+  // 금액 입력칸 아래 쉼표·만 원 단위 표시 (input[data-money])
+  // ==========================================
+  // 1234500 → "123만 4,500원", 1200000 → "120만 원", 100000000 → "1억 원"
+  function koreanMoneyUnit(n) {
+    const v = Math.floor(Math.abs(Number(n) || 0));
+    if (v < 10000) return "";
+    const eok = Math.floor(v / 100000000);
+    const man = Math.floor((v % 100000000) / 10000);
+    const rest = v % 10000;
+    const parts = [];
+    if (eok) parts.push(`${formatNumber(eok)}억`);
+    if (man) parts.push(`${formatNumber(man)}만`);
+    if (rest) parts.push(`${formatNumber(rest)}원`);
+    else parts[parts.length - 1] += " 원";
+    return parts.join(" ");
+  }
+
+  function updateMoneyHint(input) {
+    let hint = document.getElementById(`${input.id}-hint`);
+    if (!hint) {
+      hint = document.createElement("div");
+      hint.id = `${input.id}-hint`;
+      hint.className = "money-hint";
+      input.insertAdjacentElement("afterend", hint);
+      input.setAttribute("aria-describedby", [input.getAttribute("aria-describedby"), hint.id].filter(Boolean).join(" "));
+    }
+    const raw = String(input.value || "").trim();
+    const n = Number(raw);
+    if (!raw || !Number.isFinite(n) || n === 0) {
+      hint.textContent = "";
+      return;
+    }
+    const unit = koreanMoneyUnit(n);
+    hint.textContent = `${formatNumber(Math.floor(n))}원${unit ? ` (${unit})` : ""}`;
+  }
+
+  function refreshMoneyHints() {
+    document.querySelectorAll("input[data-money]").forEach(updateMoneyHint);
+  }
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.matches && e.target.matches("input[data-money]")) updateMoneyHint(e.target);
   });
 
   // CSV 한 칸: 엑셀이 수식으로 실행하지 않도록 =, +, @ 등으로 시작하는 글자 앞에 ' 를 붙인다.

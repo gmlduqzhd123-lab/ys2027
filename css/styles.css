@@ -1497,6 +1497,15 @@ mark.search-hl {
   color: #0f172a;
 }
 
+.money-hint {
+  margin-top: 0.25rem;
+  min-height: 1.1em;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .storage-notice {
   display: flex;
   align-items: center;

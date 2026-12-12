@@ -432,3 +432,20 @@ test("통합 검색이 화면의 도구·메뉴를 찾고, 두 단어·붙여 �
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("금액 입력칸 아래에 쉼표와 만 원 단위가 보인다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  assert.equal(await page.textContent("#settleReceived-hint"), "640,000원 (64만 원)");
+  await page.fill("#settleReceived", "1234500");
+  assert.equal(await page.textContent("#settleReceived-hint"), "1,234,500원 (123만 4,500원)");
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-tools"));
+  await page.fill("#contractAmountInput", "150000000");
+  assert.equal(await page.textContent("#contractAmountInput-hint"), "150,000,000원 (1억 5,000만 원)");
+  assert.equal(await page.getAttribute("#contractAmountInput", "aria-describedby"), "contractAmountInput-hint");
+  // 코드가 값을 채워도(모범 답안) 표시가 따라온다
+  await page.evaluate(() => { window.switchMainTab("tab-lab", "lab-sub-1"); window.fillLab1Answer(); });
+  assert.equal(await page.textContent("#lab1Amt3-hint"), "450,000원 (45만 원)");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

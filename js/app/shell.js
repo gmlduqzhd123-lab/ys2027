@@ -143,6 +143,7 @@
   const pendingInits = [];
 
   function finishInits() {
+    refreshMoneyHints();
     document.documentElement.dataset.appReady = "1";
   }
 

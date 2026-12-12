@@ -701,7 +701,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="preTotalGrant">총 교부금액 (원)</label>
-                <input type="number" id="preTotalGrant" class="form-input" value="1200000" step="10000" />
+                <input type="number" id="preTotalGrant" data-money class="form-input" value="1200000" step="10000" />
               </div>
             </div>
 
@@ -850,7 +850,7 @@
               <div class="grid-2">
                 <div class="form-group">
                   <label class="form-label" for="travelFare">1인당 왕복 운임 실비 (원)</label>
-                  <input type="number" id="travelFare" class="form-input" value="0" min="0" step="1000" placeholder="철도·버스·유류비 등" />
+                  <input type="number" id="travelFare" data-money class="form-input" value="0" min="0" step="1000" placeholder="철도·버스·유류비 등" />
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="travelOutCar">공용차량 이용 여부</label>
@@ -902,7 +902,7 @@
 
             <div class="form-group">
               <label class="form-label" for="contractAmountInput">예상 계약 금액 (원)</label>
-              <input type="number" id="contractAmountInput" class="form-input" value="15000000" min="0" step="100000" placeholder="예: 15000000" />
+              <input type="number" id="contractAmountInput" data-money class="form-input" value="15000000" min="0" step="100000" placeholder="예: 15000000" />
             </div>
 
             <label class="check-item mb-1" style="margin-bottom:0.85rem;">
@@ -935,7 +935,7 @@
             <div class="grid-4 mb-1 no-print">
               <div class="form-group">
                 <label class="form-label" for="settleReceived">개산급 수령액 (원)</label>
-                <input type="number" id="settleReceived" class="form-input" value="640000" step="10000" />
+                <input type="number" id="settleReceived" data-money class="form-input" value="640000" step="10000" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="settleEndDate">최종 집행 완료일</label>
@@ -1030,7 +1030,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="promoTotal">집행 예정 총액(원)</label>
-                <input type="number" id="promoTotal" class="form-input" value="200000" step="10000" />
+                <input type="number" id="promoTotal" data-money class="form-input" value="200000" step="10000" />
               </div>
             </div>
             <div id="promoResultBox" class="surface-box"></div>
@@ -1377,7 +1377,7 @@
                         </select>
                       </td>
                       <td><input type="text" id="lab1Formula1" aria-label="1행 산출식" class="form-input" placeholder="150,000원×1식×3회" /></td>
-                      <td><input type="number" id="lab1Amt1" aria-label="1행 요구액 (원)" class="form-input" placeholder="450000" /></td>
+                      <td><input type="number" id="lab1Amt1" data-money aria-label="1행 요구액 (원)" class="form-input" placeholder="450000" /></td>
                     </tr>
                     <tr>
                       <td><strong>2) 학생용 간식 구입</strong><br/><span class="text-xs" style="color:var(--danger);">*30% 미만(36만 원 미만) 의무</span></td>
@@ -1391,7 +1391,7 @@
                         </select>
                       </td>
                       <td><input type="text" id="lab1Formula2" aria-label="2행 산출식" class="form-input" placeholder="50,000원×1식×6회" /></td>
-                      <td><input type="number" id="lab1Amt2" aria-label="2행 요구액 (원)" class="form-input" placeholder="300000" /></td>
+                      <td><input type="number" id="lab1Amt2" data-money aria-label="2행 요구액 (원)" class="form-input" placeholder="300000" /></td>
                     </tr>
                     <tr>
                       <td><strong>3) 외부 강사 편성</strong><br/><span class="text-xs text-brand">*일반강사Ⅱ 1명, 2시간×3회</span></td>
@@ -1405,7 +1405,7 @@
                         </select>
                       </td>
                       <td><input type="text" id="lab1Formula3" aria-label="3행 산출식" class="form-input" placeholder="150,000원×1명×3회" /></td>
-                      <td><input type="number" id="lab1Amt3" aria-label="3행 요구액 (원)" class="form-input" placeholder="450000" /></td>
+                      <td><input type="number" id="lab1Amt3" data-money aria-label="3행 요구액 (원)" class="form-input" placeholder="450000" /></td>
                     </tr>
                   </tbody>
                 </table>
