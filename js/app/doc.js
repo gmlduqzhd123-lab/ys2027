@@ -6,6 +6,11 @@
   // 4. MODULE 2: 공문서 린터 v3.0 (24시간제 자동변환 + 오프셋 정확 치환 + 내부결재 어조 + 들여쓰기·천단위 쉼표)
   // ==========================================
   function initLinterModule() {
+    document.getElementById("lintSampleSelect").innerHTML = window.EDU_DATA.linterSamples
+      .map((s, i) => `<option value="${i}">${escapeHtml(s.name.replace(/^샘플 (\d+):/, "예문 $1:"))}</option>`)
+      .join("");
+    const titleInput = document.getElementById("lintTitleInput");
+    titleInput.placeholder = localizeExampleText(titleInput.placeholder);
     window.loadLinterSample(0);
     document.getElementById("runLintBtn").addEventListener("click", () => {
       appState.lintCount = (appState.lintCount || 0) + 1;
@@ -63,12 +68,15 @@
   }
 
   window.loadLinterSample = function (idx) {
-    const sample = window.EDU_DATA.linterSamples[idx];
+    const sample = window.EDU_DATA.linterSamples[Number(idx)];
     if (!sample) return;
+    const sel = document.getElementById("lintSampleSelect");
+    if (sel) sel.value = String(Number(idx));
     lintUndoStack = [];
     updateUndoBtn();
-    document.getElementById("lintTitleInput").value = sample.title;
-    document.getElementById("lintBodyInput").value = sample.body;
+    if (sample.mode) document.getElementById("lintDocModeSelect").value = sample.mode;
+    document.getElementById("lintTitleInput").value = localizeExampleText(sample.title);
+    document.getElementById("lintBodyInput").value = localizeExampleText(sample.body);
     runDocumentLinter();
   };
 
@@ -228,7 +236,8 @@
       });
     }
 
-    const endSingleSpace = /([^\s\n]) 끝\./g;
+    // 마지막 글자와 '끝.' 사이가 0칸 또는 1칸이면 알린다(문서 맨 끝의 '끝.'만 본다).
+    const endSingleSpace = /([^\s]) ?끝\.(?=\s*$)/g;
     while ((match = endSingleSpace.exec(body)) !== null) {
       pushBodyIssue({
         type: "warn",
@@ -363,7 +372,7 @@
       { regex: /강화시키기\s*위한/g, right: "강화하기 위한", cat: "불필요한 사동 표현", reason: "'~하다'로 충분한 곳에 '~시키다'를 남용하지 않습니다." },
       { regex: /계획되었습니다/g, right: "계획하였습니다", cat: "능동형 문장 권장 (p.8)", reason: "책임 소재가 분명한 능동형 표현을 권장합니다." },
       { regex: /에\s*있어서/g, right: "에서", cat: "일본어 번역 투", reason: "'~에 있어서'는 일본어 번역 투이므로 '~에서' 또는 '~에 관하여'로 고칩니다." },
-      { regex: /요망\b/g, right: "바람", cat: "권위적 표현 순화", reason: "'요망' 대신 '~하기 바람'을 권장합니다." },
+      { regex: /요망(?![가-힣])/g, right: "바람", cat: "권위적 표현 순화", reason: "'요망' 대신 '~하기 바람'을 권장합니다." },
       { regex: /해마다\s*매년/g, right: "매년", cat: "중복 표현 (공문서 바로쓰기)", reason: "'해마다'와 '매년'은 같은 뜻의 중복 표현입니다." },
       { regex: /새로\s*신축/g, right: "신축", cat: "중복 표현 (공문서 바로쓰기)", reason: "'신축(新築)'에 이미 '새로'의 의미가 포함되어 있습니다." },
       { regex: /다시\s*재건/g, right: "재건", cat: "중복 표현 (공문서 바로쓰기)", reason: "'재건(再建)'에 이미 '다시'의 의미가 포함되어 있습니다." },
@@ -409,7 +418,7 @@
 
     // 13. 순화어 사전 매칭 (모든 발생 위치 오프셋 기록)
     window.EDU_DATA.purifiedTerms.forEach((item) => {
-      if (item.wrong === "귀교" || item.wrong === "귀사") return;
+      if (item.ruleOnly || item.wrong === "귀교" || item.wrong === "귀사") return;
       let from = 0;
       const cleanRight = item.right.split("/")[0].split("(")[0].trim();
       while (from < body.length) {
@@ -496,12 +505,31 @@
           <div style="font-size:0.9rem; margin-bottom:0.22rem;"><span class="lint-wrong">${escapeHtml(iss.wrong)}</span><span style="margin:0 0.3rem;">→</span><span class="lint-right">${escapeHtml(iss.right)}</span></div>
           <div class="text-xs text-secondary">${escapeHtml(iss.reason)}</div>
         </div>
-        ${iss.fixTarget !== "none" ? `<button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "applySingleLintFix", idx)}>적용</button>` : ""}
+        <div class="lint-issue-actions">
+          ${iss.fixTarget !== "none" ? `<button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "applySingleLintFix", idx)}>적용</button>` : ""}
+          ${findDictEntryForIssue(iss) ? `<button type="button" class="btn btn-sm btn-outline" ${bindAction("click", "openDictForIssue", idx)} aria-label="사전 보기: '${escapeHtml(iss.wrong)}'">사전 <span aria-hidden="true">▸</span></button>` : ""}
+        </div>
       </div>
     `
       )
       .join("");
   }
+
+  // 린터가 알린 항목과 같은 순화 사전 항목(같은 낱말, 또는 같은 규칙 분류)
+  function findDictEntryForIssue(iss) {
+    const terms = window.EDU_DATA.purifiedTerms;
+    return terms.find((t) => !t.ruleOnly && t.wrong === iss.wrong) || terms.find((t) => t.lintCategory && t.lintCategory === iss.category) || null;
+  }
+
+  window.openDictForIssue = function (idx) {
+    const entry = lastLintFixes[idx] && findDictEntryForIssue(lastLintFixes[idx]);
+    if (!entry) return;
+    window.switchMainTab("tab-doc", "doc-sub-dict");
+    document.getElementById("dictCategoryFilter").value = "ALL";
+    document.getElementById("dictSearchInput").value = entry.wrong;
+    renderPurifiedDict();
+    document.getElementById("dictSearchInput").scrollIntoView({ block: "center" });
+  };
 
   window.applySingleLintFix = function (idx) {
     const iss = lastLintFixes[idx];
@@ -582,7 +610,15 @@
 
   function restoreBuilderDraftToForm() {
     const d = appState.builderDraft;
-    if (!d) return;
+    if (!d) {
+      // 처음 쓰는 사람: 화면에 미리 적힌 예시를 올해 학년도로 맞춘다.
+      BUILDER_FIELD_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.type !== "checkbox") el.value = localizeExampleText(el.value);
+      });
+      builderTableRows = localizeExample(builderTableRows);
+      return;
+    }
     BUILDER_FIELD_IDS.forEach((id) => {
       const el = document.getElementById(id);
       if (!el || d[id] === undefined) return;
@@ -691,8 +727,9 @@
   }
 
   window.loadBuilderPreset = function (presetKey) {
-    const p = window.EDU_DATA.builderPresets && window.EDU_DATA.builderPresets[presetKey];
-    if (!p) return;
+    const raw = window.EDU_DATA.builderPresets && window.EDU_DATA.builderPresets[presetKey];
+    if (!raw) return;
+    const p = localizeExample(raw);
     document.getElementById("bDocType").value = p.docType;
     document.getElementById("bRelatedDoc").value = p.related;
     document.getElementById("bTitle").value = p.title;
@@ -705,7 +742,7 @@
     document.getElementById("bBudget").value = p.budget;
     document.getElementById("bAttachments").value = p.attachments;
     document.getElementById("bIncludeTable").checked = Boolean(p.includeTable);
-    builderTableRows = clone(p.tableRows || defaultBuilderTableRows);
+    builderTableRows = clone(p.tableRows || localizeExample(defaultBuilderTableRows));
     captureBuilderDraft();
     renderBuilderTableEditor();
     renderBuilderPreview();

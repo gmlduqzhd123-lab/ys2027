@@ -159,7 +159,7 @@
     }
 
     // 우측: 최근 작업 이어하기
-    const draftTitle = (appState.builderDraft && appState.builderDraft.bTitle) || "2026학년도 1학기 현장체험학습 사전답사 실시 계획";
+    const draftTitle = (appState.builderDraft && appState.builderDraft.bTitle) || localizeExampleText("2026학년도 1학기 현장체험학습 사전답사 실시 계획");
     const draftCnt = (appState.savedDrafts || []).length;
 
     const received = appState.settlement.received || 0;
@@ -272,7 +272,7 @@
     if (elRole) elRole.textContent = `${pct}%`;
 
     const elQuiz = document.getElementById("statQuizBest");
-    if (elQuiz) elQuiz.textContent = appState.quizBestScore !== null ? `${appState.quizBestScore} / 20` : "- 점";
+    if (elQuiz) elQuiz.textContent = appState.quizBestPct !== null ? `${appState.quizBestPct}점` : "- 점";
 
     const elLint = document.getElementById("statLintCount");
     if (elLint) elLint.textContent = `${appState.lintCount || 0} 회`;

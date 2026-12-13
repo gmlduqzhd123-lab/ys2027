@@ -300,8 +300,11 @@ test("보안 정책(CSP): 인라인 스크립트가 없고, 탭·버튼을 써�
   }
   // HTML에 적힌 연결(data-on-click)과 JS가 그린 연결이 실제로 동작하는지
   await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
-  await page.click('[data-on-click="loadLinterSample"][data-args="[1]"]');
-  assert.ok((await page.inputValue("#lintBodyInput")).length > 20, "예시 문서 불러오기 버튼 동작");
+  await page.selectOption("#lintSampleSelect", "1");
+  assert.ok((await page.inputValue("#lintBodyInput")).includes("에듀테크"), "예문 고르기(data-on-change + $value) 동작");
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.click('[data-on-click="loadBuilderPreset"][data-args=\'["instructor"]\']');
+  assert.match(await page.inputValue("#bTitle"), /외부강사/, "HTML의 data-args 버튼 동작");
   await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
   const rowsBefore = await page.$$eval("#settlementTableBody tr", (r) => r.length);
   await page.click('[data-on-click="addSettlementRow"]');
@@ -522,4 +525,108 @@ test("보안 정책(CSP): <style>은 허락한 설치 안내 스타일만 쓰이
   assert.ok(manifest.icons.every((i) => i.purpose === "any" || i.purpose === "maskable"), "any와 maskable을 한 아이콘에 섞지 않음");
   for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(ROOT, icon.src)), `${icon.src} 없음`);
   assert.equal(manifest.icons.filter((i) => i.purpose === "maskable").length, 2);
+});
+
+test("퀴즈: 문항 수가 화면에 맞게 나오고, 해설에 근거가 보이며, 예전 최고점(20문항)은 100점 만점으로 옮겨진다", async () => {
+  const { ctx, page, errors } = await openPage({ viewport: { width: 1366, height: 850 } }, (p) =>
+    p.addInitScript(() => {
+      if (!localStorage.getItem("EDU_PORTAL_STATE_2027_V2")) localStorage.setItem("EDU_PORTAL_STATE_2027_V2", JSON.stringify({ quizBestScore: 16 }));
+    })
+  );
+  assert.equal(await page.evaluate(() => appState.quizBestPct), 80, "예전 16/20 → 80점");
+  const total = await page.evaluate(() => window.EDU_DATA.quizQuestions.length);
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  assert.equal(await page.textContent("#quizTotalCount"), String(total));
+  await page.evaluate(() => window.EDU_DATA.quizQuestions.forEach((q) => window.answerQuiz(q.id, q.answer)));
+  assert.equal(await page.evaluate(() => appState.quizBestPct), 100);
+  assert.match(await page.textContent("#quizScoreBadge"), new RegExp(`${total} / ${total} \\(100점\\)`));
+  assert.match(await page.textContent("#quizContainer, #tab-quiz"), /근거: /);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("린터 예문 7개: 오류 예문은 찾고 일괄 교정하면 0건, 모범 예문은 0건 / 기안 예시 9개가 모두 열린다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
+  const samples = await page.evaluate(() => window.EDU_DATA.linterSamples.map((s) => ({ name: s.name, mode: s.mode || "external" })));
+  assert.equal(await page.$$eval("#lintSampleSelect option", (o) => o.length), samples.length);
+  const count = () => page.$$eval("#lintIssuesContainer .lint-issue-card", (els) => els.length);
+  for (const [i, s] of samples.entries()) {
+    await page.selectOption("#lintSampleSelect", String(i));
+    assert.equal(await page.inputValue("#lintDocModeSelect"), s.mode, `${s.name} 문서 성격`);
+    const n = await count();
+    if (s.name.includes("오류 0건")) assert.equal(n, 0, `${s.name}: ${n}건`);
+    else {
+      assert.ok(n >= 3, `${s.name}: ${n}건`);
+      await page.click("#applyAllFixesBtn");
+      assert.equal(await count(), 0, `${s.name} 일괄 교정 뒤`);
+    }
+  }
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  for (const key of await page.evaluate(() => Object.keys(window.EDU_DATA.builderPresets))) {
+    await page.click(`[data-on-click="loadBuilderPreset"][data-args='["${key}"]']`);
+    const title = await page.inputValue("#bTitle");
+    assert.ok(title.length > 5 && (await page.textContent("#builderPreviewCard")).includes(title), `${key} 미리보기`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("린터가 알린 항목에서 '사전 ▸'을 누르면 순화 사전의 설명으로 간다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => { window.switchMainTab("tab-doc", "doc-sub-linter"); window.loadLinterSample(0); });
+  const cards = page.locator("#lintIssuesContainer .lint-issue-card");
+  const total = await cards.count();
+  const linked = await page.locator("#lintIssuesContainer .lint-issue-card button", { hasText: "사전 ▸" }).count();
+  assert.ok(linked >= total - 2, `사전 연결 ${linked}/${total}`);
+  // 낱말 순화(익일)
+  await cards.filter({ hasText: "익일" }).getByRole("button", { name: /^사전 보기/ }).click();
+  assert.ok(await page.isVisible("#doc-sub-dict"));
+  assert.equal(await page.inputValue("#dictSearchInput"), "익일");
+  assert.match(await page.textContent("#dictTableBody"), /다음 날/);
+  // 규칙(날짜 표기법) → 공문서 표기·띄어쓰기 설명
+  await page.evaluate(() => { window.switchMainTab("tab-doc", "doc-sub-linter"); window.loadLinterSample(0); });
+  await cards.filter({ hasText: "날짜 표기법" }).first().getByRole("button", { name: /^사전 보기/ }).click();
+  const rows = await page.$$eval("#dictTableBody tr", (r) => r.map((x) => x.textContent));
+  assert.equal(rows.length, 1);
+  assert.match(rows[0], /공문서 표기·띄어쓰기.*2026\. 7\. 17\./);
+  // 규칙 설명 항목은 린터가 글자 그대로 찾지 않는다(모범 예문은 여전히 0건)
+  await page.evaluate(() => { window.switchMainTab("tab-doc", "doc-sub-linter"); window.loadLinterSample(2); });
+  assert.equal(await cards.count(), 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("보직 한해살이에 학년부장이 있고, 강의안 외 업무에는 '보강' 표시가 붙는다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-role", "role-sub-dept"));
+  await page.locator("#deptSelectorBar button", { hasText: "학년부장" }).click();
+  assert.match(await page.textContent("#deptDetailContainer"), /학년부장 \(학년 운영\) 연간 한해살이/);
+  assert.equal(await page.locator("#deptDetailContainer .check-title .badge", { hasText: "보강" }).count(), 9);
+  await page.locator("#deptSelectorBar button", { hasText: "교무부장 (학사)" }).click();
+  assert.equal(await page.locator("#deptDetailContainer .check-title .badge", { hasText: "보강" }).count(), 0, "강의안 업무에는 표시 없음");
+  assert.match(await page.textContent("#role-sub-dept [data-basis]"), /보강/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("연수 단골 주제 카드와 '틀린 내용 알리기'가 GitHub 이슈 작성 화면을 연다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await ctx.route("https://github.com/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "ok" }));
+  await page.evaluate(() => window.switchMainTab("tab-role", "role-sub-tools"));
+  assert.ok((await page.locator("#policyTopicsGrid > .surface-box").count()) >= 6);
+  assert.match(await page.textContent("#pt-safety"), /2025\. 6\. 21\./);
+  const [popup] = await Promise.all([
+    ctx.waitForEvent("page"),
+    page.locator("#pt-rights .report-link").click(),
+  ]);
+  const url = new URL(popup.url());
+  assert.equal(url.origin + url.pathname, "https://github.com/gmlduqzhd123-lab/ys2027/issues/new");
+  assert.match(url.searchParams.get("title"), /^\[내용 오류\] 연수 단골 주제: 교육활동 보호/);
+  assert.match(url.searchParams.get("body"), /개인정보는 적지 마세요/);
+  await popup.close();
+  assert.ok((await page.locator("[data-basis] .report-link").count()) >= 1, "근거 줄에도 알리기 버튼");
+  assert.equal(await page.locator("#reportIssueSettingsBtn").count(), 1);
+  assert.deepEqual(errors, []);
+  await ctx.close();
 });

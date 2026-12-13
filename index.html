@@ -24,8 +24,8 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=3.3.0" />
-  <script defer src="./ys-install.js?v=3.3.0"></script>
+  <link rel="stylesheet" href="css/styles.css?v=3.4.0" />
+  <script defer src="./ys-install.js?v=3.4.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -40,7 +40,7 @@
         <div>
           <div class="brand-title">
             슬기로운 교직실무 포털
-            <span class="brand-badge">2027 초등 1정 연수 v3.3</span>
+            <span class="brand-badge">2027 초등 1정 연수 v3.4</span>
           </div>
           <div class="brand-subtitle">
             <span>성찰하는 교사 성장하는 교실 2 · 에듀파인 · 공문서 · 학교회계 · 보직교사 · AI 협업</span>
@@ -346,9 +346,7 @@
                 <option value="external">대외발송 (타 기관·학부모)</option>
                 <option value="internal">내부결재 (학교 내부 기안)</option>
               </select>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadLinterSample" data-args='[0]'>예문 1 (체험학습)</button>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadLinterSample" data-args='[1]'>예문 2 (연수·물품)</button>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadLinterSample" data-args='[2]'>예문 3 (표준 모범)</button>
+              <select id="lintSampleSelect" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.8rem;" aria-label="연습용 예문 불러오기" data-on-change="loadLinterSample" data-args='["$value"]'></select>
             </div>
           </div>
 
@@ -433,6 +431,9 @@
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["purchase"]'>물품품의</button>
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["letter"]'>가정통신문</button>
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["openclass"]'>공개수업</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["sportsday"]'>운동회</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["camp"]'>수련활동</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["drill"]'>대피 훈련</button>
               </div>
             </div>
 
@@ -556,6 +557,7 @@
                 <option value="일본어 투">일본어 투·음차어</option>
                 <option value="외국어·외래어 순화">외국어·외래어 순화</option>
                 <option value="외래어 표기 오류">외래어 표기 오류</option>
+                <option value="공문서 표기·띄어쓰기">공문서 표기·띄어쓰기 (린터 규칙 설명)</option>
               </select>
               <input type="text" id="dictSearchInput" aria-label="순화어 단어 검색" class="form-input" style="width:220px;" placeholder="단어 검색 (예: 익일, 게첩, 부페)..." />
             </div>
@@ -628,6 +630,7 @@
           </div>
 
           <div id="costFinderGrid" class="grid-2" data-mobile-collapse="4"></div>
+          <div class="mt-1" data-basis="costFinder"></div>
         </div>
 
         <div class="card">
@@ -638,6 +641,7 @@
             </div>
           </div>
           <div id="costVsGrid" class="grid-2" data-mobile-collapse="3"></div>
+          <div class="mt-1" data-basis="costCompare"></div>
         </div>
       </div>
 
@@ -1084,7 +1088,7 @@
     <section id="tab-role" class="tab-panel">
       <h1 class="sr-only">보직 · AI협업</h1>
       <div class="sub-nav" role="tablist" aria-label="보직 및 협업 세부 도구">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="role-sub-dept"><span class="lbl-full">8대 보직 한해살이 & 월별 타임라인</span><span class="lbl-short" aria-hidden="true">보직 한해살이</span></button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="role-sub-dept"><span class="lbl-full">8대 보직 + 학년부장 한해살이 & 월별 타임라인</span><span class="lbl-short" aria-hidden="true">보직 한해살이</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-tools"><span class="lbl-full">업무DB · 문서등록대장 · 4대 협업 도구</span><span class="lbl-short" aria-hidden="true">협업 도구</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-ai"><span class="lbl-full">전남교육 AI & 개인정보 가드 프롬프트</span><span class="lbl-short" aria-hidden="true">AI 프롬프트</span></button>
       </div>
@@ -1156,10 +1160,20 @@
 
         <!-- 선택된 부서 또는 월별 통합 체크리스트 -->
         <div id="deptDetailContainer"></div>
+        <div class="mt-1" data-basis="roleTasks"></div>
       </div>
 
       <!-- Sub 4-2: 업무DB, 문서등록대장, 협업 도구 4종 -->
       <div id="role-sub-tools" class="sub-panel">
+        <div class="card mb-2" id="policyTopicsCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">연수 단골 주제: 최근 바뀐 제도와 꼭 볼 공식 자료</h2>
+              <div class="card-subtitle">교권·학교폭력·체험학습 안전·아동학대 신고·생활기록부·복무 · <span class="badge badge-gray">보강</span> 강의안 밖 내용이라 요점과 확인할 곳만 담았습니다. 판단은 최신 공식 자료로 하세요.</div>
+            </div>
+          </div>
+          <div id="policyTopicsGrid" class="grid-3" data-mobile-collapse="2"></div>
+        </div>
         <div class="grid-2 mb-2">
           <div class="card">
             <div class="card-header">
@@ -1571,11 +1585,11 @@
         <div class="card mb-2" id="quizMainCard">
           <div class="card-header">
             <div>
-              <h2 class="card-title">2027 초등 1급 정교사 「교직실무」 종합 능력평가 (20문항)</h2>
+              <h2 class="card-title">2027 초등 1급 정교사 「교직실무」 종합 능력평가 (<span id="quizTotalCount">50</span>문항)</h2>
               <div class="card-subtitle">키보드 <code>1~4</code> 선택 · <code>←/→</code> 문제 이동 지원 · 연수장 발표 모드에서 정답을 가리고 토론할 수 있습니다.</div>
             </div>
             <div class="row-wrap">
-              <span id="quizScoreBadge" class="badge badge-blue" role="status" aria-live="polite">점수: 0 / 20</span>
+              <span id="quizScoreBadge" class="badge badge-blue" role="status" aria-live="polite">점수: 0 / 50</span>
               <button type="button" id="quizPresenterToggleBtn" class="btn btn-sm btn-secondary" data-on-click="toggleQuizPresenterMode">발표 모드: OFF</button>
               <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["certificate"]'>이수 리포트 인쇄</button>
               <button type="button" class="btn btn-sm btn-secondary" data-on-click="resetQuiz">다시 풀기</button>
@@ -1590,7 +1604,7 @@
               <button type="button" id="quizModeWrongBtn" class="btn btn-sm btn-danger" data-on-click="setQuizMode" data-args='["wrong"]'>오답만 다시 보기 (<span id="quizWrongCount">0</span>)</button>
             </div>
             <select id="quizCategoryFilter" aria-label="퀴즈 영역 선택" class="form-select w-auto">
-              <option value="ALL">전체 영역 (20문항)</option>
+              <option value="ALL">전체 영역</option>
               <option value="공문서">공문서 · 공공언어</option>
               <option value="회계">학교회계 · 비목 · 품의 · 업무추진비</option>
               <option value="보직">보직교사 · 협업 · AI 도구</option>
@@ -1639,6 +1653,7 @@
             </div>
           </div>
 
+          <div class="mb-1" data-basis="faq"></div>
           <div id="faqAccordionContainer"></div>
         </div>
       </div>
@@ -1709,6 +1724,12 @@
             <button type="button" class="btn btn-danger btn-sm" id="resetProgressBtn">전체 기록 초기화</button>
           </div>
         </div>
+
+        <div style="border-top:1px solid var(--border-color); padding-top:1rem;">
+          <div class="mb-1 fw-700" style="font-size:0.9rem;">3. 내용이 틀렸어요</div>
+          <p class="text-xs text-muted mb-1">금액·규정·해설이 틀렸거나 바뀌었으면 알려 주세요. GitHub 이슈 작성 화면이 새 창으로 열립니다(GitHub 계정 필요). 계정이 없으면 연수 담당자에게 말씀해 주세요. 개인정보는 적지 마세요.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="reportIssueSettingsBtn" data-on-click="reportContentIssue" data-args='["앱 전체 (설정 창)"]'>틀린 내용 알리기</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1745,17 +1766,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script src="js/data.js?v=3.3.0"></script>
-  <script src="js/qr.js?v=3.3.0"></script>
-  <script src="js/app/core.js?v=3.3.0"></script>
-  <script src="js/app/shell.js?v=3.3.0"></script>
-  <script src="js/app/home.js?v=3.3.0"></script>
-  <script src="js/app/doc.js?v=3.3.0"></script>
-  <script src="js/app/budget.js?v=3.3.0"></script>
-  <script src="js/app/role.js?v=3.3.0"></script>
-  <script src="js/app/lab.js?v=3.3.0"></script>
-  <script src="js/app/quiz.js?v=3.3.0"></script>
-  <script src="js/app/search.js?v=3.3.0"></script>
-  <script src="js/app.js?v=3.3.0"></script>
+  <script src="js/data.js?v=3.4.0"></script>
+  <script src="js/qr.js?v=3.4.0"></script>
+  <script src="js/app/core.js?v=3.4.0"></script>
+  <script src="js/app/shell.js?v=3.4.0"></script>
+  <script src="js/app/home.js?v=3.4.0"></script>
+  <script src="js/app/doc.js?v=3.4.0"></script>
+  <script src="js/app/budget.js?v=3.4.0"></script>
+  <script src="js/app/role.js?v=3.4.0"></script>
+  <script src="js/app/lab.js?v=3.4.0"></script>
+  <script src="js/app/quiz.js?v=3.4.0"></script>
+  <script src="js/app/search.js?v=3.4.0"></script>
+  <script src="js/app.js?v=3.4.0"></script>
 </body>
 </html>

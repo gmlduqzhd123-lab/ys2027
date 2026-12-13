@@ -5,7 +5,31 @@
   // ==========================================
   // 6. MODULE 4: 8대 보직 한해살이 (학년도 동적 .ics + 커스텀 업무 포함) & AI PII 가드
   // ==========================================
+  function renderPolicyTopics() {
+    const P = window.EDU_DATA.policyTopics;
+    const grid = document.getElementById("policyTopicsGrid");
+    if (!P || !grid) return;
+    grid.innerHTML = P.items
+      .map(
+        (t) => `<div class="surface-box" id="${escapeHtml(t.id)}">
+          <div class="fw-800 text-brand" style="font-size:0.95rem; margin-bottom:0.45rem;">${escapeHtml(t.title)}</div>
+          <ul class="stack-sm text-sm" style="padding-left:1.1rem;">${t.points.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+          <div class="text-xs fw-700 mt-1">꼭 확인할 것</div>
+          <ul class="text-xs text-secondary" style="padding-left:1.1rem;">${t.check.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+          <div class="quiz-source">근거: ${escapeHtml(t.sources)} · ${escapeHtml(P.asOf)} 기준 ${reportIssueButton(`연수 단골 주제: ${t.title}`)}</div>
+        </div>`
+      )
+      .join("");
+    applyMobileCollapse(grid);
+  }
+
   function initRoleModule() {
+    renderPolicyTopics();
+    // 캘린더 내보내기 학년도: 올해와 다음 학년도. 11월부터는 다음 학년도를 미리 고른다.
+    const sy = currentSchoolYear();
+    const now = new Date();
+    const pick = now.getMonth() >= 10 || now.getMonth() <= 1 ? sy + 1 : sy;
+    document.getElementById("icsYearSelect").innerHTML = [sy, sy + 1].map((y) => `<option value="${y}"${y === pick ? " selected" : ""}>${y}학년도</option>`).join("");
     document.getElementById("customTaskDept").innerHTML = window.EDU_DATA.departments.map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("");
     document.getElementById("customTaskMonth").value = String(selectedMonth);
     renderMonthFilterBar();
@@ -94,6 +118,11 @@
     return { total, done };
   }
 
+  // 강의안에 없는 일반 업무 예시(보강)는 따로 표시한다.
+  function extraBadge(t) {
+    return t.extra ? ` <span class="badge badge-gray" title="강의안 외 보강 항목: 학교마다 업무 분장이 다르니 우리 학교 분장표를 확인하세요">보강</span>` : "";
+  }
+
   function renderDepartments() {
     document.getElementById("deptSelectorBar").innerHTML = window.EDU_DATA.departments
       .map((d) => {
@@ -127,7 +156,7 @@
           </div>
           ${monthTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${selectedMonth}월 예정된 기본 과업이 없습니다.</div>` : `<div class="grid-2">${monthTasks.map((t) => {
             const checked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}${extraBadge(t)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`}
         </div>
       `;
@@ -148,7 +177,7 @@
         <div class="grid-3">
           ${dept.periods.map((p) => `<div class="surface-box"><div class="fw-800 text-brand" style="font-size:0.94rem; margin-bottom:0.7rem;">${escapeHtml(p.period)}</div>${p.tasks.map((t) => {
             const isChecked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}${extraBadge(t)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`).join("")}
         </div>
         ${myCustomForDept.length > 0 ? `<div class="surface-box mt-2"><div class="fw-800" style="font-size:0.9rem; margin-bottom:0.55rem; color:var(--purple);">우리 학교 추가 업무 (${myCustomForDept.length}건)</div><div class="grid-2">${myCustomForDept.map((ct) => {
@@ -196,9 +225,9 @@
     ].map(icsFold).join("\r\n");
   }
 
-  // P1-3 해결: 학년도 선택(2026/2027) + 사용자 추가 업무(customTasks) 모두 .ics 포함!
+  // 학년도 선택(올해·다음 학년도) + 사용자 추가 업무(customTasks) 모두 .ics 포함
   window.exportRoleIcs = function () {
-    const year = parseInt(document.getElementById("icsYearSelect")?.value, 10) || 2027;
+    const year = parseInt(document.getElementById("icsYearSelect")?.value, 10) || currentSchoolYear();
     const myDepts = window.EDU_DATA.departments.filter((d) => appState.selectedDepts.includes(d.id));
     const events = [];
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");

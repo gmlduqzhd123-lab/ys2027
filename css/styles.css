@@ -2009,6 +2009,11 @@ code {
   text-decoration: underline;
   cursor: pointer;
 }
+.basis-link.report-link {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
 @media (max-width: 768px) {
   .basis-note { font-size: 0.8125rem; }
   .basis-link { min-height: 44px; padding: 0 0.4rem; }
@@ -2126,3 +2131,7 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
   .mc-hidden { display: none !important; }
   .mc-toggle:not([hidden]) { display: flex; width: 100%; justify-content: center; margin-top: 0.75rem; min-height: 44px; }
 }
+
+.quiz-source { margin-top: 0.35rem; font-size: 0.78rem; color: var(--text-muted); }
+
+.lint-issue-actions { display: flex; flex-direction: column; gap: 0.35rem; align-items: stretch; }

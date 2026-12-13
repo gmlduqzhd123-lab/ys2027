@@ -154,6 +154,7 @@
         <div class="fw-700" style="font-size:0.93rem; margin-bottom:0.25rem;">${escapeHtml(c.category)}</div>
         <div class="fw-800 text-brand" style="font-size:1rem; margin-bottom:0.35rem;">→ 『${escapeHtml(c.item)}』</div>
         <div class="text-xs text-secondary">${escapeHtml(c.note)}</div>
+        ${c.extra ? `<div class="quiz-source"><span class="badge badge-gray">보강</span> 근거: ${escapeHtml(c.source)} ${reportIssueButton(`비목 찾기 ${c.id}`)}</div>` : ""}
       </div>
     `
       )

@@ -64,3 +64,89 @@ test("실습 1 정답 · 퀴즈 8번 · 기안문 예시 · 비목 마법사의 
   const wizard = JSON.stringify(D.costWizardTree);
   assert.ok(wizard.includes(`일반강사Ⅱ 기본 ${r.baseRate / 10000}만+초과 ${r.extraRate / 10000}만`), "비목 마법사(costWizardTree)의 일반강사Ⅱ 안내");
 });
+
+test("퀴즈: 문항마다 근거가 있고, 정답 위치가 고르며, 금액 문제는 기준표와 같다", () => {
+  const Q = D.quizQuestions;
+  assert.equal(new Set(Q.map((q) => q.id)).size, Q.length, "문항 번호 중복 없음");
+  for (const q of Q) {
+    assert.ok(q.source && q.source.length > 3, `${q.id}번 근거 없음`);
+    assert.equal(q.options.length, 4, `${q.id}번 보기 4개`);
+    assert.ok(q.answer >= 0 && q.answer < 4, `${q.id}번 정답 번호`);
+    assert.equal(new Set(q.options).size, 4, `${q.id}번 보기 중복`);
+  }
+  const counts = [0, 1, 2, 3].map((i) => Q.filter((q) => q.answer === i).length);
+  assert.ok(Math.max(...counts) - Math.min(...counts) <= Math.ceil(Q.length / 8), `정답 위치 쏠림: ${counts}`);
+
+  const L = D.limits;
+  const T = D.travelRules;
+  const answerOf = (id) => { const q = Q.find((x) => x.id === id); return q.options[q.answer]; };
+  assert.equal(answerOf(38), won(L.classOpPerClass + L.classOpPerStudent * 25), "38번 학급운영비");
+  assert.match(answerOf(39), new RegExp(`축·조의금 ${L.condolenceCash / 10000}만 원, 화환·조화 ${L.condolenceWreath / 10000}만 원`), "39번 경조사비");
+  assert.equal(answerOf(43), won(T.inRegionOver4h - T.inRegionOfficialCarDeduct), "43번 관내 여비");
+  assert.ok(L.contractOneQuoteRecommendTwoOver < 15000000 && 15000000 <= L.contractOneQuote, "45번 수의계약 구간");
+});
+
+test("기안 예시·린터 예문의 날짜 요일이 달력과 맞다 (2026 기준 원문)", () => {
+  const W = "일월화수목금토";
+  const texts = [];
+  const walk = (v) => (typeof v === "string" ? texts.push(v) : v && typeof v === "object" && Object.values(v).forEach(walk));
+  walk(D.builderPresets);
+  walk(D.linterSamples);
+  let checked = 0;
+  for (const t of texts) {
+    for (const m of t.matchAll(/(20\d\d)\.\s?(\d{1,2})\.\s?(\d{1,2})\.\s?\((.)\)/g)) {
+      const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      assert.equal(W[d.getUTCDay()], m[4], `${m[0]}의 요일`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 15, `확인한 날짜 ${checked}개`);
+  assert.equal(Object.keys(D.builderPresets).length, 9);
+  assert.equal(D.linterSamples.length, 7);
+  for (const s of D.linterSamples) assert.ok(!s.mode || ["internal", "external"].includes(s.mode), s.name);
+  for (const k of Object.keys(D.builderPresets)) assert.match(html, new RegExp(`data-args='\\["${k}"\\]'`), `${k} 버튼`);
+});
+
+test("근거 줄: 화면의 data-basis 자리마다 근거가 있고, 콘텐츠 묶음마다 출처가 정해져 있다", () => {
+  const keys = [...html.matchAll(/data-basis="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 4, `근거 자리 ${keys.length}곳`);
+  for (const k of keys) assert.ok((D.rateBasis.sources[k] || "").length > 5, `${k} 근거 없음`);
+  for (const k of ["instructor", "travel", "contract", "classOp", "promo", "faq", "costFinder", "costCompare", "roleTasks"]) {
+    assert.ok(D.rateBasis.sources[k], `${k} 출처`);
+  }
+  // FAQ는 번호(Q01~, [부록…])로 근거를 만든다
+  for (const f of D.accountingFaqs) assert.match(f.q, /^(Q\d+\.|\[[^\]]+\])/, f.q);
+});
+
+test("보직 한해살이: 모든 업무에 달(月)이 있고, 강의안 외 업무는 '보강'(extra)으로 표시된다", () => {
+  const tasks = D.departments.flatMap((d) => d.periods.flatMap((p) => p.tasks.map((t) => ({ ...t, dept: d.id }))));
+  assert.equal(new Set(tasks.map((t) => t.id)).size, tasks.length, "업무 번호 중복");
+  for (const t of tasks) {
+    const m = D.taskMonthsMap[t.id];
+    assert.ok(Array.isArray(m) && m.length && m.every((x) => x >= 1 && x <= 12), `${t.id} 달`);
+  }
+  assert.deepEqual(Object.keys(D.taskMonthsMap).filter((k) => !tasks.some((t) => t.id === k)), [], "없는 업무의 달");
+  assert.ok(tasks.filter((t) => t.dept === "dept-grade").every((t) => t.extra), "학년부장은 모두 보강");
+  for (const dept of D.departments) assert.ok(dept.periods.flatMap((p) => p.tasks).length >= 8, `${dept.name} 업무 수`);
+});
+
+test("비목 찾기: 사례마다 세목 코드가 체계표와 맞고, 보강 사례는 근거가 있다", () => {
+  const codes = { 교육운영비: "B10-02", 학습준비물: "B10-02", 학생복지비: "B10-02", 운영수당: "B10-01", 일반수용비: "B10-01", 여비: "B10-01", 교직원복지비: "B10-01", 기타공공요금: "B10-01", 비품구입비: "C20-01", 도서구입비: "C20-01", 기타자산취득비: "C40-01" };
+  assert.equal(new Set(D.costFinderCases.map((c) => c.id)).size, D.costFinderCases.length);
+  for (const c of D.costFinderCases) {
+    const name = c.item.split(" ")[0];
+    if (codes[name]) assert.equal(c.code, codes[name], `${c.id} ${c.item}`);
+    if (c.extra) assert.ok(c.source && c.source.includes("과목해설"), `${c.id} 근거`);
+  }
+  assert.ok(D.costFinderCases.length >= 26);
+});
+
+test("연수 단골 주제: 주제마다 요점·확인할 것·근거·기준 시점이 있다", () => {
+  const P = D.policyTopics;
+  assert.match(P.asOf, /^20\d\d\. \d{1,2}\.$/);
+  assert.ok(P.items.length >= 6);
+  for (const t of P.items) {
+    assert.ok(t.points.length >= 2 && t.check.length >= 2, t.title);
+    assert.ok(t.sources.length > 10, `${t.title} 근거`);
+  }
+});

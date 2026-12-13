@@ -25,6 +25,47 @@
     return { dateStr: localDateStr(deadline), diff: Math.round((deadline - today) / 86400000) };
   }
 
+  // 학년도는 3월 1일에 바뀐다(1·2월은 앞 학년도).
+  function currentSchoolYear(d = new Date()) {
+    return d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1;
+  }
+
+  // 예문·기안 예시는 2026학년도로 적혀 있다. 올해 학년도에 맞춰 연도를 바꾸되,
+  // 날짜는 '몇 주 뒤'로 옮겨 요일 표기가 그대로 맞게 한다(예: 2026. 5. 20.(수) → 2027. 5. 19.(수)).
+  // 연수 실습(강의안 쪽수와 맞물린 내용)에는 쓰지 않는다.
+  const EXAMPLE_BASE_YEAR = 2026;
+  const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+  const EXAMPLE_DATE_RE = /(20\d\d)(\.\s?)(\d{1,2})(\.\s?)(\d{1,2})(\.?)(\s?\([월화수목금토일]\))?|(?<![\d.])(\d{1,2})(\.\s?)(\d{1,2})\.(\s?)\(([월화수목금토일])\)/g;
+  // 일정표 '시간' 칸처럼 날짜만 적는 곳은 요일 없는 'M. D.'도 날짜로 본다.
+  const EXAMPLE_DATE_LOOSE_RE = /(20\d\d)(\.\s?)(\d{1,2})(\.\s?)(\d{1,2})(\.?)(\s?\([월화수목금토일]\))?|(?<![\d.])(\d{1,2})(\.\s?)(\d{1,2})\.(?:(\s?)\(([월화수목금토일])\))?/g;
+  function localizeExampleText(text, schoolYear = currentSchoolYear(), loose = false) {
+    if (typeof text !== "string" || schoolYear <= EXAMPLE_BASE_YEAR) return text;
+    const shiftDays = Math.round(((schoolYear - EXAMPLE_BASE_YEAR) * 365.2425) / 7) * 7;
+    const move = (y, m, d) => new Date(y, m - 1, d + shiftDays);
+    let ctxYear = null;
+    return text
+      .replace(loose ? EXAMPLE_DATE_LOOSE_RE : EXAMPLE_DATE_RE, (all, y, s1, m, s2, d, dot, wd, m2, t1, d2, t2, wd2) => {
+        if (y) {
+          ctxYear = Number(y);
+          const n = move(ctxYear, Number(m), Number(d));
+          const w = wd ? `${wd.startsWith(" ") ? " " : ""}(${WEEKDAYS_KO[n.getDay()]})` : "";
+          return `${n.getFullYear()}${s1}${n.getMonth() + 1}${s2}${n.getDate()}${dot}${w}`;
+        }
+        if (Number(m2) < 1 || Number(m2) > 12 || Number(d2) < 1 || Number(d2) > 31) return all;
+        // 연도 없이 쓴 뒤쪽 날짜(예: ~ 6. 12.(금))는 앞 날짜의 연도를 따른다.
+        const baseY = ctxYear || (Number(m2) <= 2 ? EXAMPLE_BASE_YEAR + 1 : EXAMPLE_BASE_YEAR);
+        const n = move(baseY, Number(m2), Number(d2));
+        return `${n.getMonth() + 1}${t1}${n.getDate()}.${wd2 ? `${t2 || ""}(${WEEKDAYS_KO[n.getDay()]})` : ""}`;
+      })
+      .replace(new RegExp(`${EXAMPLE_BASE_YEAR}(학년도|년)`, "g"), `${schoolYear}$1`);
+  }
+  function localizeExample(value, schoolYear = currentSchoolYear(), key = "") {
+    if (typeof value === "string") return localizeExampleText(value, schoolYear, key === "time");
+    if (Array.isArray(value)) return value.map((v) => localizeExample(v, schoolYear));
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, localizeExample(v, schoolYear, k)]));
+    return value;
+  }
+
   const STORAGE_KEY = "EDU_PORTAL_STATE_2027_V2";
   const LEGACY_KEY = "EDU_PORTAL_STATE_2027_V1";
   const GITHUB_PAGES_BASE = "https://gmlduqzhd123-lab.github.io/ys2027/";
@@ -69,7 +110,7 @@
     labDrafts: { lab1: null, lab2: null, lab3: null },
     labsCompleted: { lab1: false, lab2: false, lab3: false },
     quizAnswers: {},
-    quizBestScore: null,
+    quizBestPct: null,
     settlement: {
       received: 640000,
       endDate: localDateStr(),
@@ -188,7 +229,13 @@
       labDrafts: { lab1: normalizeFieldMap(pd.lab1), lab2: normalizeFieldMap(pd.lab2), lab3: normalizeFieldMap(pd.lab3) },
       labsCompleted: { lab1: Boolean(pl.lab1), lab2: Boolean(pl.lab2), lab3: Boolean(pl.lab3) },
       quizAnswers,
-      quizBestScore: p.quizBestScore === null || p.quizBestScore === undefined ? null : Math.max(0, Math.min(100, toNum(p.quizBestScore, 0))),
+      // 최고점은 100점 만점 환산(quizBestPct). 예전 기록(quizBestScore, 20문항 중 맞힌 수)은 ×5로 옮긴다.
+      quizBestPct:
+        p.quizBestPct !== null && p.quizBestPct !== undefined
+          ? Math.max(0, Math.min(100, toNum(p.quizBestPct, 0)))
+          : p.quizBestScore === null || p.quizBestScore === undefined
+            ? null
+            : Math.max(0, Math.min(100, toNum(p.quizBestScore, 0) * 5)),
       settlement: {
         received: Math.max(0, toNum(ps.received, base.settlement.received)),
         endDate: /^\d{4}-\d{2}-\d{2}$/.test(toStr(ps.endDate, 10)) ? ps.endDate : base.settlement.endDate,
@@ -310,11 +357,45 @@
   }
 
   // 금액·한도 계산 결과 아래에 붙는 '기준 연도 · 출처' 표시
-  function basisNote(key) {
+  // 근거 줄: [2026년 연수 자료 기준] 출처 (금액 기준이면 '기준표 보기')
+  // 내용 오류 알리기: 공개 저장소의 GitHub 이슈 작성 화면을 미리 채워 연다(개인정보는 담지 않는다).
+  const CONTENT_ISSUE_URL = "https://github.com/gmlduqzhd123-lab/ys2027/issues/new";
+  function contentIssueUrl(where) {
+    const title = `[내용 오류] ${where}`;
+    const body = [
+      `- 위치: ${where}`,
+      `- 화면 주소: ${location.origin}${location.pathname}${location.hash}`,
+      "",
+      "### 틀린 내용",
+      "",
+      "### 바른 내용",
+      "",
+      "### 근거 (지침·법령 이름, 쪽수, 링크)",
+      "",
+      "※ 이름·연락처·학생 정보 등 개인정보는 적지 마세요. 이 글은 누구나 볼 수 있습니다.",
+    ].join("\n");
+    return `${CONTENT_ISSUE_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+  window.reportContentIssue = function (where) {
+    window.open(contentIssueUrl(where || "앱 전체"), "_blank", "noopener");
+  };
+  function reportIssueButton(where) {
+    return `<button type="button" class="basis-link report-link" title="GitHub에 오류 알리기 (새 창)" ${bindAction("click", "reportContentIssue", where)}>틀린 내용 알리기</button>`;
+  }
+
+  function basisNote(key, withTable = true) {
     const b = window.EDU_DATA.rateBasis;
     if (!b) return "";
     const src = (b.sources && b.sources[key]) || "";
-    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>${escapeHtml(src)}</span><button type="button" class="basis-link" ${bindAction("click", "openRateBasisTable")}>기준표 보기</button></div>`;
+    const link = withTable ? `<button type="button" class="basis-link" ${bindAction("click", "openRateBasisTable")}>기준표 보기</button>` : "";
+    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>근거: ${escapeHtml(src)}</span>${link}${reportIssueButton(`근거: ${key}`)}</div>`;
+  }
+
+  // HTML의 <div data-basis="키"></div> 자리에 근거 줄을 채운다(금액이 아닌 콘텐츠).
+  function renderContentBasisNotes() {
+    document.querySelectorAll("[data-basis]").forEach((el) => {
+      el.innerHTML = basisNote(el.dataset.basis, false);
+    });
   }
 
   function renderRateBasisBanner() {
