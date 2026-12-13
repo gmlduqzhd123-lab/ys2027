@@ -189,7 +189,36 @@ window.EDU_DATA = {
     { wrong: "아울렛", right: "아웃렛", category: "외래어 표기 오류", reason: "outlet의 올바른 외래어 표기는 '아웃렛'" },
     { wrong: "팡파레", right: "팡파르", category: "외래어 표기 오류", reason: "fanfare의 올바른 외래어 표기는 '팡파르'" },
     { wrong: "쥬스", right: "주스", category: "외래어 표기 오류", reason: "ㅈ, ㅊ 뒤 이중모음 표기 금지" },
-    { wrong: "플랜카드", right: "플래카드(현수막)", category: "외래어 표기 오류", reason: "placard는 '플래카드' 또는 우리말 '현수막'" }
+    { wrong: "플랜카드", right: "플래카드(현수막)", category: "외래어 표기 오류", reason: "placard는 '플래카드' 또는 우리말 '현수막'" },
+    // 공문서 표기·띄어쓰기: 린터의 규칙(정규식)으로 찾는 항목의 설명. ruleOnly라 린터가 글자 그대로 찾지는 않는다.
+    // lintCategory: 린터가 같은 분류로 알릴 때 '사전에서 보기'가 이 항목을 연다.
+    { wrong: "2026.7.17.", right: "2026. 7. 17.", category: "공문서 표기·띄어쓰기", reason: "연·월·일을 대신하는 마침표 뒤는 한 칸 띄우고, 일 뒤에도 마침표를 찍습니다. (강의안 p.11)", ruleOnly: true, lintCategory: "날짜 표기법 (p.11)" },
+    { wrong: "5. 20. (수)", right: "5. 20.(수)", category: "공문서 표기·띄어쓰기", reason: "날짜 뒤 요일 괄호는 띄지 않고 붙여 씁니다. (강의안 p.11)", ruleOnly: true, lintCategory: "날짜·요일 표기 (p.11)" },
+    { wrong: "6. 10.(수) ~ 6. 12.(금)", right: "6. 10.(수)~6. 12.(금)", category: "공문서 표기·띄어쓰기", reason: "기간을 나타내는 물결표(~)는 앞뒤를 붙여 씁니다. (강의안 p.11)", ruleOnly: true, lintCategory: "기간 물결표 표기 (p.11)" },
+    { wrong: "오후 2시 30분", right: "14:30", category: "공문서 표기·띄어쓰기", reason: "시간은 24시간제로 쓰고 시·분은 쌍점(:)으로 구분합니다. (강의안 p.11)", ruleOnly: true, lintCategory: "24시간제 시간 표기 (p.11)" },
+    { wrong: "14:00~16:00까지", right: "14:00~16:00", category: "공문서 표기·띄어쓰기", reason: "물결표(~)에 이미 '부터~까지'의 뜻이 있어 '까지'를 겹쳐 쓰지 않습니다. (강의안 p.11)", ruleOnly: true, lintCategory: "시간·기간 중복 오류 (p.11)" },
+    { wrong: "1. 다음 줄에 바로 1)", right: "1. → 가. → 1) 순서", category: "공문서 표기·띄어쓰기", reason: "항목은 1. → 가. → 1) → 가) → (1) → (가) → ① → ㉮ 순으로 단계를 건너뛰지 않습니다. (강의안 p.11)", ruleOnly: true, lintCategory: "항목 기호 위계 오류 (p.11)" },
+    { wrong: "가.를 왼쪽 끝에 붙여 씀", right: "  가. (2칸 들여 씀)", category: "공문서 표기·띄어쓰기", reason: "항목 단계가 하나 내려갈 때마다 1타(띄어쓰기 2번)씩 들여 씁니다. (강의안 p.11)", ruleOnly: true, lintCategory: "항목 들여쓰기 기준 (p.11)" },
+    { wrong: "붙임: 계획서 1부.", right: "붙임  계획서 1부.", category: "공문서 표기·띄어쓰기", reason: "'붙임' 뒤에는 쌍점(:)을 쓰지 않고 1타(띄어쓰기 2번)를 띄웁니다. (강의안 p.18)", ruleOnly: true, lintCategory: "붙임 표기 오류 (p.18)" },
+    { wrong: "붙임 1. 계획서 1부.(첨부 1개)", right: "붙임  계획서 1부.", category: "공문서 표기·띄어쓰기", reason: "첨부물이 1개면 번호를 매기지 않습니다. 2개 이상일 때만 1., 2.로 적습니다. (강의안 p.18)", ruleOnly: true, lintCategory: "붙임 표기 원칙 (p.18)" },
+    { wrong: "1부.끝. / 1부. 끝.", right: "1부.  끝.", category: "공문서 표기·띄어쓰기", reason: "본문·붙임의 마지막 글자 뒤 1타(띄어쓰기 2번)를 띄우고 '끝.'을 씁니다. (강의안 p.18)", ruleOnly: true, lintCategory: "문서 종료 '끝.' 띄어쓰기 (p.18)" },
+    { wrong: "~에 관한 건 / ~에 대하여 (제목)", right: "~ 계획 / ~ 안내 / ~ 보고", category: "공문서 표기·띄어쓰기", reason: "제목은 꾸밈말 없이 무엇을 하는 문서인지 드러나게 씁니다. (강의안 p.6)", ruleOnly: true, lintCategory: "제목 작성 원칙 (p.6)" },
+    { wrong: "검토바랍니다", right: "검토하여 주시기 바랍니다(대외) / 검토하기 바랍니다(내부)", category: "공문서 표기·띄어쓰기", reason: "'바라다'는 앞말과 띄어 쓰며, 문서 성격에 맞는 어조를 씁니다. (강의안 p.12)", ruleOnly: true, lintCategory: "공문서 문장·띄어쓰기 (p.12)" },
+    { wrong: "~하여 주시기 바랍니다 (내부결재)", right: "~하기 바랍니다 / ~하고자 함", category: "공문서 표기·띄어쓰기", reason: "학교 내부결재 문서는 간결한 어조를 권장합니다. (강의안 p.12)", ruleOnly: true, lintCategory: "내부결재 어조 권장 (p.12)" },
+    { wrong: "~하기 바람. / ~하고자 함. (대외발송)", right: "~하여 주시기 바랍니다. / ~하고자 합니다.", category: "공문서 표기·띄어쓰기", reason: "학부모·타 기관에 보내는 문서는 정중한 '~합니다'체를 씁니다. (강의안 p.12)", ruleOnly: true, lintCategory: "대외발송 어조 권장 (p.12)" },
+    { wrong: "파악해 주시기 드립니다", right: "파악하여 주시기 바랍니다", category: "공문서 표기·띄어쓰기", reason: "'~주시기 드립니다'는 문장 호응이 맞지 않는 과도한 높임입니다. (강의안 p.12)", ruleOnly: true, lintCategory: "과도한 존칭·문장 호응 (p.12)" },
+    { wrong: "요망", right: "바람 / ~하기 바랍니다", category: "공문서 표기·띄어쓰기", reason: "'요망'은 권위적인 표현이므로 '바람'으로 씁니다.", ruleOnly: true, lintCategory: "권위적 표현 순화" },
+    { wrong: "실시코자 하오니", right: "실시하고자 하오니", category: "공문서 표기·띄어쓰기", reason: "'~코자'는 예스러운 투식어이므로 '~하고자'로 씁니다.", ruleOnly: true, lintCategory: "어문규범·투식어" },
+    { wrong: "~에 있어서", right: "~에서 / ~에 관하여", category: "공문서 표기·띄어쓰기", reason: "'~에 있어서'는 일본어 번역 투입니다.", ruleOnly: true, lintCategory: "일본어 번역 투" },
+    { wrong: "계획되었습니다", right: "계획하였습니다", category: "공문서 표기·띄어쓰기", reason: "누가 했는지 드러나는 능동형 문장을 씁니다. (강의안 p.8)", ruleOnly: true, lintCategory: "능동형 문장 권장 (p.8)" },
+    { wrong: "강화시키기 위한", right: "강화하기 위한", category: "공문서 표기·띄어쓰기", reason: "'~하다'로 충분한 곳에 '~시키다'를 쓰지 않습니다.", ruleOnly: true, lintCategory: "불필요한 사동 표현" },
+    { wrong: "해마다 매년 / 미리 사전", right: "매년 / 사전", category: "공문서 표기·띄어쓰기", reason: "같은 뜻을 겹쳐 쓰지 않습니다(새로 신축, 다시 재건도 같음).", ruleOnly: true, lintCategory: "중복 표현 (공문서 바로쓰기)" },
+    { wrong: "될수 있도록", right: "될 수 있도록", category: "공문서 표기·띄어쓰기", reason: "의존명사 '수'는 앞말과 띄어 씁니다. (강의안 p.10)", ruleOnly: true, lintCategory: "의존명사 띄어쓰기 (p.10)" },
+    { wrong: "학생및교사 / 문구류등", right: "학생 및 교사 / 문구류 등", category: "공문서 표기·띄어쓰기", reason: "'및'과 '등'은 앞뒤 말과 띄어 씁니다.", ruleOnly: true },
+    { wrong: "학교간 협력", right: "학교 간 협력", category: "공문서 표기·띄어쓰기", reason: "'사이'를 뜻하는 '간'은 띄어 씁니다. 다만 기간을 뜻하는 '이틀간', '한 달간'은 붙여 씁니다.", ruleOnly: true },
+    { wrong: "안내 되었습니다 / 됬습니다", right: "안내되었습니다 / 됐습니다", category: "공문서 표기·띄어쓰기", reason: "'-되다'는 앞말에 붙여 쓰고, '되었-'의 준말은 '됐-'입니다.", ruleOnly: true },
+    { wrong: "연수를 실시함으로 참석 바랍니다", right: "연수를 실시하므로 참석하여 주시기 바랍니다", category: "공문서 표기·띄어쓰기", reason: "까닭을 나타낼 때는 '-므로', 수단·방법을 나타낼 때는 '-ㅁ으로'를 씁니다.", ruleOnly: true },
+    { wrong: "금 일백이십만원", right: "금1,200,000원(금일백이십만원)", category: "공문서 표기·띄어쓰기", reason: "공문서의 금액은 아라비아 숫자로 쓰고, 괄호 안에 한글을 함께 적습니다. (이 앱의 '금액 한글 병기' 도구 활용)", ruleOnly: true }
   ],
 
   // 린터 테스트용 샘플 예문 7종 (mode: 불러올 때 공문서 성격 선택)

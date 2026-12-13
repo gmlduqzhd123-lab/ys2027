@@ -571,3 +571,28 @@ test("린터 예문 7개: 오류 예문은 찾고 일괄 교정하면 0건, 모�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("린터가 알린 항목에서 '사전 ▸'을 누르면 순화 사전의 설명으로 간다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => { window.switchMainTab("tab-doc", "doc-sub-linter"); window.loadLinterSample(0); });
+  const cards = page.locator("#lintIssuesContainer .lint-issue-card");
+  const total = await cards.count();
+  const linked = await page.locator("#lintIssuesContainer .lint-issue-card button", { hasText: "사전 ▸" }).count();
+  assert.ok(linked >= total - 2, `사전 연결 ${linked}/${total}`);
+  // 낱말 순화(익일)
+  await cards.filter({ hasText: "익일" }).getByRole("button", { name: /사전에서 보기/ }).click();
+  assert.ok(await page.isVisible("#doc-sub-dict"));
+  assert.equal(await page.inputValue("#dictSearchInput"), "익일");
+  assert.match(await page.textContent("#dictTableBody"), /다음 날/);
+  // 규칙(날짜 표기법) → 공문서 표기·띄어쓰기 설명
+  await page.evaluate(() => { window.switchMainTab("tab-doc", "doc-sub-linter"); window.loadLinterSample(0); });
+  await cards.filter({ hasText: "날짜 표기법" }).first().getByRole("button", { name: /사전에서 보기/ }).click();
+  const rows = await page.$$eval("#dictTableBody tr", (r) => r.map((x) => x.textContent));
+  assert.equal(rows.length, 1);
+  assert.match(rows[0], /공문서 표기·띄어쓰기.*2026\. 7\. 17\./);
+  // 규칙 설명 항목은 린터가 글자 그대로 찾지 않는다(모범 예문은 여전히 0건)
+  await page.evaluate(() => { window.switchMainTab("tab-doc", "doc-sub-linter"); window.loadLinterSample(2); });
+  assert.equal(await cards.count(), 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

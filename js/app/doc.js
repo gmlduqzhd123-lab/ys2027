@@ -418,7 +418,7 @@
 
     // 13. 순화어 사전 매칭 (모든 발생 위치 오프셋 기록)
     window.EDU_DATA.purifiedTerms.forEach((item) => {
-      if (item.wrong === "귀교" || item.wrong === "귀사") return;
+      if (item.ruleOnly || item.wrong === "귀교" || item.wrong === "귀사") return;
       let from = 0;
       const cleanRight = item.right.split("/")[0].split("(")[0].trim();
       while (from < body.length) {
@@ -505,12 +505,31 @@
           <div style="font-size:0.9rem; margin-bottom:0.22rem;"><span class="lint-wrong">${escapeHtml(iss.wrong)}</span><span style="margin:0 0.3rem;">→</span><span class="lint-right">${escapeHtml(iss.right)}</span></div>
           <div class="text-xs text-secondary">${escapeHtml(iss.reason)}</div>
         </div>
-        ${iss.fixTarget !== "none" ? `<button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "applySingleLintFix", idx)}>적용</button>` : ""}
+        <div class="lint-issue-actions">
+          ${iss.fixTarget !== "none" ? `<button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "applySingleLintFix", idx)}>적용</button>` : ""}
+          ${findDictEntryForIssue(iss) ? `<button type="button" class="btn btn-sm btn-outline" ${bindAction("click", "openDictForIssue", idx)} aria-label="'${escapeHtml(iss.wrong)}' 순화 사전에서 보기">사전 ▸</button>` : ""}
+        </div>
       </div>
     `
       )
       .join("");
   }
+
+  // 린터가 알린 항목과 같은 순화 사전 항목(같은 낱말, 또는 같은 규칙 분류)
+  function findDictEntryForIssue(iss) {
+    const terms = window.EDU_DATA.purifiedTerms;
+    return terms.find((t) => !t.ruleOnly && t.wrong === iss.wrong) || terms.find((t) => t.lintCategory && t.lintCategory === iss.category) || null;
+  }
+
+  window.openDictForIssue = function (idx) {
+    const entry = lastLintFixes[idx] && findDictEntryForIssue(lastLintFixes[idx]);
+    if (!entry) return;
+    window.switchMainTab("tab-doc", "doc-sub-dict");
+    document.getElementById("dictCategoryFilter").value = "ALL";
+    document.getElementById("dictSearchInput").value = entry.wrong;
+    renderPurifiedDict();
+    document.getElementById("dictSearchInput").scrollIntoView({ block: "center" });
+  };
 
   window.applySingleLintFix = function (idx) {
     const iss = lastLintFixes[idx];
