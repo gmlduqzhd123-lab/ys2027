@@ -159,7 +159,7 @@
     }
 
     // 우측: 최근 작업 이어하기
-    const draftTitle = (appState.builderDraft && appState.builderDraft.bTitle) || "2026학년도 1학기 현장체험학습 사전답사 실시 계획";
+    const draftTitle = (appState.builderDraft && appState.builderDraft.bTitle) || localizeExampleText("2026학년도 1학기 현장체험학습 사전답사 실시 계획");
     const draftCnt = (appState.savedDrafts || []).length;
 
     const received = appState.settlement.received || 0;

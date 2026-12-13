@@ -6,6 +6,11 @@
   // 6. MODULE 4: 8대 보직 한해살이 (학년도 동적 .ics + 커스텀 업무 포함) & AI PII 가드
   // ==========================================
   function initRoleModule() {
+    // 캘린더 내보내기 학년도: 올해와 다음 학년도. 11월부터는 다음 학년도를 미리 고른다.
+    const sy = currentSchoolYear();
+    const now = new Date();
+    const pick = now.getMonth() >= 10 || now.getMonth() <= 1 ? sy + 1 : sy;
+    document.getElementById("icsYearSelect").innerHTML = [sy, sy + 1].map((y) => `<option value="${y}"${y === pick ? " selected" : ""}>${y}학년도</option>`).join("");
     document.getElementById("customTaskDept").innerHTML = window.EDU_DATA.departments.map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("");
     document.getElementById("customTaskMonth").value = String(selectedMonth);
     renderMonthFilterBar();
@@ -196,9 +201,9 @@
     ].map(icsFold).join("\r\n");
   }
 
-  // P1-3 해결: 학년도 선택(2026/2027) + 사용자 추가 업무(customTasks) 모두 .ics 포함!
+  // 학년도 선택(올해·다음 학년도) + 사용자 추가 업무(customTasks) 모두 .ics 포함
   window.exportRoleIcs = function () {
-    const year = parseInt(document.getElementById("icsYearSelect")?.value, 10) || 2027;
+    const year = parseInt(document.getElementById("icsYearSelect")?.value, 10) || currentSchoolYear();
     const myDepts = window.EDU_DATA.departments.filter((d) => appState.selectedDepts.includes(d.id));
     const events = [];
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");

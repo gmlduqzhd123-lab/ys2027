@@ -25,6 +25,44 @@
     return { dateStr: localDateStr(deadline), diff: Math.round((deadline - today) / 86400000) };
   }
 
+  // 학년도는 3월 1일에 바뀐다(1·2월은 앞 학년도).
+  function currentSchoolYear(d = new Date()) {
+    return d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1;
+  }
+
+  // 예문·기안 예시는 2026학년도로 적혀 있다. 올해 학년도에 맞춰 연도를 바꾸되,
+  // 날짜는 '몇 주 뒤'로 옮겨 요일 표기가 그대로 맞게 한다(예: 2026. 5. 20.(수) → 2027. 5. 19.(수)).
+  // 연수 실습(강의안 쪽수와 맞물린 내용)에는 쓰지 않는다.
+  const EXAMPLE_BASE_YEAR = 2026;
+  const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+  const EXAMPLE_DATE_RE = /(20\d\d)(\.\s?)(\d{1,2})(\.\s?)(\d{1,2})(\.?)(\s?\([월화수목금토일]\))?|(?<![\d.])(\d{1,2})(\.\s?)(\d{1,2})\.(\s?)\([월화수목금토일]\)/g;
+  function localizeExampleText(text, schoolYear = currentSchoolYear()) {
+    if (typeof text !== "string" || schoolYear <= EXAMPLE_BASE_YEAR) return text;
+    const shiftDays = Math.round(((schoolYear - EXAMPLE_BASE_YEAR) * 365.2425) / 7) * 7;
+    const move = (y, m, d) => new Date(y, m - 1, d + shiftDays);
+    let ctxYear = null;
+    return text
+      .replace(EXAMPLE_DATE_RE, (all, y, s1, m, s2, d, dot, wd, m2, t1, d2, t2) => {
+        if (y) {
+          ctxYear = Number(y);
+          const n = move(ctxYear, Number(m), Number(d));
+          const w = wd ? `${wd.startsWith(" ") ? " " : ""}(${WEEKDAYS_KO[n.getDay()]})` : "";
+          return `${n.getFullYear()}${s1}${n.getMonth() + 1}${s2}${n.getDate()}${dot}${w}`;
+        }
+        // 연도 없이 쓴 뒤쪽 날짜(예: ~ 6. 12.(금))는 앞 날짜의 연도를 따른다.
+        const baseY = ctxYear || (Number(m2) <= 2 ? EXAMPLE_BASE_YEAR + 1 : EXAMPLE_BASE_YEAR);
+        const n = move(baseY, Number(m2), Number(d2));
+        return `${n.getMonth() + 1}${t1}${n.getDate()}.${t2}(${WEEKDAYS_KO[n.getDay()]})`;
+      })
+      .replace(new RegExp(`${EXAMPLE_BASE_YEAR}(학년도|년)`, "g"), `${schoolYear}$1`);
+  }
+  function localizeExample(value, schoolYear = currentSchoolYear()) {
+    if (typeof value === "string") return localizeExampleText(value, schoolYear);
+    if (Array.isArray(value)) return value.map((v) => localizeExample(v, schoolYear));
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, localizeExample(v, schoolYear)]));
+    return value;
+  }
+
   const STORAGE_KEY = "EDU_PORTAL_STATE_2027_V2";
   const LEGACY_KEY = "EDU_PORTAL_STATE_2027_V1";
   const GITHUB_PAGES_BASE = "https://gmlduqzhd123-lab.github.io/ys2027/";

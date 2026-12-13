@@ -50,3 +50,39 @@ test("백업 '오늘/1일 전'은 달력 날짜로 센다", async () => {
   assert.match(await page.textContent("#homeBackupResume"), /마지막 백업: 1일 전/);
   await ctx.close();
 });
+
+test("새 학년도(2027. 3.)에는 예문·기안 예시가 2027학년도로 바뀌고 요일도 맞다", async () => {
+  const { ctx, page, errors } = await app.openPage(KOREA, at("2027-03-02T09:00:00+09:00"));
+  // 3월 1일 기준 학년도
+  assert.deepEqual(await page.evaluate(() => [currentSchoolYear(new Date(2027, 1, 28)), currentSchoolYear(new Date(2027, 2, 1))]), [2026, 2027]);
+  // 모든 예문·프리셋의 'YYYY. M. D.(요일)'이 실제 달력과 맞는다
+  const bad = await page.evaluate(() => {
+    const W = "일월화수목금토";
+    const texts = [];
+    const walk = (v) => (typeof v === "string" ? texts.push(v) : v && typeof v === "object" && Object.values(v).forEach(walk));
+    walk(localizeExample(window.EDU_DATA.builderPresets));
+    walk(localizeExample(window.EDU_DATA.linterSamples));
+    const out = [];
+    for (const t of texts) {
+      if (/2026(학년도|\.)/.test(t)) out.push(`2026이 남음: ${t.slice(0, 40)}`);
+      for (const m of t.matchAll(/(20\d\d)\. (\d{1,2})\. (\d{1,2})\.\s?\((.)\)/g)) {
+        const d = new Date(+m[1], +m[2] - 1, +m[3]);
+        if (W[d.getDay()] !== m[4]) out.push(m[0]);
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
+  assert.match(await page.inputValue("#lintBodyInput"), /2027\. 5\. 19\. \(수\)/);
+  await page.evaluate(() => window.loadLinterSample(2));
+  assert.equal(await page.$$eval("#lintIssuesContainer .lint-issue-card", (els) => els.length), 0, "모범 예문은 여전히 오류 0건");
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  assert.equal(await page.inputValue("#bTitle"), "2027학년도 1학기 현장체험학습 사전답사 실시 계획");
+  assert.equal(await page.inputValue("#bDate"), "2027. 5. 19.(수) 14:00~17:00");
+  assert.deepEqual(await page.$$eval("#icsYearSelect option", (o) => o.map((x) => `${x.value}${x.selected ? "*" : ""}`)), ["2027*", "2028"]);
+  // 연수 실습은 강의안 그대로
+  assert.match(await page.textContent("#lab-sub-1"), /2026\. 공생의 길/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

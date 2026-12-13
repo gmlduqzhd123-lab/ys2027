@@ -6,6 +6,8 @@
   // 4. MODULE 2: 공문서 린터 v3.0 (24시간제 자동변환 + 오프셋 정확 치환 + 내부결재 어조 + 들여쓰기·천단위 쉼표)
   // ==========================================
   function initLinterModule() {
+    const titleInput = document.getElementById("lintTitleInput");
+    titleInput.placeholder = localizeExampleText(titleInput.placeholder);
     window.loadLinterSample(0);
     document.getElementById("runLintBtn").addEventListener("click", () => {
       appState.lintCount = (appState.lintCount || 0) + 1;
@@ -67,8 +69,8 @@
     if (!sample) return;
     lintUndoStack = [];
     updateUndoBtn();
-    document.getElementById("lintTitleInput").value = sample.title;
-    document.getElementById("lintBodyInput").value = sample.body;
+    document.getElementById("lintTitleInput").value = localizeExampleText(sample.title);
+    document.getElementById("lintBodyInput").value = localizeExampleText(sample.body);
     runDocumentLinter();
   };
 
@@ -582,7 +584,15 @@
 
   function restoreBuilderDraftToForm() {
     const d = appState.builderDraft;
-    if (!d) return;
+    if (!d) {
+      // 처음 쓰는 사람: 화면에 미리 적힌 예시를 올해 학년도로 맞춘다.
+      BUILDER_FIELD_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.type !== "checkbox") el.value = localizeExampleText(el.value);
+      });
+      builderTableRows = localizeExample(builderTableRows);
+      return;
+    }
     BUILDER_FIELD_IDS.forEach((id) => {
       const el = document.getElementById(id);
       if (!el || d[id] === undefined) return;
@@ -691,8 +701,9 @@
   }
 
   window.loadBuilderPreset = function (presetKey) {
-    const p = window.EDU_DATA.builderPresets && window.EDU_DATA.builderPresets[presetKey];
-    if (!p) return;
+    const raw = window.EDU_DATA.builderPresets && window.EDU_DATA.builderPresets[presetKey];
+    if (!raw) return;
+    const p = localizeExample(raw);
     document.getElementById("bDocType").value = p.docType;
     document.getElementById("bRelatedDoc").value = p.related;
     document.getElementById("bTitle").value = p.title;
@@ -705,7 +716,7 @@
     document.getElementById("bBudget").value = p.budget;
     document.getElementById("bAttachments").value = p.attachments;
     document.getElementById("bIncludeTable").checked = Boolean(p.includeTable);
-    builderTableRows = clone(p.tableRows || defaultBuilderTableRows);
+    builderTableRows = clone(p.tableRows || localizeExample(defaultBuilderTableRows));
     captureBuilderDraft();
     renderBuilderTableEditor();
     renderBuilderPreview();
