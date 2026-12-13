@@ -129,3 +129,14 @@ test("보직 한해살이: 모든 업무에 달(月)이 있고, 강의안 외 �
   assert.ok(tasks.filter((t) => t.dept === "dept-grade").every((t) => t.extra), "학년부장은 모두 보강");
   for (const dept of D.departments) assert.ok(dept.periods.flatMap((p) => p.tasks).length >= 8, `${dept.name} 업무 수`);
 });
+
+test("비목 찾기: 사례마다 세목 코드가 체계표와 맞고, 보강 사례는 근거가 있다", () => {
+  const codes = { 교육운영비: "B10-02", 학습준비물: "B10-02", 학생복지비: "B10-02", 운영수당: "B10-01", 일반수용비: "B10-01", 여비: "B10-01", 교직원복지비: "B10-01", 기타공공요금: "B10-01", 비품구입비: "C20-01", 도서구입비: "C20-01", 기타자산취득비: "C40-01" };
+  assert.equal(new Set(D.costFinderCases.map((c) => c.id)).size, D.costFinderCases.length);
+  for (const c of D.costFinderCases) {
+    const name = c.item.split(" ")[0];
+    if (codes[name]) assert.equal(c.code, codes[name], `${c.id} ${c.item}`);
+    if (c.extra) assert.ok(c.source && c.source.includes("과목해설"), `${c.id} 근거`);
+  }
+  assert.ok(D.costFinderCases.length >= 26);
+});
