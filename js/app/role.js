@@ -99,6 +99,11 @@
     return { total, done };
   }
 
+  // 강의안에 없는 일반 업무 예시(보강)는 따로 표시한다.
+  function extraBadge(t) {
+    return t.extra ? ` <span class="badge badge-gray" title="강의안 외 보강 항목: 학교마다 업무 분장이 다르니 우리 학교 분장표를 확인하세요">보강</span>` : "";
+  }
+
   function renderDepartments() {
     document.getElementById("deptSelectorBar").innerHTML = window.EDU_DATA.departments
       .map((d) => {
@@ -132,7 +137,7 @@
           </div>
           ${monthTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${selectedMonth}월 예정된 기본 과업이 없습니다.</div>` : `<div class="grid-2">${monthTasks.map((t) => {
             const checked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}${extraBadge(t)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`}
         </div>
       `;
@@ -153,7 +158,7 @@
         <div class="grid-3">
           ${dept.periods.map((p) => `<div class="surface-box"><div class="fw-800 text-brand" style="font-size:0.94rem; margin-bottom:0.7rem;">${escapeHtml(p.period)}</div>${p.tasks.map((t) => {
             const isChecked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}${extraBadge(t)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`).join("")}
         </div>
         ${myCustomForDept.length > 0 ? `<div class="surface-box mt-2"><div class="fw-800" style="font-size:0.9rem; margin-bottom:0.55rem; color:var(--purple);">우리 학교 추가 업무 (${myCustomForDept.length}건)</div><div class="grid-2">${myCustomForDept.map((ct) => {

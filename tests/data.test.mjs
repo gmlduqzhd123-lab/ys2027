@@ -117,3 +117,15 @@ test("근거 줄: 화면의 data-basis 자리마다 근거가 있고, 콘텐츠 
   // FAQ는 번호(Q01~, [부록…])로 근거를 만든다
   for (const f of D.accountingFaqs) assert.match(f.q, /^(Q\d+\.|\[[^\]]+\])/, f.q);
 });
+
+test("보직 한해살이: 모든 업무에 달(月)이 있고, 강의안 외 업무는 '보강'(extra)으로 표시된다", () => {
+  const tasks = D.departments.flatMap((d) => d.periods.flatMap((p) => p.tasks.map((t) => ({ ...t, dept: d.id }))));
+  assert.equal(new Set(tasks.map((t) => t.id)).size, tasks.length, "업무 번호 중복");
+  for (const t of tasks) {
+    const m = D.taskMonthsMap[t.id];
+    assert.ok(Array.isArray(m) && m.length && m.every((x) => x >= 1 && x <= 12), `${t.id} 달`);
+  }
+  assert.deepEqual(Object.keys(D.taskMonthsMap).filter((k) => !tasks.some((t) => t.id === k)), [], "없는 업무의 달");
+  assert.ok(tasks.filter((t) => t.dept === "dept-grade").every((t) => t.extra), "학년부장은 모두 보강");
+  for (const dept of D.departments) assert.ok(dept.periods.flatMap((p) => p.tasks).length >= 8, `${dept.name} 업무 수`);
+});

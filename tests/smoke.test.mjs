@@ -596,3 +596,16 @@ test("린터가 알린 항목에서 '사전 ▸'을 누르면 순화 사전의 �
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("보직 한해살이에 학년부장이 있고, 강의안 외 업무에는 '보강' 표시가 붙는다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-role", "role-sub-dept"));
+  await page.locator("#deptSelectorBar button", { hasText: "학년부장" }).click();
+  assert.match(await page.textContent("#deptDetailContainer"), /학년부장 \(학년 운영\) 연간 한해살이/);
+  assert.equal(await page.locator("#deptDetailContainer .check-title .badge", { hasText: "보강" }).count(), 9);
+  await page.locator("#deptSelectorBar button", { hasText: "교무부장 (학사)" }).click();
+  assert.equal(await page.locator("#deptDetailContainer .check-title .badge", { hasText: "보강" }).count(), 0, "강의안 업무에는 표시 없음");
+  assert.match(await page.textContent("#role-sub-dept [data-basis]"), /보강/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
