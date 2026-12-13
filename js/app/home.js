@@ -272,7 +272,7 @@
     if (elRole) elRole.textContent = `${pct}%`;
 
     const elQuiz = document.getElementById("statQuizBest");
-    if (elQuiz) elQuiz.textContent = appState.quizBestScore !== null ? `${appState.quizBestScore} / 20` : "- 점";
+    if (elQuiz) elQuiz.textContent = appState.quizBestPct !== null ? `${appState.quizBestPct}점` : "- 점";
 
     const elLint = document.getElementById("statLintCount");
     if (elLint) elLint.textContent = `${appState.lintCount || 0} 회`;

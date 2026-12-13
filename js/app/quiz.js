@@ -6,6 +6,7 @@
   // 8. MODULE 6: 퀴즈 & FAQ
   // ==========================================
   function initQuizAndFaqModule() {
+    document.getElementById("quizTotalCount").textContent = String(window.EDU_DATA.quizQuestions.length);
     document.getElementById("quizCategoryFilter").addEventListener("change", () => { quizFocusIndex = 0; renderQuiz(); });
     renderQuiz();
     document.getElementById("faqCatFilter").addEventListener("change", () => renderFaqList());
@@ -113,7 +114,7 @@
       }
     });
 
-    document.getElementById("quizScoreBadge").textContent = quizPresenterMode ? "발표 모드 진행 중" : `점수: ${totalCorrect} / ${questions.length} (${totalCorrect * 5}점)`;
+    document.getElementById("quizScoreBadge").textContent = quizPresenterMode ? "발표 모드 진행 중" : `점수: ${totalCorrect} / ${questions.length} (${Math.round((totalCorrect / questions.length) * 100)}점)`;
     document.getElementById("quizWrongCount").textContent = String(totalWrong);
 
     document.getElementById("quizAnalyticsBar").innerHTML = Object.values(domainStats)
@@ -152,7 +153,7 @@
                 return `<button type="button" class="${cls}" disabled><span class="badge badge-gray">${oIdx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
               })
               .join("")}</div>
-            ${revealed ? `<div class="callout callout-info mt-1 text-sm"><strong>정답 (${q.answer + 1}번) 해설:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
+            ${revealed ? `<div class="callout callout-info mt-1 text-sm"><strong>정답 (${q.answer + 1}번) 해설:</strong> ${escapeHtml(q.explanation)}${q.source ? `<div class="quiz-source">근거: ${escapeHtml(q.source)}</div>` : ""}</div>` : ""}
           </div>
         `;
       }
@@ -171,7 +172,7 @@
             if (answered) { if (oIdx === q.answer) cls += " correct"; else if (oIdx === userAns) cls += " wrong"; }
             return `<button type="button" class="${cls}" ${answered ? "disabled" : ""} ${bindAction("click", "answerQuiz", q.id, oIdx)}><span class="badge badge-gray">${oIdx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
           }).join("")}</div>
-          ${answered ? `<div class="callout callout-info mt-1 text-sm"><strong>해설:</strong> ${escapeHtml(q.explanation)}</div>` : ""}
+          ${answered ? `<div class="callout callout-info mt-1 text-sm"><strong>해설:</strong> ${escapeHtml(q.explanation)}${q.source ? `<div class="quiz-source">근거: ${escapeHtml(q.source)}</div>` : ""}</div>` : ""}
         </div>
       `;
     };
@@ -191,7 +192,8 @@
     appState.quizAnswers[qId] = optionIdx;
     let score = 0;
     window.EDU_DATA.quizQuestions.forEach((q) => { if (appState.quizAnswers[q.id] === q.answer) score++; });
-    if (appState.quizBestScore === null || score > appState.quizBestScore) appState.quizBestScore = score;
+    const pct = Math.round((score / window.EDU_DATA.quizQuestions.length) * 100);
+    if (appState.quizBestPct === null || pct > appState.quizBestPct) appState.quizBestPct = pct;
     saveState();
     renderQuiz();
   };
@@ -210,7 +212,7 @@
     const ts = document.getElementById("certTimestamp");
     if (!sub || !grid || !ts) return;
     const labsDone = Object.values(appState.labsCompleted || {}).filter(Boolean).length;
-    const score = appState.quizBestScore !== null ? appState.quizBestScore * 5 : 0;
+    const score = appState.quizBestPct !== null ? appState.quizBestPct : 0;
     const myDepts = window.EDU_DATA.departments.filter((d) => (appState.selectedDepts || []).includes(d.id)).map((d) => d.name.split(" ")[0]).join(", ");
     sub.textContent = `${appState.profile.teacherName} (관심 보직: ${myDepts || "교무부장"})`;
     grid.innerHTML = `<div class="surface-box"><div class="text-xs text-muted">연수 실습 워크북</div><div class="fw-800 text-brand" style="font-size:1.3rem;">${labsDone} / 3 완료</div></div><div class="surface-box"><div class="text-xs text-muted">종합 능력평가 최고점</div><div style="font-size:1.3rem; font-weight:800; color:${score >= 80 ? "var(--success)" : "var(--brand-primary)"};">${score}점 / 100점</div></div><div class="surface-box"><div class="text-xs text-muted">공문서 린터 점검 누적</div><div class="fw-800 text-brand" style="font-size:1.3rem;">${appState.lintCount || 0}회</div></div>`;

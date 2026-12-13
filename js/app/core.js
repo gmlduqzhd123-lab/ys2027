@@ -107,7 +107,7 @@
     labDrafts: { lab1: null, lab2: null, lab3: null },
     labsCompleted: { lab1: false, lab2: false, lab3: false },
     quizAnswers: {},
-    quizBestScore: null,
+    quizBestPct: null,
     settlement: {
       received: 640000,
       endDate: localDateStr(),
@@ -226,7 +226,13 @@
       labDrafts: { lab1: normalizeFieldMap(pd.lab1), lab2: normalizeFieldMap(pd.lab2), lab3: normalizeFieldMap(pd.lab3) },
       labsCompleted: { lab1: Boolean(pl.lab1), lab2: Boolean(pl.lab2), lab3: Boolean(pl.lab3) },
       quizAnswers,
-      quizBestScore: p.quizBestScore === null || p.quizBestScore === undefined ? null : Math.max(0, Math.min(100, toNum(p.quizBestScore, 0))),
+      // 최고점은 100점 만점 환산(quizBestPct). 예전 기록(quizBestScore, 20문항 중 맞힌 수)은 ×5로 옮긴다.
+      quizBestPct:
+        p.quizBestPct !== null && p.quizBestPct !== undefined
+          ? Math.max(0, Math.min(100, toNum(p.quizBestPct, 0)))
+          : p.quizBestScore === null || p.quizBestScore === undefined
+            ? null
+            : Math.max(0, Math.min(100, toNum(p.quizBestScore, 0) * 5)),
       settlement: {
         received: Math.max(0, toNum(ps.received, base.settlement.received)),
         endDate: /^\d{4}-\d{2}-\d{2}$/.test(toStr(ps.endDate, 10)) ? ps.endDate : base.settlement.endDate,

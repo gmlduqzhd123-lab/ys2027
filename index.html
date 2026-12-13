@@ -1571,11 +1571,11 @@
         <div class="card mb-2" id="quizMainCard">
           <div class="card-header">
             <div>
-              <h2 class="card-title">2027 초등 1급 정교사 「교직실무」 종합 능력평가 (20문항)</h2>
+              <h2 class="card-title">2027 초등 1급 정교사 「교직실무」 종합 능력평가 (<span id="quizTotalCount">50</span>문항)</h2>
               <div class="card-subtitle">키보드 <code>1~4</code> 선택 · <code>←/→</code> 문제 이동 지원 · 연수장 발표 모드에서 정답을 가리고 토론할 수 있습니다.</div>
             </div>
             <div class="row-wrap">
-              <span id="quizScoreBadge" class="badge badge-blue" role="status" aria-live="polite">점수: 0 / 20</span>
+              <span id="quizScoreBadge" class="badge badge-blue" role="status" aria-live="polite">점수: 0 / 50</span>
               <button type="button" id="quizPresenterToggleBtn" class="btn btn-sm btn-secondary" data-on-click="toggleQuizPresenterMode">발표 모드: OFF</button>
               <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["certificate"]'>이수 리포트 인쇄</button>
               <button type="button" class="btn btn-sm btn-secondary" data-on-click="resetQuiz">다시 풀기</button>
@@ -1590,7 +1590,7 @@
               <button type="button" id="quizModeWrongBtn" class="btn btn-sm btn-danger" data-on-click="setQuizMode" data-args='["wrong"]'>오답만 다시 보기 (<span id="quizWrongCount">0</span>)</button>
             </div>
             <select id="quizCategoryFilter" aria-label="퀴즈 영역 선택" class="form-select w-auto">
-              <option value="ALL">전체 영역 (20문항)</option>
+              <option value="ALL">전체 영역</option>
               <option value="공문서">공문서 · 공공언어</option>
               <option value="회계">학교회계 · 비목 · 품의 · 업무추진비</option>
               <option value="보직">보직교사 · 협업 · AI 도구</option>

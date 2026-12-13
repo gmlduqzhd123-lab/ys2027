@@ -64,3 +64,24 @@ test("실습 1 정답 · 퀴즈 8번 · 기안문 예시 · 비목 마법사의 
   const wizard = JSON.stringify(D.costWizardTree);
   assert.ok(wizard.includes(`일반강사Ⅱ 기본 ${r.baseRate / 10000}만+초과 ${r.extraRate / 10000}만`), "비목 마법사(costWizardTree)의 일반강사Ⅱ 안내");
 });
+
+test("퀴즈: 문항마다 근거가 있고, 정답 위치가 고르며, 금액 문제는 기준표와 같다", () => {
+  const Q = D.quizQuestions;
+  assert.equal(new Set(Q.map((q) => q.id)).size, Q.length, "문항 번호 중복 없음");
+  for (const q of Q) {
+    assert.ok(q.source && q.source.length > 3, `${q.id}번 근거 없음`);
+    assert.equal(q.options.length, 4, `${q.id}번 보기 4개`);
+    assert.ok(q.answer >= 0 && q.answer < 4, `${q.id}번 정답 번호`);
+    assert.equal(new Set(q.options).size, 4, `${q.id}번 보기 중복`);
+  }
+  const counts = [0, 1, 2, 3].map((i) => Q.filter((q) => q.answer === i).length);
+  assert.ok(Math.max(...counts) - Math.min(...counts) <= Math.ceil(Q.length / 8), `정답 위치 쏠림: ${counts}`);
+
+  const L = D.limits;
+  const T = D.travelRules;
+  const answerOf = (id) => { const q = Q.find((x) => x.id === id); return q.options[q.answer]; };
+  assert.equal(answerOf(38), won(L.classOpPerClass + L.classOpPerStudent * 25), "38번 학급운영비");
+  assert.match(answerOf(39), new RegExp(`축·조의금 ${L.condolenceCash / 10000}만 원, 화환·조화 ${L.condolenceWreath / 10000}만 원`), "39번 경조사비");
+  assert.equal(answerOf(43), won(T.inRegionOver4h - T.inRegionOfficialCarDeduct), "43번 관내 여비");
+  assert.ok(L.contractOneQuoteRecommendTwoOver < 15000000 && 15000000 <= L.contractOneQuote, "45번 수의계약 구간");
+});

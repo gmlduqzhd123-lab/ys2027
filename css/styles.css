@@ -2126,3 +2126,5 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
   .mc-hidden { display: none !important; }
   .mc-toggle:not([hidden]) { display: flex; width: 100%; justify-content: center; margin-top: 0.75rem; min-height: 44px; }
 }
+
+.quiz-source { margin-top: 0.35rem; font-size: 0.78rem; color: var(--text-muted); }

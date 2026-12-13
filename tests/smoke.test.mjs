@@ -523,3 +523,21 @@ test("보안 정책(CSP): <style>은 허락한 설치 안내 스타일만 쓰이
   for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(ROOT, icon.src)), `${icon.src} 없음`);
   assert.equal(manifest.icons.filter((i) => i.purpose === "maskable").length, 2);
 });
+
+test("퀴즈: 문항 수가 화면에 맞게 나오고, 해설에 근거가 보이며, 예전 최고점(20문항)은 100점 만점으로 옮겨진다", async () => {
+  const { ctx, page, errors } = await openPage({ viewport: { width: 1366, height: 850 } }, (p) =>
+    p.addInitScript(() => {
+      if (!localStorage.getItem("EDU_PORTAL_STATE_2027_V2")) localStorage.setItem("EDU_PORTAL_STATE_2027_V2", JSON.stringify({ quizBestScore: 16 }));
+    })
+  );
+  assert.equal(await page.evaluate(() => appState.quizBestPct), 80, "예전 16/20 → 80점");
+  const total = await page.evaluate(() => window.EDU_DATA.quizQuestions.length);
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  assert.equal(await page.textContent("#quizTotalCount"), String(total));
+  await page.evaluate(() => window.EDU_DATA.quizQuestions.forEach((q) => window.answerQuiz(q.id, q.answer)));
+  assert.equal(await page.evaluate(() => appState.quizBestPct), 100);
+  assert.match(await page.textContent("#quizScoreBadge"), new RegExp(`${total} / ${total} \\(100점\\)`));
+  assert.match(await page.textContent("#quizContainer, #tab-quiz"), /근거: /);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
