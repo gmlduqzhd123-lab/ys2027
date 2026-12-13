@@ -140,3 +140,13 @@ test("비목 찾기: 사례마다 세목 코드가 체계표와 맞고, 보강 �
   }
   assert.ok(D.costFinderCases.length >= 26);
 });
+
+test("연수 단골 주제: 주제마다 요점·확인할 것·근거·기준 시점이 있다", () => {
+  const P = D.policyTopics;
+  assert.match(P.asOf, /^20\d\d\. \d{1,2}\.$/);
+  assert.ok(P.items.length >= 6);
+  for (const t of P.items) {
+    assert.ok(t.points.length >= 2 && t.check.length >= 2, t.title);
+    assert.ok(t.sources.length > 10, `${t.title} 근거`);
+  }
+});

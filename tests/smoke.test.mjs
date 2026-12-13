@@ -609,3 +609,24 @@ test("보직 한해살이에 학년부장이 있고, 강의안 외 업무에는 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("연수 단골 주제 카드와 '틀린 내용 알리기'가 GitHub 이슈 작성 화면을 연다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await ctx.route("https://github.com/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "ok" }));
+  await page.evaluate(() => window.switchMainTab("tab-role", "role-sub-tools"));
+  assert.ok((await page.locator("#policyTopicsGrid > .surface-box").count()) >= 6);
+  assert.match(await page.textContent("#pt-safety"), /2025\. 6\. 21\./);
+  const [popup] = await Promise.all([
+    ctx.waitForEvent("page"),
+    page.locator("#pt-rights .report-link").click(),
+  ]);
+  const url = new URL(popup.url());
+  assert.equal(url.origin + url.pathname, "https://github.com/gmlduqzhd123-lab/ys2027/issues/new");
+  assert.match(url.searchParams.get("title"), /^\[내용 오류\] 연수 단골 주제: 교육활동 보호/);
+  assert.match(url.searchParams.get("body"), /개인정보는 적지 마세요/);
+  await popup.close();
+  assert.ok((await page.locator("[data-basis] .report-link").count()) >= 1, "근거 줄에도 알리기 버튼");
+  assert.equal(await page.locator("#reportIssueSettingsBtn").count(), 1);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

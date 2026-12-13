@@ -1165,6 +1165,15 @@
 
       <!-- Sub 4-2: 업무DB, 문서등록대장, 협업 도구 4종 -->
       <div id="role-sub-tools" class="sub-panel">
+        <div class="card mb-2" id="policyTopicsCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">연수 단골 주제: 최근 바뀐 제도와 꼭 볼 공식 자료</h2>
+              <div class="card-subtitle">교권·학교폭력·체험학습 안전·아동학대 신고·생활기록부·복무 · <span class="badge badge-gray">보강</span> 강의안 밖 내용이라 요점과 확인할 곳만 담았습니다. 판단은 최신 공식 자료로 하세요.</div>
+            </div>
+          </div>
+          <div id="policyTopicsGrid" class="grid-3" data-mobile-collapse="2"></div>
+        </div>
         <div class="grid-2 mb-2">
           <div class="card">
             <div class="card-header">
@@ -1714,6 +1723,12 @@
             </label>
             <button type="button" class="btn btn-danger btn-sm" id="resetProgressBtn">전체 기록 초기화</button>
           </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border-color); padding-top:1rem;">
+          <div class="mb-1 fw-700" style="font-size:0.9rem;">3. 내용이 틀렸어요</div>
+          <p class="text-xs text-muted mb-1">금액·규정·해설이 틀렸거나 바뀌었으면 알려 주세요. GitHub 이슈 작성 화면이 새 창으로 열립니다(GitHub 계정 필요). 계정이 없으면 연수 담당자에게 말씀해 주세요. 개인정보는 적지 마세요.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="reportIssueSettingsBtn" data-on-click="reportContentIssue" data-args='["앱 전체 (설정 창)"]'>틀린 내용 알리기</button>
         </div>
       </div>
     </div>

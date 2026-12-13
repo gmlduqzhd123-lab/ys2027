@@ -358,12 +358,37 @@
 
   // 금액·한도 계산 결과 아래에 붙는 '기준 연도 · 출처' 표시
   // 근거 줄: [2026년 연수 자료 기준] 출처 (금액 기준이면 '기준표 보기')
+  // 내용 오류 알리기: 공개 저장소의 GitHub 이슈 작성 화면을 미리 채워 연다(개인정보는 담지 않는다).
+  const CONTENT_ISSUE_URL = "https://github.com/gmlduqzhd123-lab/ys2027/issues/new";
+  function contentIssueUrl(where) {
+    const title = `[내용 오류] ${where}`;
+    const body = [
+      `- 위치: ${where}`,
+      `- 화면 주소: ${location.origin}${location.pathname}${location.hash}`,
+      "",
+      "### 틀린 내용",
+      "",
+      "### 바른 내용",
+      "",
+      "### 근거 (지침·법령 이름, 쪽수, 링크)",
+      "",
+      "※ 이름·연락처·학생 정보 등 개인정보는 적지 마세요. 이 글은 누구나 볼 수 있습니다.",
+    ].join("\n");
+    return `${CONTENT_ISSUE_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+  window.reportContentIssue = function (where) {
+    window.open(contentIssueUrl(where || "앱 전체"), "_blank", "noopener");
+  };
+  function reportIssueButton(where) {
+    return `<button type="button" class="basis-link report-link" title="GitHub에 오류 알리기 (새 창)" ${bindAction("click", "reportContentIssue", where)}>틀린 내용 알리기</button>`;
+  }
+
   function basisNote(key, withTable = true) {
     const b = window.EDU_DATA.rateBasis;
     if (!b) return "";
     const src = (b.sources && b.sources[key]) || "";
     const link = withTable ? `<button type="button" class="basis-link" ${bindAction("click", "openRateBasisTable")}>기준표 보기</button>` : "";
-    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>근거: ${escapeHtml(src)}</span>${link}</div>`;
+    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>근거: ${escapeHtml(src)}</span>${link}${reportIssueButton(`근거: ${key}`)}</div>`;
   }
 
   // HTML의 <div data-basis="키"></div> 자리에 근거 줄을 채운다(금액이 아닌 콘텐츠).

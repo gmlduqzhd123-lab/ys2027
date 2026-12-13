@@ -2009,6 +2009,11 @@ code {
   text-decoration: underline;
   cursor: pointer;
 }
+.basis-link.report-link {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
 @media (max-width: 768px) {
   .basis-note { font-size: 0.8125rem; }
   .basis-link { min-height: 44px; padding: 0 0.4rem; }

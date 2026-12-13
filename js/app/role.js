@@ -5,7 +5,26 @@
   // ==========================================
   // 6. MODULE 4: 8대 보직 한해살이 (학년도 동적 .ics + 커스텀 업무 포함) & AI PII 가드
   // ==========================================
+  function renderPolicyTopics() {
+    const P = window.EDU_DATA.policyTopics;
+    const grid = document.getElementById("policyTopicsGrid");
+    if (!P || !grid) return;
+    grid.innerHTML = P.items
+      .map(
+        (t) => `<div class="surface-box" id="${escapeHtml(t.id)}">
+          <div class="fw-800 text-brand" style="font-size:0.95rem; margin-bottom:0.45rem;">${escapeHtml(t.title)}</div>
+          <ul class="stack-sm text-sm" style="padding-left:1.1rem;">${t.points.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+          <div class="text-xs fw-700 mt-1">꼭 확인할 것</div>
+          <ul class="text-xs text-secondary" style="padding-left:1.1rem;">${t.check.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+          <div class="quiz-source">근거: ${escapeHtml(t.sources)} · ${escapeHtml(P.asOf)} 기준 ${reportIssueButton(`연수 단골 주제: ${t.title}`)}</div>
+        </div>`
+      )
+      .join("");
+    applyMobileCollapse(grid);
+  }
+
   function initRoleModule() {
+    renderPolicyTopics();
     // 캘린더 내보내기 학년도: 올해와 다음 학년도. 11월부터는 다음 학년도를 미리 고른다.
     const sy = currentSchoolYear();
     const now = new Date();

@@ -153,7 +153,7 @@
                 return `<button type="button" class="${cls}" disabled><span class="badge badge-gray">${oIdx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
               })
               .join("")}</div>
-            ${revealed ? `<div class="callout callout-info mt-1 text-sm"><strong>정답 (${q.answer + 1}번) 해설:</strong> ${escapeHtml(q.explanation)}${q.source ? `<div class="quiz-source">근거: ${escapeHtml(q.source)}</div>` : ""}</div>` : ""}
+            ${revealed ? `<div class="callout callout-info mt-1 text-sm"><strong>정답 (${q.answer + 1}번) 해설:</strong> ${escapeHtml(q.explanation)}${q.source ? `<div class="quiz-source">근거: ${escapeHtml(q.source)} ${reportIssueButton(`퀴즈 ${q.id}번`)}</div>` : ""}</div>` : ""}
           </div>
         `;
       }
@@ -172,7 +172,7 @@
             if (answered) { if (oIdx === q.answer) cls += " correct"; else if (oIdx === userAns) cls += " wrong"; }
             return `<button type="button" class="${cls}" ${answered ? "disabled" : ""} ${bindAction("click", "answerQuiz", q.id, oIdx)}><span class="badge badge-gray">${oIdx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
           }).join("")}</div>
-          ${answered ? `<div class="callout callout-info mt-1 text-sm"><strong>해설:</strong> ${escapeHtml(q.explanation)}${q.source ? `<div class="quiz-source">근거: ${escapeHtml(q.source)}</div>` : ""}</div>` : ""}
+          ${answered ? `<div class="callout callout-info mt-1 text-sm"><strong>해설:</strong> ${escapeHtml(q.explanation)}${q.source ? `<div class="quiz-source">근거: ${escapeHtml(q.source)} ${reportIssueButton(`퀴즈 ${q.id}번`)}</div>` : ""}</div>` : ""}
         </div>
       `;
     };
@@ -243,7 +243,7 @@
       return;
     }
     container.innerHTML = filtered
-      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" aria-expanded="${Boolean(qLow) || forceExpandId === f.id}" ${bindAction("click", "toggleFaqItem", "$el")}><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}<div class="quiz-source">근거: ${escapeHtml(faqSourceLabel(f))}</div></div></div>`)
+      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" aria-expanded="${Boolean(qLow) || forceExpandId === f.id}" ${bindAction("click", "toggleFaqItem", "$el")}><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}<div class="quiz-source">근거: ${escapeHtml(faqSourceLabel(f))} ${reportIssueButton(`FAQ ${f.id}`)}</div></div></div>`)
       .join("");
   }
 
