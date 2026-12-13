@@ -106,3 +106,14 @@ test("기안 예시·린터 예문의 날짜 요일이 달력과 맞다 (2026 �
   for (const s of D.linterSamples) assert.ok(!s.mode || ["internal", "external"].includes(s.mode), s.name);
   for (const k of Object.keys(D.builderPresets)) assert.match(html, new RegExp(`data-args='\\["${k}"\\]'`), `${k} 버튼`);
 });
+
+test("근거 줄: 화면의 data-basis 자리마다 근거가 있고, 콘텐츠 묶음마다 출처가 정해져 있다", () => {
+  const keys = [...html.matchAll(/data-basis="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 4, `근거 자리 ${keys.length}곳`);
+  for (const k of keys) assert.ok((D.rateBasis.sources[k] || "").length > 5, `${k} 근거 없음`);
+  for (const k of ["instructor", "travel", "contract", "classOp", "promo", "faq", "costFinder", "costCompare", "roleTasks"]) {
+    assert.ok(D.rateBasis.sources[k], `${k} 출처`);
+  }
+  // FAQ는 번호(Q01~, [부록…])로 근거를 만든다
+  for (const f of D.accountingFaqs) assert.match(f.q, /^(Q\d+\.|\[[^\]]+\])/, f.q);
+});

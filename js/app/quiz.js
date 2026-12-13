@@ -225,6 +225,13 @@
     return safe.replace(new RegExp(`(${escapeRegex(escapeHtml(query))})`, "gi"), '<mark class="search-hl">$1</mark>');
   }
 
+  // 'Q14. …' → '『한눈에 쏙쏙!! 학교회계 FAQ』 Q14 · 2026년 연수 자료 기준'
+  function faqSourceLabel(f) {
+    const b = window.EDU_DATA.rateBasis;
+    const no = (f.q.match(/^(Q\d+)\./) || f.q.match(/^\[([^\]]+)\]/) || [])[1] || "";
+    return `${b.sources.faq}${no ? ` ${no}` : ""} · ${b.label}`;
+  }
+
   function renderFaqList(forceExpandId = null) {
     const cat = document.getElementById("faqCatFilter").value;
     const q = document.getElementById("faqSearchInput").value.trim();
@@ -236,7 +243,7 @@
       return;
     }
     container.innerHTML = filtered
-      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" aria-expanded="${Boolean(qLow) || forceExpandId === f.id}" ${bindAction("click", "toggleFaqItem", "$el")}><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}</div></div>`)
+      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" aria-expanded="${Boolean(qLow) || forceExpandId === f.id}" ${bindAction("click", "toggleFaqItem", "$el")}><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}<div class="quiz-source">근거: ${escapeHtml(faqSourceLabel(f))}</div></div></div>`)
       .join("");
   }
 

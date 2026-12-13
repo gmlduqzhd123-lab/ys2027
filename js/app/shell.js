@@ -65,6 +65,7 @@
       if (e.target.id === "rateBasisModalBackdrop") window.closeRateBasisTable();
     });
     renderRateBasisBanner();
+    renderContentBasisNotes();
 
     document.getElementById("resetProgressBtn").addEventListener("click", () => {
       if (confirm("실습 완료 현황, 보직 체크리스트, 임시저장 문서, 퀴즈 기록을 모두 초기화하시겠습니까?")) {

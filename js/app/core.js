@@ -357,11 +357,20 @@
   }
 
   // 금액·한도 계산 결과 아래에 붙는 '기준 연도 · 출처' 표시
-  function basisNote(key) {
+  // 근거 줄: [2026년 연수 자료 기준] 출처 (금액 기준이면 '기준표 보기')
+  function basisNote(key, withTable = true) {
     const b = window.EDU_DATA.rateBasis;
     if (!b) return "";
     const src = (b.sources && b.sources[key]) || "";
-    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>${escapeHtml(src)}</span><button type="button" class="basis-link" ${bindAction("click", "openRateBasisTable")}>기준표 보기</button></div>`;
+    const link = withTable ? `<button type="button" class="basis-link" ${bindAction("click", "openRateBasisTable")}>기준표 보기</button>` : "";
+    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>근거: ${escapeHtml(src)}</span>${link}</div>`;
+  }
+
+  // HTML의 <div data-basis="키"></div> 자리에 근거 줄을 채운다(금액이 아닌 콘텐츠).
+  function renderContentBasisNotes() {
+    document.querySelectorAll("[data-basis]").forEach((el) => {
+      el.innerHTML = basisNote(el.dataset.basis, false);
+    });
   }
 
   function renderRateBasisBanner() {
