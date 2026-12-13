@@ -6,6 +6,9 @@
   // 4. MODULE 2: 공문서 린터 v3.0 (24시간제 자동변환 + 오프셋 정확 치환 + 내부결재 어조 + 들여쓰기·천단위 쉼표)
   // ==========================================
   function initLinterModule() {
+    document.getElementById("lintSampleSelect").innerHTML = window.EDU_DATA.linterSamples
+      .map((s, i) => `<option value="${i}">${escapeHtml(s.name.replace(/^샘플 (\d+):/, "예문 $1:"))}</option>`)
+      .join("");
     const titleInput = document.getElementById("lintTitleInput");
     titleInput.placeholder = localizeExampleText(titleInput.placeholder);
     window.loadLinterSample(0);
@@ -65,10 +68,13 @@
   }
 
   window.loadLinterSample = function (idx) {
-    const sample = window.EDU_DATA.linterSamples[idx];
+    const sample = window.EDU_DATA.linterSamples[Number(idx)];
     if (!sample) return;
+    const sel = document.getElementById("lintSampleSelect");
+    if (sel) sel.value = String(Number(idx));
     lintUndoStack = [];
     updateUndoBtn();
+    if (sample.mode) document.getElementById("lintDocModeSelect").value = sample.mode;
     document.getElementById("lintTitleInput").value = localizeExampleText(sample.title);
     document.getElementById("lintBodyInput").value = localizeExampleText(sample.body);
     runDocumentLinter();
@@ -230,7 +236,8 @@
       });
     }
 
-    const endSingleSpace = /([^\s\n]) 끝\./g;
+    // 마지막 글자와 '끝.' 사이가 0칸 또는 1칸이면 알린다(문서 맨 끝의 '끝.'만 본다).
+    const endSingleSpace = /([^\s]) ?끝\.(?=\s*$)/g;
     while ((match = endSingleSpace.exec(body)) !== null) {
       pushBodyIssue({
         type: "warn",
@@ -365,7 +372,7 @@
       { regex: /강화시키기\s*위한/g, right: "강화하기 위한", cat: "불필요한 사동 표현", reason: "'~하다'로 충분한 곳에 '~시키다'를 남용하지 않습니다." },
       { regex: /계획되었습니다/g, right: "계획하였습니다", cat: "능동형 문장 권장 (p.8)", reason: "책임 소재가 분명한 능동형 표현을 권장합니다." },
       { regex: /에\s*있어서/g, right: "에서", cat: "일본어 번역 투", reason: "'~에 있어서'는 일본어 번역 투이므로 '~에서' 또는 '~에 관하여'로 고칩니다." },
-      { regex: /요망\b/g, right: "바람", cat: "권위적 표현 순화", reason: "'요망' 대신 '~하기 바람'을 권장합니다." },
+      { regex: /요망(?![가-힣])/g, right: "바람", cat: "권위적 표현 순화", reason: "'요망' 대신 '~하기 바람'을 권장합니다." },
       { regex: /해마다\s*매년/g, right: "매년", cat: "중복 표현 (공문서 바로쓰기)", reason: "'해마다'와 '매년'은 같은 뜻의 중복 표현입니다." },
       { regex: /새로\s*신축/g, right: "신축", cat: "중복 표현 (공문서 바로쓰기)", reason: "'신축(新築)'에 이미 '새로'의 의미가 포함되어 있습니다." },
       { regex: /다시\s*재건/g, right: "재건", cat: "중복 표현 (공문서 바로쓰기)", reason: "'재건(再建)'에 이미 '다시'의 의미가 포함되어 있습니다." },

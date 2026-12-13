@@ -346,9 +346,7 @@
                 <option value="external">대외발송 (타 기관·학부모)</option>
                 <option value="internal">내부결재 (학교 내부 기안)</option>
               </select>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadLinterSample" data-args='[0]'>예문 1 (체험학습)</button>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadLinterSample" data-args='[1]'>예문 2 (연수·물품)</button>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadLinterSample" data-args='[2]'>예문 3 (표준 모범)</button>
+              <select id="lintSampleSelect" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.8rem;" aria-label="연습용 예문 불러오기" data-on-change="loadLinterSample" data-args='["$value"]'></select>
             </div>
           </div>
 
@@ -433,6 +431,9 @@
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["purchase"]'>물품품의</button>
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["letter"]'>가정통신문</button>
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["openclass"]'>공개수업</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["sportsday"]'>운동회</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["camp"]'>수련활동</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["drill"]'>대피 훈련</button>
               </div>
             </div>
 

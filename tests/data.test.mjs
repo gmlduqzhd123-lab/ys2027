@@ -85,3 +85,24 @@ test("퀴즈: 문항마다 근거가 있고, 정답 위치가 고르며, 금액 
   assert.equal(answerOf(43), won(T.inRegionOver4h - T.inRegionOfficialCarDeduct), "43번 관내 여비");
   assert.ok(L.contractOneQuoteRecommendTwoOver < 15000000 && 15000000 <= L.contractOneQuote, "45번 수의계약 구간");
 });
+
+test("기안 예시·린터 예문의 날짜 요일이 달력과 맞다 (2026 기준 원문)", () => {
+  const W = "일월화수목금토";
+  const texts = [];
+  const walk = (v) => (typeof v === "string" ? texts.push(v) : v && typeof v === "object" && Object.values(v).forEach(walk));
+  walk(D.builderPresets);
+  walk(D.linterSamples);
+  let checked = 0;
+  for (const t of texts) {
+    for (const m of t.matchAll(/(20\d\d)\.\s?(\d{1,2})\.\s?(\d{1,2})\.\s?\((.)\)/g)) {
+      const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      assert.equal(W[d.getUTCDay()], m[4], `${m[0]}의 요일`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 15, `확인한 날짜 ${checked}개`);
+  assert.equal(Object.keys(D.builderPresets).length, 9);
+  assert.equal(D.linterSamples.length, 7);
+  for (const s of D.linterSamples) assert.ok(!s.mode || ["internal", "external"].includes(s.mode), s.name);
+  for (const k of Object.keys(D.builderPresets)) assert.match(html, new RegExp(`data-args='\\["${k}"\\]'`), `${k} 버튼`);
+});

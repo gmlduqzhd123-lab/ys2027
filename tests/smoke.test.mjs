@@ -300,8 +300,11 @@ test("보안 정책(CSP): 인라인 스크립트가 없고, 탭·버튼을 써�
   }
   // HTML에 적힌 연결(data-on-click)과 JS가 그린 연결이 실제로 동작하는지
   await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
-  await page.click('[data-on-click="loadLinterSample"][data-args="[1]"]');
-  assert.ok((await page.inputValue("#lintBodyInput")).length > 20, "예시 문서 불러오기 버튼 동작");
+  await page.selectOption("#lintSampleSelect", "1");
+  assert.ok((await page.inputValue("#lintBodyInput")).includes("에듀테크"), "예문 고르기(data-on-change + $value) 동작");
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.click('[data-on-click="loadBuilderPreset"][data-args=\'["instructor"]\']');
+  assert.match(await page.inputValue("#bTitle"), /외부강사/, "HTML의 data-args 버튼 동작");
   await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
   const rowsBefore = await page.$$eval("#settlementTableBody tr", (r) => r.length);
   await page.click('[data-on-click="addSettlementRow"]');
@@ -538,6 +541,33 @@ test("퀴즈: 문항 수가 화면에 맞게 나오고, 해설에 근거가 보�
   assert.equal(await page.evaluate(() => appState.quizBestPct), 100);
   assert.match(await page.textContent("#quizScoreBadge"), new RegExp(`${total} / ${total} \\(100점\\)`));
   assert.match(await page.textContent("#quizContainer, #tab-quiz"), /근거: /);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("린터 예문 7개: 오류 예문은 찾고 일괄 교정하면 0건, 모범 예문은 0건 / 기안 예시 9개가 모두 열린다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
+  const samples = await page.evaluate(() => window.EDU_DATA.linterSamples.map((s) => ({ name: s.name, mode: s.mode || "external" })));
+  assert.equal(await page.$$eval("#lintSampleSelect option", (o) => o.length), samples.length);
+  const count = () => page.$$eval("#lintIssuesContainer .lint-issue-card", (els) => els.length);
+  for (const [i, s] of samples.entries()) {
+    await page.selectOption("#lintSampleSelect", String(i));
+    assert.equal(await page.inputValue("#lintDocModeSelect"), s.mode, `${s.name} 문서 성격`);
+    const n = await count();
+    if (s.name.includes("오류 0건")) assert.equal(n, 0, `${s.name}: ${n}건`);
+    else {
+      assert.ok(n >= 3, `${s.name}: ${n}건`);
+      await page.click("#applyAllFixesBtn");
+      assert.equal(await count(), 0, `${s.name} 일괄 교정 뒤`);
+    }
+  }
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  for (const key of await page.evaluate(() => Object.keys(window.EDU_DATA.builderPresets))) {
+    await page.click(`[data-on-click="loadBuilderPreset"][data-args='["${key}"]']`);
+    const title = await page.inputValue("#bTitle");
+    assert.ok(title.length > 5 && (await page.textContent("#builderPreviewCard")).includes(title), `${key} 미리보기`);
+  }
   assert.deepEqual(errors, []);
   await ctx.close();
 });
