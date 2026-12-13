@@ -507,7 +507,7 @@
         </div>
         <div class="lint-issue-actions">
           ${iss.fixTarget !== "none" ? `<button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "applySingleLintFix", idx)}>적용</button>` : ""}
-          ${findDictEntryForIssue(iss) ? `<button type="button" class="btn btn-sm btn-outline" ${bindAction("click", "openDictForIssue", idx)} aria-label="'${escapeHtml(iss.wrong)}' 순화 사전에서 보기">사전 ▸</button>` : ""}
+          ${findDictEntryForIssue(iss) ? `<button type="button" class="btn btn-sm btn-outline" ${bindAction("click", "openDictForIssue", idx)} aria-label="사전 보기: '${escapeHtml(iss.wrong)}'">사전 <span aria-hidden="true">▸</span></button>` : ""}
         </div>
       </div>
     `

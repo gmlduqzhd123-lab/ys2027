@@ -30,17 +30,30 @@
 | ☐ 기안문 빌더 예시의 금액 | `js/data.js` → `builderPresets` |
 | ☐ 비목 마법사 안내 문구 | `js/data.js` → `costWizardTree` |
 | ☐ 실습 1 교부금액·간식비 비율 | `js/data.js` → `labs.lab1`, 실습 조건 문구는 `index.html`의 `#lab-sub-1` |
-| ☐ 실습·예시 문서의 연도(2026 → 2027) | `grep -n "2026" index.html js/data.js js/app/lab.js` 로 찾기 |
+| ☐ 실습 문서의 연도(2026 → 2027) | `grep -n "2026" index.html js/app/lab.js` 로 찾기 (린터 예문·기안 예시는 아래처럼 자동) |
+| ☐ 바뀐 제도 요점·기준 시점 | `js/data.js` → `policyTopics` (`asOf`도 함께) |
+| ☐ 콘텐츠별 근거 문구 | `js/data.js` → `rateBasis.sources` |
 
 실습 1 정답의 강사수당은 `instructorRates` 단가로 자동 계산됩니다. 단가를 고친 뒤 `npm test`를 돌리면
 `tests/data.test.mjs`가 FAQ·퀴즈·기안문 예시 중 **같이 고치지 않은 곳**을 알려 줍니다.
+
+## 콘텐츠 작성 규칙
+
+- **예문 연도는 자동**: 린터 예문(`linterSamples`)·기안 예시(`builderPresets`)는 2026학년도 기준으로 적어 두면
+  `localizeExample()`이 올해 학년도(3월 시작)에 맞춰 연도와 날짜를 옮기고 요일을 다시 맞춥니다. 날짜는 `2026. 5. 20.(수)` 꼴로 적으세요.
+- **근거는 꼭**: 퀴즈 문항에는 `source`를 적습니다(테스트가 확인). 화면 카드 아래 근거 줄은
+  `<div data-basis="키">`를 두고 `rateBasis.sources`에 같은 키로 문구를 넣으면 채워집니다.
+- **강의안 밖 내용은 표시**: 보직 업무·비목 사례에서 강의안에 없던 것은 `extra: true`를 붙이면 '보강' 배지가 붙습니다.
+- **사전 항목**: `purifiedTerms`에서 `ruleOnly: true`는 사전에만 보이고 린터가 직접 찾지 않습니다.
+  `lintCategory`를 린터 규칙 이름과 같게 적으면 린터 결과의 '사전 ▸' 버튼이 그 항목을 엽니다.
+- **오류 제보**: '틀린 내용 알리기' 버튼은 이 저장소의 GitHub 이슈 작성 화면을 엽니다. 들어온 이슈를 보고 `js/data.js`를 고치세요.
 
 ## 새 버전 올리기
 
 CSS나 JS를 고친 뒤에는 버전을 올려야 이미 앱을 쓰던 사람들도 새 파일을 받습니다.
 
 ```bash
-node scripts/bump-version.mjs 3.3.0
+node scripts/bump-version.mjs 3.4.0
 ```
 
 `sw.js`의 버전, `index.html`의 `?v=` 주소, 헤더 배지가 한 번에 바뀝니다.

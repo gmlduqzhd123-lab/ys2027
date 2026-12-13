@@ -580,13 +580,13 @@ test("린터가 알린 항목에서 '사전 ▸'을 누르면 순화 사전의 �
   const linked = await page.locator("#lintIssuesContainer .lint-issue-card button", { hasText: "사전 ▸" }).count();
   assert.ok(linked >= total - 2, `사전 연결 ${linked}/${total}`);
   // 낱말 순화(익일)
-  await cards.filter({ hasText: "익일" }).getByRole("button", { name: /사전에서 보기/ }).click();
+  await cards.filter({ hasText: "익일" }).getByRole("button", { name: /^사전 보기/ }).click();
   assert.ok(await page.isVisible("#doc-sub-dict"));
   assert.equal(await page.inputValue("#dictSearchInput"), "익일");
   assert.match(await page.textContent("#dictTableBody"), /다음 날/);
   // 규칙(날짜 표기법) → 공문서 표기·띄어쓰기 설명
   await page.evaluate(() => { window.switchMainTab("tab-doc", "doc-sub-linter"); window.loadLinterSample(0); });
-  await cards.filter({ hasText: "날짜 표기법" }).first().getByRole("button", { name: /사전에서 보기/ }).click();
+  await cards.filter({ hasText: "날짜 표기법" }).first().getByRole("button", { name: /^사전 보기/ }).click();
   const rows = await page.$$eval("#dictTableBody tr", (r) => r.map((x) => x.textContent));
   assert.equal(rows.length, 1);
   assert.match(rows[0], /공문서 표기·띄어쓰기.*2026\. 7\. 17\./);
