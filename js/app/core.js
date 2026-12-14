@@ -42,22 +42,48 @@
     if (typeof text !== "string" || schoolYear <= EXAMPLE_BASE_YEAR) return text;
     const shiftDays = Math.round(((schoolYear - EXAMPLE_BASE_YEAR) * 365.2425) / 7) * 7;
     const move = (y, m, d) => new Date(y, m - 1, d + shiftDays);
+    // 두 번 거쳐도 같은 결과가 나오도록(멱등), 아직 기준 학년도(2026. 3.~2027. 2.)인 날짜만 옮긴다.
+    const isBaseSchoolYear = (y, m) => (m >= 3 ? y : y - 1) === EXAMPLE_BASE_YEAR;
     let ctxYear = null;
+    let ctxIsBase = true;
     return text
       .replace(loose ? EXAMPLE_DATE_LOOSE_RE : EXAMPLE_DATE_RE, (all, y, s1, m, s2, d, dot, wd, m2, t1, d2, t2, wd2) => {
         if (y) {
           ctxYear = Number(y);
+          ctxIsBase = isBaseSchoolYear(ctxYear, Number(m));
+          if (!ctxIsBase) return all;
           const n = move(ctxYear, Number(m), Number(d));
           const w = wd ? `${wd.startsWith(" ") ? " " : ""}(${WEEKDAYS_KO[n.getDay()]})` : "";
           return `${n.getFullYear()}${s1}${n.getMonth() + 1}${s2}${n.getDate()}${dot}${w}`;
         }
         if (Number(m2) < 1 || Number(m2) > 12 || Number(d2) < 1 || Number(d2) > 31) return all;
+        if (!ctxIsBase) return all;
         // 연도 없이 쓴 뒤쪽 날짜(예: ~ 6. 12.(금))는 앞 날짜의 연도를 따른다.
         const baseY = ctxYear || (Number(m2) <= 2 ? EXAMPLE_BASE_YEAR + 1 : EXAMPLE_BASE_YEAR);
+        // 요일이 붙은 날짜는 기준 학년도 달력과 요일이 맞을 때만 옮긴다(이미 옮긴 날짜는 그대로).
+        if (wd2 && WEEKDAYS_KO[new Date(baseY, Number(m2) - 1, Number(d2)).getDay()] !== wd2) return all;
         const n = move(baseY, Number(m2), Number(d2));
         return `${n.getMonth() + 1}${t1}${n.getDate()}.${wd2 ? `${t2 || ""}(${WEEKDAYS_KO[n.getDay()]})` : ""}`;
       })
-      .replace(new RegExp(`${EXAMPLE_BASE_YEAR}(학년도|년)`, "g"), `${schoolYear}$1`);
+      .replace(new RegExp(`${EXAMPLE_BASE_YEAR}(학년도|년)`, "g"), `${schoolYear}$1`)
+      // 「2026. 공생의 길 프로젝트」처럼 연도 뒤에 바로 이름이 오는 꼴
+      .replace(new RegExp(`(?<!\\d)${EXAMPLE_BASE_YEAR}\\.(?=\\s?[가-힣])`, "g"), `${schoolYear}.`);
+  }
+  // HTML에 직접 적힌 예시(실습 문서·입력칸 기본값·placeholder)는 data-localize를 붙이면 올해 학년도로 바뀐다.
+  function localizeStaticExamples(root = document, schoolYear = currentSchoolYear()) {
+    if (schoolYear <= EXAMPLE_BASE_YEAR) return;
+    root.querySelectorAll("[data-localize]").forEach((el) => {
+      if (el.matches("input, textarea")) {
+        if (el.defaultValue) el.defaultValue = el.value = localizeExampleText(el.defaultValue, schoolYear);
+        if (el.placeholder) el.placeholder = localizeExampleText(el.placeholder, schoolYear);
+        return;
+      }
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const next = localizeExampleText(n.nodeValue, schoolYear);
+        if (next !== n.nodeValue) n.nodeValue = next;
+      }
+    });
   }
   function localizeExample(value, schoolYear = currentSchoolYear(), key = "") {
     if (typeof value === "string") return localizeExampleText(value, schoolYear, key === "time");
@@ -360,21 +386,15 @@
   // 근거 줄: [2026년 연수 자료 기준] 출처 (금액 기준이면 '기준표 보기')
   // 내용 오류 알리기: 공개 저장소의 GitHub 이슈 작성 화면을 미리 채워 연다(개인정보는 담지 않는다).
   const CONTENT_ISSUE_URL = "https://github.com/gmlduqzhd123-lab/ys2027/issues/new";
+  // .github/ISSUE_TEMPLATE/content-error.yml 양식의 칸(id)을 주소로 미리 채운다.
   function contentIssueUrl(where) {
-    const title = `[내용 오류] ${where}`;
-    const body = [
-      `- 위치: ${where}`,
-      `- 화면 주소: ${location.origin}${location.pathname}${location.hash}`,
-      "",
-      "### 틀린 내용",
-      "",
-      "### 바른 내용",
-      "",
-      "### 근거 (지침·법령 이름, 쪽수, 링크)",
-      "",
-      "※ 이름·연락처·학생 정보 등 개인정보는 적지 마세요. 이 글은 누구나 볼 수 있습니다.",
-    ].join("\n");
-    return `${CONTENT_ISSUE_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    const q = new URLSearchParams({
+      template: "content-error.yml",
+      title: `[내용 오류] ${where}`,
+      where,
+      page: `${location.origin}${location.pathname}${location.hash}`,
+    });
+    return `${CONTENT_ISSUE_URL}?${q.toString()}`;
   }
   window.reportContentIssue = function (where) {
     window.open(contentIssueUrl(where || "앱 전체"), "_blank", "noopener");
@@ -383,12 +403,18 @@
     return `<button type="button" class="basis-link report-link" title="GitHub에 오류 알리기 (새 창)" ${bindAction("click", "reportContentIssue", where)}>틀린 내용 알리기</button>`;
   }
 
+  // 지금 학년도가 금액 기준 연도보다 뒤면(예: 2027. 3. 이후에 2026 기준) 경고를 세게 보인다.
+  function rateBasisIsStale(b = window.EDU_DATA.rateBasis) {
+    return Boolean(b && currentSchoolYear() > b.year);
+  }
+
   function basisNote(key, withTable = true) {
     const b = window.EDU_DATA.rateBasis;
     if (!b) return "";
     const src = (b.sources && b.sources[key]) || "";
     const link = withTable ? `<button type="button" class="basis-link" ${bindAction("click", "openRateBasisTable")}>기준표 보기</button>` : "";
-    return `<div class="basis-note"><span class="basis-tag">${escapeHtml(b.label)}</span><span>근거: ${escapeHtml(src)}</span>${link}${reportIssueButton(`근거: ${key}`)}</div>`;
+    const stale = rateBasisIsStale(b);
+    return `<div class="basis-note"><span class="basis-tag${stale ? " basis-tag-stale" : ""}">${escapeHtml(b.label)}${stale ? " · 올해 지침 확인 필요" : ""}</span><span>근거: ${escapeHtml(src)}</span>${link}${reportIssueButton(`근거: ${key}`)}</div>`;
   }
 
   // HTML의 <div data-basis="키"></div> 자리에 근거 줄을 채운다(금액이 아닌 콘텐츠).
@@ -402,10 +428,18 @@
     const b = window.EDU_DATA.rateBasis;
     const el = document.getElementById("rateBasisBanner");
     if (!b || !el) return;
-    el.innerHTML = `<div class="row-between" style="gap:0.6rem; flex-wrap:wrap;"><div><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "openRateBasisTable")}>금액 기준표 보기</button></div>`;
+    const stale = rateBasisIsStale(b);
+    el.classList.toggle("callout-warn", !stale);
+    el.classList.toggle("callout-danger", stale);
+    el.dataset.stale = stale ? "yes" : "no";
+    const msg = stale
+      ? `<strong>⚠ ${escapeHtml(String(b.year))}학년도 기준 금액입니다.</strong> 지금은 ${currentSchoolYear()}학년도라 올해 지침이 아직 반영되지 않았습니다. 집행 전에 올해 교육청 학교회계 예산편성 기본지침과 행정실 안내로 꼭 다시 확인하세요.`
+      : `<strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}`;
+    el.innerHTML = `<div class="row-between" style="gap:0.6rem; flex-wrap:wrap;"><div>${msg}</div><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "openRateBasisTable")}>금액 기준표 보기</button></div>`;
   }
 
-  window.openRateBasisTable = function () {
+  // 금액 기준표의 줄들(앱의 '금액 기준표 보기'와 검토용 인쇄본이 함께 쓴다)
+  function rateBasisRows() {
     const D = window.EDU_DATA;
     const b = D.rateBasis;
     const L = D.limits;
@@ -425,6 +459,12 @@
     add("학급운영비", "최저 편성 기준", `학급당 ${won(L.classOpPerClass)} + 학생당 ${won(L.classOpPerStudent)}`, b.sources.classOp);
     add("업무추진비", "간담회 1인당 한도", won(L.promoPerPerson), b.sources.promo);
     add("업무추진비", "경조사비 (축·조의금 / 화환)", `${won(L.condolenceCash)} / ${won(L.condolenceWreath)}`, b.sources.promo);
+    return rows;
+  }
+
+  window.openRateBasisTable = function () {
+    const b = window.EDU_DATA.rateBasis;
+    const rows = rateBasisRows();
 
     document.getElementById("rateBasisModalBody").innerHTML = `
       <div class="callout callout-warn mb-2 text-sm"><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div>
@@ -666,6 +706,8 @@
 
   // 파일 이름에 쓸 수 없는 글자(/ : * ? 등)를 _ 로 바꾼다.
   function safeFileName(name) {
+    // 제어 문자(\u0000~\u001f)도 파일 이름에 쓸 수 없어 일부러 찾는다.
+    // eslint-disable-next-line no-control-regex
     return String(name ?? "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim() || "이름없음";
   }
 

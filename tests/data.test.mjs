@@ -150,3 +150,13 @@ test("연수 단골 주제: 주제마다 요점·확인할 것·근거·기준 �
     assert.ok(t.sources.length > 10, `${t.title} 근거`);
   }
 });
+
+test("기준 연도 점검 스크립트: 2027. 3.이 되면 2026 금액 기준을 낡았다고 알린다", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const run = (now) => spawnSync(process.execPath, ["scripts/check-basis.mjs", "--now", now], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
+  const year = D.rateBasis.year;
+  assert.doesNotMatch(run(`${year + 1}-02-28`).stdout, /금액·한도 기준이/, "2월까지는 아직 같은 학년도");
+  const late = run(`${year + 1}-03-02`);
+  assert.equal(late.status, 2);
+  assert.match(late.stdout, new RegExp(`${year}학년도`));
+});

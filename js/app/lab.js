@@ -105,8 +105,8 @@
   };
 
   window.fillLab2Answer = function () {
-    document.getElementById("lab2Title").value = "2026학년도 1학기 현장체험학습 사전답사 실시 계획";
-    document.getElementById("lab2Body").value = `1. 관련: 2026년 현장체험학습 매뉴얼 및 ○○초등학교-4808(2026. 5. 8.)\n2. 2026학년도 1학기 현장체험학습의 안전한 운영을 위하여 다음과 같이 사전답사를 실시하고자 합니다.\n  가. 일시: 2026. 5. 20.(수) 14:00~17:00\n  나. 장소: 국립광주과학관 및 이동 경로 일원\n  다. 대상: 3학년 부장 및 인솔교사 4명\n  라. 주요 내용: 체험시설 안전 점검, 차량 승하차 구역 및 우천 시 대체 동선 확인\n  마. 예산 계획: 공무원 여비 및 입장료(교육운영비·여비) 80,000원\n\n붙임  1. 사전답사 계획 1부.\n      2. 사전답사 체크리스트 1부.  끝.`;
+    document.getElementById("lab2Title").value = localizeExampleText("2026학년도 1학기 현장체험학습 사전답사 실시 계획");
+    document.getElementById("lab2Body").value = localizeExampleText(`1. 관련: 2026년 현장체험학습 매뉴얼 및 ○○초등학교-4808(2026. 5. 8.)\n2. 2026학년도 1학기 현장체험학습의 안전한 운영을 위하여 다음과 같이 사전답사를 실시하고자 합니다.\n  가. 일시: 2026. 5. 20.(수) 14:00~17:00\n  나. 장소: 국립광주과학관 및 이동 경로 일원\n  다. 대상: 3학년 부장 및 인솔교사 4명\n  라. 주요 내용: 체험시설 안전 점검, 차량 승하차 구역 및 우천 시 대체 동선 확인\n  마. 예산 계획: 공무원 여비 및 입장료(교육운영비·여비) 80,000원\n\n붙임  1. 사전답사 계획 1부.\n      2. 사전답사 체크리스트 1부.  끝.`);
     captureLabDraft("lab2", LAB2_IDS);
     window.gradeLab2();
   };
@@ -116,7 +116,7 @@
     const body = document.getElementById("lab2Body").value.trim();
     const checks = [
       { pass: title.length >= 5 && !/(에 관한 건|에 대하여)$/.test(title), title: "1) 제목 명확성 ('~에 관한 건' 지양)", detail: "핵심 내용이 명확하며 불필요한 수식어가 없습니다." },
-      { pass: body.includes("매뉴얼") || body.includes("관련"), title: "2) 2026년 현장체험학습 매뉴얼 근거 명시", detail: "본문에 관련 근거가 포함되었습니다." },
+      { pass: body.includes("매뉴얼") || body.includes("관련"), title: localizeExampleText("2) 2026년 현장체험학습 매뉴얼 근거 명시"), detail: "본문에 관련 근거가 포함되었습니다." },
       { pass: (body.includes("예산") || body.includes("원") || body.includes("여비")) && body.includes("일시"), title: "3) 주요 계획(일시·장소) 및 예산 계획 포함", detail: "주요 일정과 예산 계획이 포함되었습니다." },
       { pass: body.includes("사전답사 계획") && body.includes("체크리스트") && body.includes("끝."), title: "4) 복수 붙임(1. 2.) 및 '끝.' 표기", detail: "복수 첨부물 번호 구분과 문서 종료 표기가 정확합니다." }
     ];
@@ -137,7 +137,7 @@
   }
 
   window.loadLab3Sample = function () {
-    document.getElementById("lab3Title").value = "2026학년도 '초록 빛깔 생태 스케치' 운영 계획";
+    document.getElementById("lab3Title").value = localizeExampleText("2026학년도 '초록 빛깔 생태 스케치' 운영 계획");
     document.getElementById("lab3Purpose").value = "• 생태 관찰 및 텃밭 가꾸기 활동을 통한 학생들의 생태 감수성 함양\n• 학생 주도적 프로젝트 활동을 통한 문제 해결 능력 및 협동심 고취";
     document.getElementById("lab3Schedule").value = "• 4월~5월 | 우리 학교 식물 지도 만들기 | 3학년 전원 | 교내 서식 식물 관찰 및 특징 기록\n• 6월~10월 | '초록 생태 수호대' 동아리 | 희망 학생 | 텃밭 작물 재배 및 생태 신문 발행\n• 11월 | 생태 스케치 결과 공유회 | 전교생 | 프로젝트 결과물 전시 및 소감 발표";
     document.getElementById("lab3Budget").value = "• 재배 모종 구입(교육운영비): 2,000원 × 100개 × 1회 = 200,000원 (상추, 방울토마토 등)\n• 관찰 기록 도구(교육운영비): 5,000원 × 25명 × 4학급 = 500,000원 (관찰 수첩 및 색연필)\n• 합계: 700,000원";
