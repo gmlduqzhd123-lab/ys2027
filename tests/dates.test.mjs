@@ -81,8 +81,45 @@ test("새 학년도(2027. 3.)에는 예문·기안 예시가 2027학년도로 �
   assert.equal(await page.inputValue("#bTitle"), "2027학년도 1학기 현장체험학습 사전답사 실시 계획");
   assert.equal(await page.inputValue("#bDate"), "2027. 5. 19.(수) 14:00~17:00");
   assert.deepEqual(await page.$$eval("#icsYearSelect option", (o) => o.map((x) => `${x.value}${x.selected ? "*" : ""}`)), ["2027*", "2028"]);
-  // 연수 실습은 강의안 그대로
-  assert.match(await page.textContent("#lab-sub-1"), /2026\. 공생의 길/);
+  // 연수 실습 문서도 올해 학년도로 (금액·채점은 그대로)
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-1"));
+  const lab1 = await page.textContent("#lab-sub-1");
+  assert.match(lab1, /「2027\. 공생의 길 프로젝트 운영」/);
+  assert.match(lab1, /2027년 공생의 길 프로젝트 운영/);
+  assert.doesNotMatch(lab1, /2026/);
+  await page.evaluate(() => window.fillLab1Answer());
+  await page.evaluate(() => window.gradeLab1());
+  assert.match(await page.textContent("#lab1FeedbackBox"), /완벽 통과/);
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-2"));
+  assert.match(await page.textContent("#lab-sub-2"), /2027년 현장체험학습 매뉴얼/);
+  await page.evaluate(() => window.fillLab2Answer());
+  assert.match(await page.inputValue("#lab2Body"), /2027\. 5\. 19\.\(수\)/);
+  assert.match(await page.textContent("#lab2FeedbackBox"), /2027년 현장체험학습 매뉴얼/);
+  assert.equal(await page.inputValue("#lab3Title"), "2027학년도 '초록 빛깔 생태 스케치' 운영 계획");
+  // 금액 기준(2026)이 지난 학년도가 되면 경고가 세진다
+  await page.evaluate(() => window.switchMainTab("tab-budget"));
+  assert.equal(await page.getAttribute("#rateBasisBanner", "data-stale"), "yes");
+  assert.match(await page.textContent("#rateBasisBanner"), /2026학년도 기준 금액입니다.*2027학년도/);
+  assert.ok(await page.locator(".basis-tag-stale").count() >= 1);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("예문 연도 바꾸기는 두 번 거쳐도 결과가 같다", async () => {
+  const { ctx, page, errors } = await app.openPage(KOREA, at("2027-03-02T09:00:00+09:00"));
+  const out = await page.evaluate(() => {
+    const W = window.EDU_DATA;
+    const texts = [];
+    const walk = (v) => (typeof v === "string" ? texts.push(v) : v && typeof v === "object" && Object.values(v).forEach(walk));
+    walk(W.builderPresets); walk(W.linterSamples);
+    texts.push("「2026. 공생의 길 프로젝트」 2026. 5. 20.(수) ~ 5. 22.(금), 2027. 1. 8.(금)");
+    return texts.filter((t) => { const once = localizeExampleText(t); return localizeExampleText(once) !== once; }).map((t) => t.slice(0, 50));
+  });
+  assert.deepEqual(out, []);
+  assert.equal(
+    await page.evaluate(() => localizeExampleText("「2026. 공생의 길」 2026. 5. 20.(수) ~ 5. 22.(금), 2027. 1. 8.(금)")),
+    "「2027. 공생의 길」 2027. 5. 19.(수) ~ 5. 21.(금), 2028. 1. 7.(금)"
+  );
   assert.deepEqual(errors, []);
   await ctx.close();
 });

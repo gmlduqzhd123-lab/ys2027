@@ -1,0 +1,43 @@
+name: 기준 연도 점검
+
+# 매달 2일 아침(한국 시간 9시 23분)에 금액 기준 연도·연수 단골 주제 기준 시점을 점검하고,
+# 낡았으면 '기준 점검' 이슈를 하나 연다(이미 열린 것이 있으면 새로 열지 않는다).
+on:
+  schedule:
+    - cron: "23 0 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 점검
+        id: check
+        run: |
+          set +e
+          node scripts/check-basis.mjs > report.md
+          code=$?
+          cat report.md
+          if [ "$code" = "2" ]; then echo "stale=true" >> "$GITHUB_OUTPUT"; elif [ "$code" != "0" ]; then exit "$code"; fi
+      - name: 이슈 열기
+        if: steps.check.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh label create "기준 점검" --repo "$REPO" --color FBCA04 --description "금액·지침 기준 연도 점검" --force
+          open=$(gh issue list --repo "$REPO" --label "기준 점검" --state open --json number --jq length)
+          if [ "$open" = "0" ]; then
+            gh issue create --repo "$REPO" --title "[기준 점검] 금액·지침 기준 연도를 확인해 주세요" --label "기준 점검" --body-file report.md
+          else
+            echo "이미 열린 '기준 점검' 이슈가 있어 새로 열지 않습니다."
+          fi
