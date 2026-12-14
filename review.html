@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-oucCs3Ow2LMZs0z2NUfWtk+vCiMNBcVkeHa2g2j6UZY='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="robots" content="noindex" />
+  <title>검토용 인쇄본 | 슬기로운 교직실무 올인원 포털</title>
+  <link rel="stylesheet" href="css/review.css?v=3.5.0" />
+  <script defer src="js/data.js?v=3.5.0"></script>
+  <script defer src="js/app/core.js?v=3.5.0"></script>
+  <script defer src="js/review.js?v=3.5.0"></script>
+</head>
+<body>
+  <header class="r-head">
+    <div>
+      <h1>검토용 인쇄본</h1>
+      <p id="reviewMeta" class="muted"></p>
+    </div>
+    <div class="no-print r-actions">
+      <button type="button" id="printBtn">인쇄 / PDF로 저장</button>
+      <a href="./">앱으로 돌아가기</a>
+    </div>
+  </header>
+  <p class="no-print guide">동료 선생님께 내용 검수를 부탁할 때 쓰세요. 항목마다 '확인 / 수정 필요' 칸에 표시하고, 고칠 내용은 여백에 적어 돌려받으면 됩니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로도 저장됩니다.</p>
+  <nav class="no-print toc" aria-label="목차">
+    <a href="#r-quiz">1. 퀴즈</a>
+    <a href="#r-topics">2. 연수 단골 주제</a>
+    <a href="#r-tasks">3. 보직 보강 업무</a>
+    <a href="#r-cost">4. 비목 보강 사례</a>
+    <a href="#r-rates">5. 금액 기준</a>
+  </nav>
+  <main id="reviewRoot"></main>
+</body>
+</html>

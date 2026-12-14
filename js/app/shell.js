@@ -9,6 +9,7 @@
     applyTheme(appState.theme);
     applyFontScale(appState.fontScale);
     applyProfileToUi();
+    localizeStaticExamples();
     registerPwa();
 
     document.querySelectorAll(".nav-tab, .mobile-nav-btn").forEach((btn) => {

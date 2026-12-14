@@ -24,8 +24,8 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-subset.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=3.4.0" />
-  <script defer src="./ys-install.js?v=3.4.0"></script>
+  <link rel="stylesheet" href="css/styles.css?v=3.5.0" />
+  <script defer src="./ys-install.js?v=3.5.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -40,7 +40,7 @@
         <div>
           <div class="brand-title">
             슬기로운 교직실무 포털
-            <span class="brand-badge">2027 초등 1정 연수 v3.4</span>
+            <span class="brand-badge">2027 초등 1정 연수 v3.5</span>
           </div>
           <div class="brand-subtitle">
             <span>성찰하는 교사 성장하는 교실 2 · 에듀파인 · 공문서 · 학교회계 · 보직교사 · AI 협업</span>
@@ -354,7 +354,7 @@
             <div>
               <div class="form-group">
                 <label class="form-label" for="lintTitleInput">공문서 제목</label>
-                <input type="text" id="lintTitleInput" class="form-input" placeholder="예: 2026학년도 1학기 현장체험학습 사전답사 실시 계획" />
+                <input data-localize type="text" id="lintTitleInput" class="form-input" placeholder="예: 2026학년도 1학기 현장체험학습 사전답사 실시 계획" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="lintBodyInput">공문서 본문 및 붙임</label>
@@ -390,7 +390,7 @@
                 <div class="stack-sm text-xs">
                   <div>• <strong>제목 명확성</strong>: 핵심 내용이 한눈에 드러나며 '~에 관한 건' 등 불필요한 수식어를 제거했는가?</div>
                   <div>• <strong>항목·붙임 완결성</strong>: 항목 위계(1.→가.→1)), '붙임:' 콜론 금지, 표 끝 '이하 빈칸', 마지막 '  끝.'(2칸 공백)이 정확한가?</div>
-                  <div>• <strong>어문규범·시간</strong>: 날짜 마침표 뒤 공백(2026. 7. 17.), 24시간제, 중복 표현('해마다 매년') 및 순화어를 확인했는가?</div>
+                  <div data-localize>• <strong>어문규범·시간</strong>: 날짜 마침표 뒤 공백(2026. 7. 17.), 24시간제, 중복 표현('해마다 매년') 및 순화어를 확인했는가?</div>
                 </div>
               </div>
             </div>
@@ -456,24 +456,24 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="bRelatedDoc">관련 근거 공문 (선택)</label>
-                <input type="text" id="bRelatedDoc" class="form-input" value="○○초등학교-4808(2026. 5. 8.)" />
+                <input data-localize type="text" id="bRelatedDoc" class="form-input" value="○○초등학교-4808(2026. 5. 8.)" />
               </div>
             </div>
 
             <div class="form-group">
               <label class="form-label" for="bTitle">기안문 제목 ('~에 관한 건' 지양)</label>
-              <input type="text" id="bTitle" class="form-input" value="2026학년도 1학기 현장체험학습 사전답사 실시 계획" />
+              <input data-localize type="text" id="bTitle" class="form-input" value="2026학년도 1학기 현장체험학습 사전답사 실시 계획" />
             </div>
 
             <div class="form-group">
               <label class="form-label" for="bPurpose">추진 목적 및 본문 도입 문장</label>
-              <input type="text" id="bPurpose" class="form-input" value="2026학년도 현장체험학습 매뉴얼에 의거하여 안전하고 교육적인 체험학습 운영을 위해 다음과 같이 사전답사를 실시하고자 합니다." />
+              <input data-localize type="text" id="bPurpose" class="form-input" value="2026학년도 현장체험학습 매뉴얼에 의거하여 안전하고 교육적인 체험학습 운영을 위해 다음과 같이 사전답사를 실시하고자 합니다." />
             </div>
 
             <div class="grid-2">
               <div class="form-group">
                 <label class="form-label" for="bDate">가. 일시 (24시간제 권장)</label>
-                <input type="text" id="bDate" class="form-input" value="2026. 5. 20.(수) 14:00~17:00" />
+                <input data-localize type="text" id="bDate" class="form-input" value="2026. 5. 20.(수) 14:00~17:00" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="bPlace">나. 장소</label>
@@ -701,7 +701,7 @@
             <div class="grid-2">
               <div class="form-group">
                 <label class="form-label" for="preProjectName">사업명</label>
-                <input type="text" id="preProjectName" class="form-input" value="2026년 공생의 길(물길, 숲길) 프로젝트 운영" />
+                <input data-localize type="text" id="preProjectName" class="form-input" value="2026년 공생의 길(물길, 숲길) 프로젝트 운영" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="preTotalGrant">총 교부금액 (원)</label>
@@ -1346,7 +1346,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">[실습 1] 「2026. 공생의 길 프로젝트 운영」 성립전 예산 요구서 수립 실습</h2>
+              <h2 data-localize class="card-title">[실습 1] 「2026. 공생의 길 프로젝트 운영」 성립전 예산 요구서 수립 실습</h2>
               <div class="card-subtitle">강의안 p.49~52 실습 과제를 직접 작성하고 원가통계비목과 산출식 정답을 즉시 채점해 보세요.</div>
             </div>
             <div class="row-wrap">
@@ -1358,7 +1358,7 @@
           <div class="callout callout-info mb-2">
             <strong>실습 조건 (강의안 p.52)</strong>
             <ul style="padding-left:1.2rem; margin-top:0.35rem;" class="stack-sm text-sm">
-              <li><strong>사업명</strong>: 2026. 공생의 길 프로젝트 운영 (교부금액: <strong>1,200,000원</strong>)</li>
+              <li data-localize><strong>사업명</strong>: 2026. 공생의 길 프로젝트 운영 (교부금액: <strong>1,200,000원</strong>)</li>
               <li><strong>조건 1) 학생용 교육 자료 구입</strong>: 알맞은 원가통계비목 선택 및 예산 편성</li>
               <li><strong>조건 2) 학생용 간식 구입</strong>: 알맞은 원가통계비목 선택 및 <strong>전체 예산(120만 원)의 30% 미만 편성 의무</strong> 준수 (360,000원 미만)</li>
               <li><strong>조건 3) 외부 강사 편성</strong>: 알맞은 원가통계비목 선택 및 <strong>일반강사 Ⅱ 외부강사 1명 × 하루 2시간 × 총 3회 방문</strong></li>
@@ -1445,7 +1445,7 @@
                           <option value="학교운영비전입금">학교운영비전입금</option>
                         </select>
                       </td>
-                      <td>2026년 공생의 길 프로젝트 운영</td>
+                      <td data-localize>2026년 공생의 길 프로젝트 운영</td>
                       <td><strong>1,200,000원</strong></td>
                     </tr>
                   </tbody>
@@ -1481,12 +1481,12 @@
             <div>
               <div class="callout callout-info mb-1 text-sm">
                 <strong>강의안 p.40 기안문 필수 포함 사항</strong><br/>
-                1) 근거: <strong>2026년 현장체험학습 매뉴얼</strong> 명시 · 2) 본문: 주요 계획 및 <strong>예산 계획</strong> 포함<br/>
+                1) 근거: <strong data-localize>2026년 현장체험학습 매뉴얼</strong> 명시 · 2) 본문: 주요 계획 및 <strong>예산 계획</strong> 포함<br/>
                 3) 붙임: <strong>1. 사전답사 계획 1부.</strong> / <strong>2. 사전답사 체크리스트 1부. 끝.</strong> (복수 첨부 번호 및 끝. 표기)
               </div>
               <div class="form-group">
                 <label class="form-label" for="lab2Title">제목</label>
-                <input type="text" id="lab2Title" class="form-input" placeholder="예: 2026학년도 1학기 현장체험학습 사전답사 실시 계획" />
+                <input data-localize type="text" id="lab2Title" class="form-input" placeholder="예: 2026학년도 1학기 현장체험학습 사전답사 실시 계획" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="lab2Body">기안문 본문 및 붙임 작성</label>
@@ -1522,7 +1522,7 @@
             <div id="lab3FormCol">
               <div class="form-group">
                 <label class="form-label" for="lab3Title">1. 사업명</label>
-                <input type="text" id="lab3Title" class="form-input" value="2026학년도 '초록 빛깔 생태 스케치' 운영 계획" />
+                <input data-localize type="text" id="lab3Title" class="form-input" value="2026학년도 '초록 빛깔 생태 스케치' 운영 계획" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="lab3Purpose">2. 핵심 목적 (Why)</label>
@@ -1730,6 +1730,12 @@
           <p class="text-xs text-muted mb-1">금액·규정·해설이 틀렸거나 바뀌었으면 알려 주세요. GitHub 이슈 작성 화면이 새 창으로 열립니다(GitHub 계정 필요). 계정이 없으면 연수 담당자에게 말씀해 주세요. 개인정보는 적지 마세요.</p>
           <button type="button" class="btn btn-outline btn-sm" id="reportIssueSettingsBtn" data-on-click="reportContentIssue" data-args='["앱 전체 (설정 창)"]'>틀린 내용 알리기</button>
         </div>
+
+        <div style="border-top:1px solid var(--border-color); padding-top:1rem;">
+          <div class="mb-1 fw-700" style="font-size:0.9rem;">4. 검토용 인쇄본</div>
+          <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
+          <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
+        </div>
       </div>
     </div>
   </div>
@@ -1766,17 +1772,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script src="js/data.js?v=3.4.0"></script>
-  <script src="js/qr.js?v=3.4.0"></script>
-  <script src="js/app/core.js?v=3.4.0"></script>
-  <script src="js/app/shell.js?v=3.4.0"></script>
-  <script src="js/app/home.js?v=3.4.0"></script>
-  <script src="js/app/doc.js?v=3.4.0"></script>
-  <script src="js/app/budget.js?v=3.4.0"></script>
-  <script src="js/app/role.js?v=3.4.0"></script>
-  <script src="js/app/lab.js?v=3.4.0"></script>
-  <script src="js/app/quiz.js?v=3.4.0"></script>
-  <script src="js/app/search.js?v=3.4.0"></script>
-  <script src="js/app.js?v=3.4.0"></script>
+  <script src="js/data.js?v=3.5.0"></script>
+  <script src="js/qr.js?v=3.5.0"></script>
+  <script src="js/app/core.js?v=3.5.0"></script>
+  <script src="js/app/shell.js?v=3.5.0"></script>
+  <script src="js/app/home.js?v=3.5.0"></script>
+  <script src="js/app/doc.js?v=3.5.0"></script>
+  <script src="js/app/budget.js?v=3.5.0"></script>
+  <script src="js/app/role.js?v=3.5.0"></script>
+  <script src="js/app/lab.js?v=3.5.0"></script>
+  <script src="js/app/quiz.js?v=3.5.0"></script>
+  <script src="js/app/search.js?v=3.5.0"></script>
+  <script src="js/app.js?v=3.5.0"></script>
 </body>
 </html>

@@ -17,6 +17,9 @@
 
 값을 고치면 계산기와 '금액 기준표'에 함께 반영됩니다. `rateBasis.year`와 `rateBasis.label`도 같이 고쳐 주세요.
 
+`rateBasis.year`가 지금 학년도(3월 시작)보다 이전이면 앱의 기준 배너가 빨간 경고로 바뀌고,
+매달 2일 GitHub Actions(`기준 연도 점검`)가 '기준 점검' 이슈를 엽니다. 직접 점검: `node scripts/check-basis.mjs`
+
 ### 새 지침이 나오면: 체크리스트
 
 | 할 일 | 위치 |
@@ -30,7 +33,7 @@
 | ☐ 기안문 빌더 예시의 금액 | `js/data.js` → `builderPresets` |
 | ☐ 비목 마법사 안내 문구 | `js/data.js` → `costWizardTree` |
 | ☐ 실습 1 교부금액·간식비 비율 | `js/data.js` → `labs.lab1`, 실습 조건 문구는 `index.html`의 `#lab-sub-1` |
-| ☐ 실습 문서의 연도(2026 → 2027) | `grep -n "2026" index.html js/app/lab.js` 로 찾기 (린터 예문·기안 예시는 아래처럼 자동) |
+| ☐ 예시 기준 연도 | 예문·실습은 올해 학년도로 자동 표시되므로 따로 고칠 필요 없음 (아래 '콘텐츠 작성 규칙') |
 | ☐ 바뀐 제도 요점·기준 시점 | `js/data.js` → `policyTopics` (`asOf`도 함께) |
 | ☐ 콘텐츠별 근거 문구 | `js/data.js` → `rateBasis.sources` |
 
@@ -41,22 +44,26 @@
 
 - **예문 연도는 자동**: 린터 예문(`linterSamples`)·기안 예시(`builderPresets`)는 2026학년도 기준으로 적어 두면
   `localizeExample()`이 올해 학년도(3월 시작)에 맞춰 연도와 날짜를 옮기고 요일을 다시 맞춥니다. 날짜는 `2026. 5. 20.(수)` 꼴로 적으세요.
+  HTML에 직접 적은 예시(실습 문서, 입력칸 기본값·placeholder)는 그 요소에 `data-localize`를 붙이면 같은 방식으로 바뀝니다.
+  이미 바꾼 글을 다시 거쳐도 그대로입니다(2026학년도 날짜만 옮김).
 - **근거는 꼭**: 퀴즈 문항에는 `source`를 적습니다(테스트가 확인). 화면 카드 아래 근거 줄은
   `<div data-basis="키">`를 두고 `rateBasis.sources`에 같은 키로 문구를 넣으면 채워집니다.
 - **강의안 밖 내용은 표시**: 보직 업무·비목 사례에서 강의안에 없던 것은 `extra: true`를 붙이면 '보강' 배지가 붙습니다.
 - **사전 항목**: `purifiedTerms`에서 `ruleOnly: true`는 사전에만 보이고 린터가 직접 찾지 않습니다.
   `lintCategory`를 린터 규칙 이름과 같게 적으면 린터 결과의 '사전 ▸' 버튼이 그 항목을 엽니다.
-- **오류 제보**: '틀린 내용 알리기' 버튼은 이 저장소의 GitHub 이슈 작성 화면을 엽니다. 들어온 이슈를 보고 `js/data.js`를 고치세요.
+- **오류 제보**: '틀린 내용 알리기' 버튼은 이 저장소의 이슈 양식(`.github/ISSUE_TEMPLATE/content-error.yml`)을 위치·화면 주소를 채워 엽니다.
+  들어온 이슈는 '내용 오류' 라벨로 모이니, 보고 `js/data.js`를 고치세요.
+- **동료 검수**: 앱 설정 창 → '검토용 인쇄본'(`review.html`)으로 퀴즈·주제·보강 항목·금액 기준을 한 장에 인쇄하거나 PDF로 저장할 수 있습니다.
 
 ## 새 버전 올리기
 
 CSS나 JS를 고친 뒤에는 버전을 올려야 이미 앱을 쓰던 사람들도 새 파일을 받습니다.
 
 ```bash
-node scripts/bump-version.mjs 3.4.0
+node scripts/bump-version.mjs 3.5.0
 ```
 
-`sw.js`의 버전, `index.html`의 `?v=` 주소, 헤더 배지가 한 번에 바뀝니다.
+`sw.js`의 버전, `index.html`·`review.html`의 `?v=` 주소, 헤더 배지가 한 번에 바뀝니다.
 
 ## 글꼴
 
@@ -100,10 +107,13 @@ js/app/role.js      보직 한해살이·AI 프롬프트
 js/app/lab.js       연수 실습
 js/app/quiz.js      퀴즈·FAQ
 js/app/search.js    통합 검색
+js/review.js        검토용 인쇄본(review.html)
 js/app.js           시작 파일
 sw.js               오프라인 저장(서비스 워커)
 fonts/              Pretendard 부분 글꼴과 라이선스
-tests/              자동 테스트(화면·제출 파일·금액 기준 일치)
+tests/              자동 테스트(화면·제출 파일·금액 기준 일치·오프라인·코드 검사)
+scripts/            버전 올리기·글꼴 다시 만들기·기준 연도 점검
+eslint.config.mjs   코드 검사 설정
 ```
 
 ## 테스트
@@ -113,5 +123,7 @@ npm ci
 npx playwright install chromium
 npm test
 ```
+
+`npm test`에는 코드 검사(ESLint)도 들어 있습니다. 코드 검사만 따로: `npm run lint`
 
 GitHub에 올리면 Actions에서 같은 테스트가 자동으로 돌아갑니다.

@@ -1,0 +1,47 @@
+/* 검토용 인쇄본(review.html): A4 인쇄에 맞춘 단순한 화면 */
+@font-face {
+  font-family: 'Pretendard Variable';
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: swap;
+  src: url('../fonts/pretendard-subset.woff2') format('woff2-variations'),
+       url('../fonts/pretendard-subset.woff2') format('woff2');
+}
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  font-family: 'Pretendard Variable', system-ui, sans-serif;
+  color: #1f2937;
+  background: #fff;
+  margin: 0 auto;
+  max-width: 920px;
+  padding: 1.5rem 1.25rem 3rem;
+  line-height: 1.6;
+  font-size: 15px;
+}
+h1 { font-size: 1.5rem; margin: 0; }
+h2 { font-size: 1.2rem; margin: 2rem 0 0.75rem; padding-bottom: 0.35rem; border-bottom: 2px solid #1e3a8a; color: #1e3a8a; }
+h3 { font-size: 1rem; margin: 0 0 0.35rem; }
+.muted { color: #4b5563; font-size: 0.875rem; margin: 0.25rem 0 0; }
+.r-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.r-actions { display: flex; gap: 0.75rem; align-items: center; }
+.r-actions button { font: inherit; font-weight: 700; padding: 0.55rem 1rem; border-radius: 8px; border: 0; background: #1e3a8a; color: #fff; cursor: pointer; }
+.r-actions a, .toc a { color: #1e3a8a; font-weight: 600; }
+.guide { background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.9rem; }
+.toc { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.75rem 0; }
+.item { border: 1px solid #d1d5db; border-radius: 8px; padding: 0.75rem 0.9rem; margin: 0 0 0.6rem; break-inside: avoid; }
+.item ol, .item ul { margin: 0.25rem 0; padding-left: 1.3rem; }
+.ok { font-weight: 800; color: #166534; }
+.src { font-size: 0.8125rem; color: #4b5563; margin-top: 0.35rem; }
+.check { font-size: 0.8125rem; color: #374151; margin-top: 0.4rem; white-space: nowrap; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0 0.45rem; border-radius: 999px; background: #f3f4f6; border: 1px solid #d1d5db; margin-right: 0.35rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-bottom: 0.75rem; }
+th, td { border: 1px solid #d1d5db; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: #f3f4f6; }
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  .no-print { display: none !important; }
+  h2 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+}

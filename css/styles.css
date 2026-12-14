@@ -1999,6 +1999,11 @@ code {
   color: var(--warning);
   border: 1px solid var(--warning-border);
 }
+.basis-tag.basis-tag-stale {
+  background: var(--danger-bg, #fdecec);
+  color: var(--danger, #b42318);
+  border-color: currentColor;
+}
 .basis-link {
   border: none;
   background: none;
