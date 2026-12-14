@@ -699,6 +699,8 @@
 
   // 파일 이름에 쓸 수 없는 글자(/ : * ? 등)를 _ 로 바꾼다.
   function safeFileName(name) {
+    // 제어 문자(\u0000~\u001f)도 파일 이름에 쓸 수 없어 일부러 찾는다.
+    // eslint-disable-next-line no-control-regex
     return String(name ?? "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim() || "이름없음";
   }
 
