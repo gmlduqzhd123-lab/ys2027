@@ -679,3 +679,52 @@ test("검토용 인쇄본: 퀴즈 전체·주제·보강 항목·금액 기준�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("글꼴: 첫 화면은 작은 core 글꼴만 받고, 나머지 글자는 화면에 나올 때만 ext를 받는다", async (t) => {
+  const css = fs.readFileSync(path.join(ROOT, "css/fonts.css"), "utf8");
+  const ranges = [...css.matchAll(/unicode-range: ([^;]+);/g)].map((m) =>
+    m[1].split(", ").map((r) => r.replace("U+", "").split("-").map((h) => parseInt(h, 16)))
+  );
+  assert.equal(ranges.length, 2, "core·ext 두 조각");
+  const inRange = (cp, rs) => rs.some(([a, b = a]) => cp >= a && cp <= b);
+  // 앱 문구 글자가 core에 다 있는지(없으면 첫 화면에서 ext까지 받게 됨 → subset-font.py 다시 실행)
+  const appText = ["index.html", "js/data.js", ...fs.readdirSync(path.join(ROOT, "js/app")).map((n) => `js/app/${n}`)]
+    .map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("");
+  const notInCore = [...new Set(appText)].filter((c) => /[가-힣]/.test(c) && !inRange(c.codePointAt(0), ranges[0]));
+  if (notInCore.length) t.diagnostic(`core 글꼴에 없는 앱 글자 ${notInCore.length}자(${notInCore.join("")}): scripts/subset-font.py를 다시 실행하면 첫 화면이 더 빨라집니다`);
+
+  const fontsLoaded = [];
+  const { ctx, page, errors } = await openPage({ viewport: { width: 1366, height: 850 } }, (p) =>
+    p.on("request", (r) => r.url().includes("/fonts/") && fontsLoaded.push(r.url().split("/").pop()))
+  );
+  await page.evaluate(() => document.fonts.ready);
+  assert.deepEqual(fontsLoaded, ["pretendard-core.woff2"], "첫 화면에는 core만");
+  // ext에만 있는 한글을 화면에 쓰면 그때 ext를 받는다
+  const extOnly = String.fromCodePoint(ranges[1].flat().find((cp) => cp >= 0xac00 && cp <= 0xd7a3));
+  await page.evaluate((ch) => {
+    document.querySelector("#lintTitleInput").value = `${ch}${ch}`;
+    const s = document.createElement("span");
+    s.textContent = ch;
+    document.body.append(s);
+  }, extOnly);
+  await page.waitForFunction(() => document.fonts.ready.then(() => true));
+  await page.waitForTimeout(200);
+  assert.ok(fontsLoaded.includes("pretendard-ext.woff2"), `'${extOnly}'이 나오면 ext를 받음`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("글꼴 굵기: CSS·화면에서 쓰는 굵기가 글꼴에 담긴 400~800 안에 있다", () => {
+  const css = fs.readFileSync(path.join(ROOT, "css/fonts.css"), "utf8");
+  const [, lo, hi] = css.match(/font-weight: (\d+) (\d+);/).map(Number);
+  const files = ["css/styles.css", "css/review.css", "index.html", "ys-install.js", ...fs.readdirSync(path.join(ROOT, "js/app")).map((n) => `js/app/${n}`)];
+  const bad = [];
+  for (const f of files) {
+    const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+    for (const m of src.matchAll(/font-weight:\s*(\d+|bold|bolder|lighter)/g)) {
+      const w = m[1] === "bold" ? 700 : Number(m[1]);
+      if (!(w >= lo && w <= hi)) bad.push(`${f}: ${m[0]}`);
+    }
+  }
+  assert.deepEqual(bad, [], "굵기를 넓히려면 scripts/subset-font.py의 WEIGHT도 넓혀 다시 만드세요");
+});

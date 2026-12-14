@@ -60,15 +60,23 @@
 CSS나 JS를 고친 뒤에는 버전을 올려야 이미 앱을 쓰던 사람들도 새 파일을 받습니다.
 
 ```bash
-node scripts/bump-version.mjs 3.5.0
+node scripts/bump-version.mjs 3.5.1
 ```
 
 `sw.js`의 버전, `index.html`·`review.html`의 `?v=` 주소, 헤더 배지가 한 번에 바뀝니다.
 
 ## 글꼴
 
-Pretendard(SIL OFL) 가변 글꼴에서 앱에 쓰인 글자와 자주 쓰는 한글 2,350자만 남긴 파일(`fonts/pretendard-subset.woff2`, 약 0.5MB)을 씁니다.
-화면 문구에 드문 한자·기호를 새로 넣었다면 `scripts/subset-font.py` 맨 위 안내대로 다시 만드세요. 담기지 않은 글자는 기기 기본 글꼴로 보입니다.
+Pretendard(SIL OFL) 가변 글꼴을 두 조각으로 나눠 씁니다. 굵기는 앱이 쓰는 400~800만 남겼습니다.
+
+| 파일 | 담긴 글자 | 크기 | 받는 때 |
+|---|---|---|---|
+| `fonts/pretendard-core.woff2` | 앱 화면에 쓰인 글자 + 영문·숫자 | 약 0.1MB | 첫 화면 (미리 받기·오프라인 저장) |
+| `fonts/pretendard-ext.woff2` | 나머지 자주 쓰는 한글 2,350자·기호 | 약 0.26MB | 그 글자가 화면에 나올 때만 |
+
+`css/fonts.css`의 `unicode-range`로 나눕니다. 이 CSS와 두 글꼴은 `scripts/subset-font.py`가 함께 만듭니다(맨 위 안내 참고).
+화면 문구에 새 글자를 넣었다면 다시 만드세요. 안 해도 ext 글꼴로 보이지만 첫 화면에서 ext까지 받게 되고, 테스트 출력에 그 글자들이 표시됩니다.
+CSS에 400~800 밖의 굵기를 쓰면 테스트가 실패합니다(스크립트의 `WEIGHT`를 넓혀 다시 만드세요).
 
 ## 보안 정책(CSP)과 버튼 연결
 
@@ -110,7 +118,7 @@ js/app/search.js    통합 검색
 js/review.js        검토용 인쇄본(review.html)
 js/app.js           시작 파일
 sw.js               오프라인 저장(서비스 워커)
-fonts/              Pretendard 부분 글꼴과 라이선스
+fonts/              Pretendard 부분 글꼴(core·ext)과 라이선스 (css/fonts.css가 연결)
 tests/              자동 테스트(화면·제출 파일·금액 기준 일치·오프라인·코드 검사)
 scripts/            버전 올리기·글꼴 다시 만들기·기준 연도 점검
 eslint.config.mjs   코드 검사 설정

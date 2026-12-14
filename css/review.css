@@ -1,12 +1,4 @@
 /* 검토용 인쇄본(review.html): A4 인쇄에 맞춘 단순한 화면 */
-@font-face {
-  font-family: 'Pretendard Variable';
-  font-style: normal;
-  font-weight: 45 920;
-  font-display: swap;
-  src: url('../fonts/pretendard-subset.woff2') format('woff2-variations'),
-       url('../fonts/pretendard-subset.woff2') format('woff2');
-}
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
 body {
