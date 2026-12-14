@@ -2135,3 +2135,8 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
 .quiz-source { margin-top: 0.35rem; font-size: 0.78rem; color: var(--text-muted); }
 
 .lint-issue-actions { display: flex; flex-direction: column; gap: 0.35rem; align-items: stretch; }
+
+/* 엽쌤 공통: 휴대폰에서도 설치·QR을 맨 윗줄에 (⋯ 메뉴 안의 항목은 그대로) */
+@media (max-width: 768px) {
+  .header-actions .icon-btn.ys-m { height: 44px; padding: 0 0.55rem; font-size: 0.8rem; white-space: nowrap; }
+}
