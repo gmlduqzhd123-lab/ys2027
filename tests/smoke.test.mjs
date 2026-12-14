@@ -623,7 +623,9 @@ test("연수 단골 주제 카드와 '틀린 내용 알리기'가 GitHub 이슈 
   const url = new URL(popup.url());
   assert.equal(url.origin + url.pathname, "https://github.com/gmlduqzhd123-lab/ys2027/issues/new");
   assert.match(url.searchParams.get("title"), /^\[내용 오류\] 연수 단골 주제: 교육활동 보호/);
-  assert.match(url.searchParams.get("body"), /개인정보는 적지 마세요/);
+  assert.equal(url.searchParams.get("template"), "content-error.yml");
+  assert.match(url.searchParams.get("where"), /^연수 단골 주제: 교육활동 보호/);
+  assert.match(url.searchParams.get("page"), /^http:\/\/127\.0\.0\.1:\d+\/index\.html/);
   await popup.close();
   assert.ok((await page.locator("[data-basis] .report-link").count()) >= 1, "근거 줄에도 알리기 버튼");
   assert.equal(await page.locator("#reportIssueSettingsBtn").count(), 1);

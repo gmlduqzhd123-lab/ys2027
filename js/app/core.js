@@ -386,21 +386,15 @@
   // 근거 줄: [2026년 연수 자료 기준] 출처 (금액 기준이면 '기준표 보기')
   // 내용 오류 알리기: 공개 저장소의 GitHub 이슈 작성 화면을 미리 채워 연다(개인정보는 담지 않는다).
   const CONTENT_ISSUE_URL = "https://github.com/gmlduqzhd123-lab/ys2027/issues/new";
+  // .github/ISSUE_TEMPLATE/content-error.yml 양식의 칸(id)을 주소로 미리 채운다.
   function contentIssueUrl(where) {
-    const title = `[내용 오류] ${where}`;
-    const body = [
-      `- 위치: ${where}`,
-      `- 화면 주소: ${location.origin}${location.pathname}${location.hash}`,
-      "",
-      "### 틀린 내용",
-      "",
-      "### 바른 내용",
-      "",
-      "### 근거 (지침·법령 이름, 쪽수, 링크)",
-      "",
-      "※ 이름·연락처·학생 정보 등 개인정보는 적지 마세요. 이 글은 누구나 볼 수 있습니다.",
-    ].join("\n");
-    return `${CONTENT_ISSUE_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    const q = new URLSearchParams({
+      template: "content-error.yml",
+      title: `[내용 오류] ${where}`,
+      where,
+      page: `${location.origin}${location.pathname}${location.hash}`,
+    });
+    return `${CONTENT_ISSUE_URL}?${q.toString()}`;
   }
   window.reportContentIssue = function (where) {
     window.open(contentIssueUrl(where || "앱 전체"), "_blank", "noopener");
