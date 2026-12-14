@@ -438,7 +438,8 @@
     el.innerHTML = `<div class="row-between" style="gap:0.6rem; flex-wrap:wrap;"><div>${msg}</div><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "openRateBasisTable")}>금액 기준표 보기</button></div>`;
   }
 
-  window.openRateBasisTable = function () {
+  // 금액 기준표의 줄들(앱의 '금액 기준표 보기'와 검토용 인쇄본이 함께 쓴다)
+  function rateBasisRows() {
     const D = window.EDU_DATA;
     const b = D.rateBasis;
     const L = D.limits;
@@ -458,6 +459,12 @@
     add("학급운영비", "최저 편성 기준", `학급당 ${won(L.classOpPerClass)} + 학생당 ${won(L.classOpPerStudent)}`, b.sources.classOp);
     add("업무추진비", "간담회 1인당 한도", won(L.promoPerPerson), b.sources.promo);
     add("업무추진비", "경조사비 (축·조의금 / 화환)", `${won(L.condolenceCash)} / ${won(L.condolenceWreath)}`, b.sources.promo);
+    return rows;
+  }
+
+  window.openRateBasisTable = function () {
+    const b = window.EDU_DATA.rateBasis;
+    const rows = rateBasisRows();
 
     document.getElementById("rateBasisModalBody").innerHTML = `
       <div class="callout callout-warn mb-2 text-sm"><strong>${escapeHtml(b.label)}</strong> · ${escapeHtml(b.warning)}</div>

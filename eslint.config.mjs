@@ -9,7 +9,7 @@ import globals from "globals";
 import * as espree from "espree";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const SHARED = ["js/data.js", "js/qr.js", ...fs.readdirSync(path.join(root, "js/app")).filter((f) => f.endsWith(".js")).map((f) => `js/app/${f}`), "js/app.js"];
+const SHARED = ["js/data.js", "js/qr.js", ...fs.readdirSync(path.join(root, "js/app")).filter((f) => f.endsWith(".js")).map((f) => `js/app/${f}`), "js/app.js", "js/review.js"];
 
 const own = {};
 const windowProps = new Set();

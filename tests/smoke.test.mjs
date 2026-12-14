@@ -160,9 +160,9 @@ test("계산기 결과마다 기준 연도가 표시되고 기준표가 열린�
   await ctx.close();
 });
 
-test("서비스 워커 버전과 index.html의 ?v= 버전이 같고, 미리 저장할 파일이 모두 있다", () => {
+test("서비스 워커 버전과 index.html·review.html의 ?v= 버전이 같고, 미리 저장할 파일이 모두 있다", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const html = ["index.html", "review.html"].map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
   const version = sw.match(/const VERSION = "([^"]+)"/)[1];
   const used = [...html.matchAll(/\?v=([\d.]+)/g)].map((m) => m[1]);
   assert.ok(used.length >= 6, "CSS·JS에 버전이 붙어 있어야 함");
@@ -171,17 +171,42 @@ test("서비스 워커 버전과 index.html의 ?v= 버전이 같고, 미리 저�
   for (const a of assets) assert.ok(fs.existsSync(path.join(ROOT, a)), `${a} 파일 없음`);
 });
 
-test("한 번 연 뒤에는 인터넷이 끊겨도 앱이 열린다 (서비스 워커)", async () => {
+test("한 번 연 뒤에는 인터넷이 끊겨도 앱·글꼴·주요 탭·검토용 인쇄본이 열린다 (서비스 워커)", async () => {
+  // 이 테스트만 서비스 워커를 켠다(다른 테스트는 helpers에서 막음).
+  // 저장 목록(sw.js의 ASSETS)에서 파일이 빠지면 오프라인에서 그 화면이 깨져 실패한다.
   const ctx = await app.browser.newContext({ viewport: { width: 1000, height: 800 } });
   const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   await page.goto(app.BASE);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  const cached = await page.evaluate(async () => {
+    const keys = await caches.keys();
+    const c = await caches.open(keys.find((k) => k.startsWith("ys2027-")));
+    return (await c.keys()).length;
+  });
+  assert.ok(cached >= 20, `저장된 파일 ${cached}개`);
+
   await ctx.setOffline(true);
   await page.reload();
-  await page.waitForFunction(() => typeof window.switchMainTab === "function");
+  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
   assert.ok(await page.isVisible("#tab-home"));
+  assert.ok((await page.locator("#modulesOverviewGrid > *").count()) >= 6, "홈 화면");
+  assert.ok(await page.evaluate(() => document.fonts.check("16px Pretendard")), "글꼴");
+  for (const [tab, sub, sel] of [
+    ["tab-doc", "doc-sub-linter", "#lintSampleSelect option"],
+    ["tab-budget", "budget-sub-calc", "#rateBasisBanner"],
+    ["tab-quiz", undefined, "#quizTotalCount"],
+  ]) {
+    await page.evaluate(([t, s]) => window.switchMainTab(t, s), [tab, sub]);
+    assert.ok((await page.locator(sel).count()) >= 1, `${tab} 화면`);
+  }
+  await page.goto(app.BASE.replace("index.html", "review.html"));
+  await page.waitForFunction(() => document.documentElement.dataset.reviewReady === "1");
+  assert.equal(await page.locator("#r-quiz .item").count(), 50, "검토용 인쇄본(오프라인)");
+  assert.deepEqual(errors, []);
   await ctx.setOffline(false);
   await ctx.close();
 });
@@ -629,6 +654,28 @@ test("연수 단골 주제 카드와 '틀린 내용 알리기'가 GitHub 이슈 
   await popup.close();
   assert.ok((await page.locator("[data-basis] .report-link").count()) >= 1, "근거 줄에도 알리기 버튼");
   assert.equal(await page.locator("#reportIssueSettingsBtn").count(), 1);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("검토용 인쇄본: 퀴즈 전체·주제·보강 항목·금액 기준이 한 장에 나오고 CSP 위반이 없다", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => window.openSettingsModal());
+  const [review] = await Promise.all([ctx.waitForEvent("page"), page.click("#openReviewPageLink")]);
+  const csp = [];
+  review.on("console", (m) => { if (m.type() === "error") csp.push(m.text()); });
+  await review.waitForFunction(() => document.documentElement.dataset.reviewReady === "1");
+  assert.equal(await review.locator("#r-quiz .item").count(), 50);
+  assert.equal(await review.locator("#r-quiz .ok").count(), 50, "문항마다 정답 표시");
+  assert.ok((await review.locator("#r-topics .item").count()) >= 6);
+  assert.ok((await review.locator("#r-tasks tbody tr").count()) >= 16, "보강 업무");
+  assert.equal(await review.locator("#r-cost tbody tr").count(), 10, "보강 비목 사례");
+  assert.match(await review.textContent("#r-rates"), /강사수당/);
+  assert.match(await review.textContent("#reviewMeta"), /2026년 연수 자료 기준/);
+  // 인쇄할 때는 버튼·목차를 숨긴다
+  await review.emulateMedia({ media: "print" });
+  assert.equal(await review.isVisible("#printBtn"), false);
+  assert.deepEqual(csp, []);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
