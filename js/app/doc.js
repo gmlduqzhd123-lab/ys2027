@@ -73,11 +73,67 @@
     const sel = document.getElementById("lintSampleSelect");
     if (sel) sel.value = String(Number(idx));
     lintUndoStack = [];
+    lintIssueFilter = "all";
     updateUndoBtn();
     if (sample.mode) document.getElementById("lintDocModeSelect").value = sample.mode;
     document.getElementById("lintTitleInput").value = localizeExampleText(sample.title);
     document.getElementById("lintBodyInput").value = localizeExampleText(sample.body);
     runDocumentLinter();
+  };
+
+  window.clearLinterDoc = function () {
+    const titleEl = document.getElementById("lintTitleInput");
+    const bodyEl = document.getElementById("lintBodyInput");
+    if (!titleEl.value && !bodyEl.value) return;
+    pushLintUndo();
+    lintIssueFilter = "all";
+    titleEl.value = "";
+    bodyEl.value = "";
+    runDocumentLinter();
+    bodyEl.focus();
+    window.showToast("새 문서 작성을 위해 입력칸을 비웠습니다. (실행 취소 가능)");
+  };
+
+  window.pasteAndLint = async function () {
+    const bodyEl = document.getElementById("lintBodyInput");
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      bodyEl.focus();
+      window.showToast("입력칸에 붙여넣기(Ctrl+V)하시면 즉시 점검됩니다.");
+      return;
+    }
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (!txt || !txt.trim()) {
+        window.showToast("클립보드에 복사된 텍스트가 없습니다.");
+        return;
+      }
+      pushLintUndo();
+      lintIssueFilter = "all";
+      bodyEl.value = txt;
+      appState.lintCount = (appState.lintCount || 0) + 1;
+      saveState();
+      runDocumentLinter();
+      window.showToast("클립보드 내용을 불러와 즉시 점검했습니다.");
+    } catch (e) {
+      bodyEl.focus();
+      window.showToast("클립보드 읽기 권한이 제한되어 있습니다. 입력칸에 Ctrl+V로 붙여넣어 주세요.");
+    }
+  };
+
+  window.setLintIssueFilter = function (filter) {
+    lintIssueFilter = filter;
+    renderLintIssues(lastLintFixes);
+  };
+
+  window.focusLintSpan = function (idx) {
+    const preview = document.getElementById("lintInlinePreview");
+    if (!preview) return;
+    preview.querySelectorAll(".lint-mark-focus").forEach((el) => el.classList.remove("lint-mark-focus"));
+    const target = preview.querySelector(`[data-lint-idx="${idx}"]`);
+    if (!target) return;
+    target.classList.add("lint-mark-focus");
+    target.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+    setTimeout(() => target.classList.remove("lint-mark-focus"), 1600);
   };
 
   function runDocumentLinter() {
@@ -476,7 +532,7 @@
       if (iss.start > pos) htmlOut += escapeHtml(body.slice(pos, iss.start));
       const cls = iss.type === "warn" ? "lint-mark-warn" : "lint-mark-error";
       const tip = `${iss.right} (${iss.category})`;
-      htmlOut += `<span class="${cls}" title="${escapeHtml(tip)}" ${bindAction("click", "applySingleLintFix", idx)}>${escapeHtml(body.slice(iss.start, iss.end))}</span>`;
+      htmlOut += `<span class="${cls}" data-lint-idx="${idx}" title="${escapeHtml(tip)}" ${bindAction("click", "applySingleLintFix", idx)}>${escapeHtml(body.slice(iss.start, iss.end))}</span>`;
       pos = iss.end;
     }
     if (pos < body.length) htmlOut += escapeHtml(body.slice(pos));
@@ -486,21 +542,41 @@
 
   function renderLintIssues(issues) {
     const badge = document.getElementById("lintSummaryBadge");
+    const filterBar = document.getElementById("lintFilterBar");
     const container = document.getElementById("lintIssuesContainer");
     if (issues.length === 0) {
+      lintIssueFilter = "all";
+      if (filterBar) filterBar.innerHTML = "";
       badge.className = "badge badge-green";
       badge.textContent = "표기 · 어문규범 완벽 (0건)";
       container.innerHTML = `<div class="callout callout-success text-center" style="padding:1.75rem 1rem;"><div class="fw-800" style="color:var(--success); font-size:1rem;">검출된 공문서 표기 및 공공언어 오류가 없습니다!</div><div class="text-sm text-secondary mt-1">행정업무운영편람의 날짜·24시간제·항목·붙임 표기 원칙을 잘 준수하고 있습니다.</div></div>`;
       return;
     }
 
+    const errCnt = issues.filter((i) => i.type !== "warn").length;
+    const warnCnt = issues.filter((i) => i.type === "warn").length;
+    const indexed = issues.map((iss, idx) => ({ iss, idx }));
+    let visible = lintIssueFilter === "all" ? indexed : indexed.filter(({ iss }) => (lintIssueFilter === "warn" ? iss.type === "warn" : iss.type !== "warn"));
+    if (visible.length === 0) {
+      lintIssueFilter = "all";
+      visible = indexed;
+    }
+
+    if (filterBar) {
+      filterBar.innerHTML = `
+        <button type="button" class="lint-filter-chip ${lintIssueFilter === "all" ? "active" : ""}" ${bindAction("click", "setLintIssueFilter", "all")}>전체 (${issues.length})</button>
+        <button type="button" class="lint-filter-chip ${lintIssueFilter === "error" ? "active" : ""}" ${bindAction("click", "setLintIssueFilter", "error")}>필수 교정 (${errCnt})</button>
+        <button type="button" class="lint-filter-chip ${lintIssueFilter === "warn" ? "active" : ""}" ${bindAction("click", "setLintIssueFilter", "warn")}>순화 권장 (${warnCnt})</button>
+      `;
+    }
+
     badge.className = "badge badge-red";
     badge.textContent = `교정 권장 ${issues.length}건`;
-    container.innerHTML = issues
+    container.innerHTML = visible
       .map(
-        (iss, idx) => `
+        ({ iss, idx }) => `
       <div class="lint-issue-card ${iss.type === "warn" ? "warn" : ""}">
-        <div class="flex-1">
+        <div class="flex-1${iss.fixTarget === "body" ? " cursor-pointer" : ""}"${iss.fixTarget === "body" ? ` ${bindAction("click", "focusLintSpan", idx)} title="클릭하면 본문 미리보기 위치로 이동"` : ""}>
           <div style="margin-bottom:0.25rem;"><span class="badge ${iss.type === "warn" ? "badge-amber" : "badge-red"}">${escapeHtml(iss.category)}</span></div>
           <div style="font-size:0.9rem; margin-bottom:0.22rem;"><span class="lint-wrong">${escapeHtml(iss.wrong)}</span><span style="margin:0 0.3rem;">→</span><span class="lint-right">${escapeHtml(iss.right)}</span></div>
           <div class="text-xs text-secondary">${escapeHtml(iss.reason)}</div>
@@ -678,7 +754,7 @@
         (d) => `
       <span class="draft-chip">
         <button type="button" data-id="${escapeHtml(d.id)}" ${bindAction("click", "loadSavedDraft", "$data.id")} title="${escapeHtml(d.savedAt)} 저장">${escapeHtml(d.name)}</button>
-        <button type="button" class="text-muted-color" data-id="${escapeHtml(d.id)}" ${bindAction("click", "deleteSavedDraft", "$data.id")} title="삭제" aria-label="${escapeHtml(d.title || '기안문')} 삭제">✕</button>
+        <button type="button" class="text-muted-color" data-id="${escapeHtml(d.id)}" ${bindAction("click", "deleteSavedDraft", "$data.id")} title="삭제" aria-label="${escapeHtml(d.name || '기안문')} 삭제">✕</button>
       </span>
     `
       )
@@ -729,6 +805,8 @@
   window.loadBuilderPreset = function (presetKey) {
     const raw = window.EDU_DATA.builderPresets && window.EDU_DATA.builderPresets[presetKey];
     if (!raw) return;
+    captureBuilderDraft();
+    const prevDraft = clone(appState.builderDraft);
     const p = localizeExample(raw);
     document.getElementById("bDocType").value = p.docType;
     document.getElementById("bRelatedDoc").value = p.related;
@@ -746,7 +824,17 @@
     captureBuilderDraft();
     renderBuilderTableEditor();
     renderBuilderPreview();
-    window.showToast(`'${p.label}' 기안문 프리셋이 로드되었습니다.`);
+    window.showToast(`'${p.label}' 기안문 프리셋을 불러왔습니다.`, {
+      actionLabel: "되돌리기",
+      onAction: () => {
+        appState.builderDraft = prevDraft;
+        restoreBuilderDraftToForm();
+        renderBuilderTableEditor();
+        renderBuilderPreview();
+        saveState();
+        window.showToast("직전 작성 내용으로 되돌렸습니다.");
+      }
+    });
   };
 
   function buildDocModel() {
@@ -883,6 +971,7 @@
             "text/plain": new Blob([plainText], { type: "text/plain" })
           })
         ]);
+        flashCopyButtonFeedback();
         window.showToast("표 서식이 포함된 기안문이 복사되었습니다. 한글(HWP)·에듀파인에 바로 붙여넣으세요!");
         return;
       } catch (e) {}

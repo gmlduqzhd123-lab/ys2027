@@ -66,14 +66,45 @@
       const idx = appState.selectedDepts.indexOf(deptId);
       if (idx >= 0) {
         if (appState.selectedDepts.length > 1) appState.selectedDepts.splice(idx, 1);
+        else return window.showToast("최소 1개 이상의 담당 부서가 선택되어 있어야 합니다.");
       } else {
         appState.selectedDepts.push(deptId);
       }
+      saveState();
+      renderDepartments();
     } else {
+      // 부서별 상세 보기에서는 단순 열람만 수행 (내 담당 부서 목록 오염 방지)
       currentDeptId = deptId;
-      if (!appState.selectedDepts.includes(deptId)) appState.selectedDepts.push(deptId);
+      renderDepartments();
+    }
+  };
+
+  window.togglePinMyDept = function (deptId) {
+    const idx = appState.selectedDepts.indexOf(deptId);
+    const dept = window.EDU_DATA.departments.find((d) => d.id === deptId);
+    const label = dept ? dept.name.split(" ")[0] : "부서";
+    if (idx >= 0) {
+      if (appState.selectedDepts.length <= 1) {
+        window.showToast("최소 1개 이상의 담당 부서가 지정되어 있어야 합니다.");
+        return;
+      }
+      appState.selectedDepts.splice(idx, 1);
+      window.showToast(`'${label}'을(를) 내 담당 부서에서 해제했습니다.`);
+    } else {
+      appState.selectedDepts.push(deptId);
+      window.showToast(`'${label}'을(를) 내 담당 부서(★)로 지정했습니다. 홈과 월별 뷰에 반영됩니다.`);
     }
     saveState();
+    renderDepartments();
+  };
+
+  window.toggleRoleUncheckedOnly = function () {
+    roleUncheckedOnly = !roleUncheckedOnly;
+    const btn = document.getElementById("roleUncheckedFilterBtn");
+    if (btn) {
+      btn.className = `btn btn-sm ${roleUncheckedOnly ? "btn-primary" : "btn-secondary"}`;
+      btn.setAttribute("aria-pressed", String(roleUncheckedOnly));
+    }
     renderDepartments();
   };
 
@@ -127,8 +158,10 @@
     document.getElementById("deptSelectorBar").innerHTML = window.EDU_DATA.departments
       .map((d) => {
         const { total, done } = getDeptTaskStats(d);
-        const isSelected = roleViewMode === "month" ? appState.selectedDepts.includes(d.id) : d.id === currentDeptId;
-        return `<button type="button" class="btn btn-sm ${isSelected ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "selectOrToggleDepartment", d.id)}><span>${roleViewMode === "month" ? (isSelected ? "☑ " : "☐ ") : ""}${escapeHtml(d.name)}</span><span class="badge ${isSelected ? "badge-gray" : "badge-blue"}">${done}/${total}</span></button>`;
+        const isPinned = appState.selectedDepts.includes(d.id);
+        const isSelected = roleViewMode === "month" ? isPinned : d.id === currentDeptId;
+        const prefix = roleViewMode === "month" ? (isPinned ? "☑ " : "☐ ") : isPinned ? "★ " : "";
+        return `<button type="button" class="btn btn-sm ${isSelected ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "selectOrToggleDepartment", d.id)}><span>${prefix}${escapeHtml(d.name)}</span><span class="badge ${isSelected ? "badge-gray" : "badge-blue"}">${done}/${total}</span></button>`;
       })
       .join("");
 
@@ -148,13 +181,14 @@
 
       const doneCnt = monthTasks.filter((t) => appState.checkedTasks[t.id]).length;
       const pct = monthTasks.length > 0 ? Math.round((doneCnt / monthTasks.length) * 100) : 0;
+      const shownTasks = roleUncheckedOnly ? monthTasks.filter((t) => !appState.checkedTasks[t.id]) : monthTasks;
       detail.innerHTML = `
         <div class="card">
           <div class="card-header">
             <div><h2 class="card-title">${selectedMonth}월 이달의 필수 보직 업무 (${myDepts.map((d) => d.name.split(" ")[0]).join(" · ")})</h2><div class="card-subtitle">선택된 ${myDepts.length}개 담당 부서의 ${selectedMonth}월 과업을 한눈에 관리합니다.</div></div>
             <div class="text-right" style="min-width:180px;"><div class="text-xs fw-700" style="margin-bottom:0.25rem;">${selectedMonth}월 달성률: ${pct}% (${doneCnt}/${monthTasks.length})</div><div class="progress-track"><div class="progress-fill success" style="width:${pct}%;"></div></div></div>
           </div>
-          ${monthTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${selectedMonth}월 예정된 기본 과업이 없습니다.</div>` : `<div class="grid-2">${monthTasks.map((t) => {
+          ${shownTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${monthTasks.length === 0 ? `${selectedMonth}월 예정된 기본 과업이 없습니다.` : `${selectedMonth}월 미완료 업무를 모두 마쳤습니다!`}</div>` : `<div class="grid-2">${shownTasks.map((t) => {
             const checked = Boolean(appState.checkedTasks[t.id]);
             return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}${extraBadge(t)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
           }).join("")}</div>`}
@@ -166,19 +200,33 @@
     const dept = window.EDU_DATA.departments.find((d) => d.id === currentDeptId) || window.EDU_DATA.departments[0];
     const { total: deptTotal, done: deptDone } = getDeptTaskStats(dept);
     const deptPct = deptTotal > 0 ? Math.round((deptDone / deptTotal) * 100) : 0;
-    const myCustomForDept = (appState.customTasks || []).filter((ct) => ct.deptId === dept.id);
+    const isPinnedDept = appState.selectedDepts.includes(dept.id);
+    const myCustomForDept = (appState.customTasks || []).filter((ct) => ct.deptId === dept.id && (!roleUncheckedOnly || !appState.checkedTasks[ct.id]));
 
     detail.innerHTML = `
       <div class="card" id="dept-panel-${dept.id}">
         <div class="card-header">
-          <div><h2 class="card-title">${escapeHtml(dept.name)} 연간 한해살이 <span class="badge badge-blue">${escapeHtml(dept.badge)}</span></h2><div class="card-subtitle">${escapeHtml(dept.desc)}</div></div>
-          <div class="text-right" style="min-width:180px;"><div class="text-xs fw-700" style="margin-bottom:0.25rem;">부서 달성률: ${deptPct}% (${deptDone}/${deptTotal})</div><div class="progress-track"><div class="progress-fill success" style="width:${deptPct}%;"></div></div></div>
+          <div>
+            <h2 class="card-title">${escapeHtml(dept.name)} 연간 한해살이 <span class="badge badge-blue">${escapeHtml(dept.badge)}</span></h2>
+            <div class="card-subtitle">${escapeHtml(dept.desc)}</div>
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-sm ${isPinnedDept ? "btn-primary" : "btn-outline"}" aria-pressed="${isPinnedDept}" ${bindAction("click", "togglePinMyDept", dept.id)}>${isPinnedDept ? "★ 내 담당 부서" : "☆ 내 담당 부서로 지정"}</button>
+            <div class="text-right" style="min-width:170px;"><div class="text-xs fw-700" style="margin-bottom:0.25rem;">부서 달성률: ${deptPct}% (${deptDone}/${deptTotal})</div><div class="progress-track"><div class="progress-fill success" style="width:${deptPct}%;"></div></div></div>
+          </div>
         </div>
         <div class="grid-3">
-          ${dept.periods.map((p) => `<div class="surface-box"><div class="fw-800 text-brand" style="font-size:0.94rem; margin-bottom:0.7rem;">${escapeHtml(p.period)}</div>${p.tasks.map((t) => {
-            const isChecked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}${extraBadge(t)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
-          }).join("")}</div>`).join("")}
+          ${dept.periods.map((p) => {
+            const periodTasks = roleUncheckedOnly ? p.tasks.filter((t) => !appState.checkedTasks[t.id]) : p.tasks;
+            return `<div class="surface-box"><div class="fw-800 text-brand" style="font-size:0.94rem; margin-bottom:0.7rem;">${escapeHtml(p.period)}</div>${
+              periodTasks.length === 0
+                ? `<div class="text-xs text-muted">이 시기 미완료 과업이 없습니다.</div>`
+                : periodTasks.map((t) => {
+                    const isChecked = Boolean(appState.checkedTasks[t.id]);
+                    return `<label class="check-item ${isChecked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${isChecked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div><div class="check-title fw-700" style="font-size:0.86rem;">${escapeHtml(t.title)}${extraBadge(t)}</div><div class="text-xs text-secondary" style="margin-top:0.15rem;">${escapeHtml(t.detail)}</div></div></label>`;
+                  }).join("")
+            }</div>`;
+          }).join("")}
         </div>
         ${myCustomForDept.length > 0 ? `<div class="surface-box mt-2"><div class="fw-800" style="font-size:0.9rem; margin-bottom:0.55rem; color:var(--purple);">우리 학교 추가 업무 (${myCustomForDept.length}건)</div><div class="grid-2">${myCustomForDept.map((ct) => {
           const isChecked = Boolean(appState.checkedTasks[ct.id]);

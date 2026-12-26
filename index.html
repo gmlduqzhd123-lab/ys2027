@@ -24,9 +24,9 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=3.5.2" />
-  <link rel="stylesheet" href="css/styles.css?v=3.5.2" />
-  <script defer src="./ys-install.js?v=3.5.2"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=3.6.0" />
+  <link rel="stylesheet" href="css/styles.css?v=3.6.0" />
+  <script defer src="./ys-install.js?v=3.6.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -40,8 +40,8 @@
         </div>
         <div>
           <div class="brand-title">
-            슬기로운 교직실무 포털
-            <span class="brand-badge">2027 초등 1정 연수 v3.5</span>
+            <span class="lbl-full">슬기로운 교직실무 포털</span><span class="lbl-short" aria-hidden="true">교직실무</span>
+            <span class="brand-badge">2027 초등 1정 연수 v3.6</span>
           </div>
           <div class="brand-subtitle">
             <span>성찰하는 교사 성장하는 교실 2 · 에듀파인 · 공문서 · 학교회계 · 보직교사 · AI 협업</span>
@@ -83,9 +83,9 @@
             <span>QR</span><span class="menu-only">코드 공유</span>
           </button>
 
-          <button type="button" id="presentModeBtn" class="icon-btn" title="빔프로젝터 발표 모드: 글씨 1.4배 · 고대비 · 화면 정리" aria-pressed="false">
+          <button type="button" id="presentModeBtn" class="icon-btn" title="빔프로젝터 화면 확대 모드: 글씨 1.4배 · 고대비 · 화면 정리" aria-pressed="false">
             <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            <span>발표<span class="menu-only"> 모드</span></span>
+            <span>화면 확대<span class="menu-only"> (프로젝터)</span></span>
           </button>
 
           <button type="button" id="fontScaleToggleBtn" class="icon-btn" title="빔프로젝터·연수 강사용 큰 글씨 모드">
@@ -153,7 +153,10 @@
       <span>보직·AI</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-tab="tab-lab">
-      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="mobile-nav-icon-wrap">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="mobile-tab-badge" id="mobileLabBadge" aria-hidden="true">0/3</span>
+      </span>
       <span>실습</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-tab="tab-quiz">
@@ -368,6 +371,8 @@
                 <button type="button" id="applyAllFixesBtn" class="btn btn-success">오류 일괄 자동 교정</button>
                 <button type="button" id="undoLintBtn" class="btn btn-secondary" disabled>실행 취소 (Undo)</button>
                 <button type="button" class="btn btn-secondary" data-on-click="copyCorrectedDoc">교정본 복사</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="pasteAndLint">붙여넣기 점검</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-on-click="clearLinterDoc">새 문서(비우기)</button>
                 <button type="button" class="btn btn-outline btn-sm" data-on-click="switchMainTab" data-args='["tab-doc", "doc-sub-builder"]'>기안문 빌더 열기 →</button>
               </div>
 
@@ -386,6 +391,7 @@
                 <span class="fw-700" style="font-size:0.94rem;">검출된 표기 · 어문규범 피드백</span>
                 <span id="lintSummaryBadge" class="badge badge-blue" role="status" aria-live="polite">점검 대기</span>
               </div>
+              <div id="lintFilterBar" class="row-wrap mb-1"></div>
               <div id="lintIssuesContainer" style="max-height: 410px; overflow-y: auto; padding-right: 0.2rem;"></div>
 
               <div class="callout callout-info mt-2">
@@ -418,14 +424,18 @@
       </div>
 
       <!-- Sub 2-2: 기안문·표 빌더 (내 기안함 + 동적 표 + Rich HTML 복사 + A4 단독 인쇄) -->
-      <div id="doc-sub-builder" class="sub-panel">
+      <div id="doc-sub-builder" class="sub-panel" data-mobile-pane="edit">
+        <div class="mobile-pane-switch" role="group" aria-label="기안문 화면 전환">
+          <button type="button" class="pane-switch-btn active" data-pane="edit" data-on-click="setMobilePane" data-args='["doc-sub-builder", "edit"]'>작성하기</button>
+          <button type="button" class="pane-switch-btn" data-pane="preview" data-on-click="setMobilePane" data-args='["doc-sub-builder", "preview"]'>미리보기 · 복사</button>
+        </div>
         <div class="grid-2">
           <!-- 좌측 입력 폼 -->
-          <div class="card" id="builderFormCol">
+          <div class="card pane-edit-col" id="builderFormCol">
             <div class="card-header">
               <div>
                 <h2 class="card-title">에듀파인 기안문 · 동적 표 빌더</h2>
-                <div class="card-subtitle">빈 항목 기호 자동 재정렬, 6종 실무 프리셋, 내 기안함 보관, 서식 복사를 지원합니다.</div>
+                <div class="card-subtitle">빈 항목 기호 자동 재정렬, 9종 실무 프리셋(되돌리기 지원), 내 기안함 보관, 서식 복사를 지원합니다.</div>
               </div>
               <div class="row-wrap">
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["fieldtrip"]'>사전답사</button>
@@ -526,7 +536,7 @@
           </div>
 
           <!-- 우측 에듀파인 실시간 미리보기 (데스크톱 스크롤 따라옴) -->
-          <div class="card sticky-preview-col" id="builderPreviewCard">
+          <div class="card sticky-preview-col pane-preview-col" id="builderPreviewCard">
             <div class="card-header" id="builderPreviewHeader">
               <div>
                 <h2 class="card-title">K-에듀파인 기안문 실시간 미리보기</h2>
@@ -1121,6 +1131,7 @@
             <div class="row-wrap">
               <button type="button" id="roleViewDeptBtn" class="btn btn-sm btn-primary" data-on-click="setRoleViewMode" data-args='["dept"]'>부서별 상세 보기</button>
               <button type="button" id="roleViewMonthBtn" class="btn btn-sm btn-secondary" data-on-click="setRoleViewMode" data-args='["month"]'>이달의 할 일 (월별 통합 뷰)</button>
+              <button type="button" id="roleUncheckedFilterBtn" class="btn btn-sm btn-secondary" aria-pressed="false" data-on-click="toggleRoleUncheckedOnly">미완료만 보기</button>
             </div>
             <div class="row-wrap">
               <select id="icsYearSelect" aria-label="캘린더 내보내기 학년도" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.8rem;" title="캘린더 내보내기 학년도 선택">
@@ -1134,7 +1145,7 @@
           <!-- 내 담당 부서(복수 겸임 가능) 선택 바 -->
           <div class="mb-1">
             <div class="text-xs text-muted" style="margin-bottom:0.4rem;">
-              <strong style="color:var(--text-primary);">내 담당 부서 선택</strong> (소규모 학교 겸임 지원: 월별 통합 뷰에서는 체크된 부서들의 업무를 한 번에 모아봅니다)
+              <strong style="color:var(--text-primary);">부서 열람 및 내 담당 부서(★) 관리</strong> (부서를 눌러 살펴보고, 담당 부서는 아래 카드의 ★ 버튼으로 고정하세요)
             </div>
             <div id="deptSelectorBar" class="row-wrap"></div>
           </div>
@@ -1508,7 +1519,11 @@
       </div>
 
       <!-- Lab 3 -->
-      <div id="lab-sub-3" class="sub-panel">
+      <div id="lab-sub-3" class="sub-panel" data-mobile-pane="edit">
+        <div class="mobile-pane-switch" role="group" aria-label="추진계획 화면 전환">
+          <button type="button" class="pane-switch-btn active" data-pane="edit" data-on-click="setMobilePane" data-args='["lab-sub-3", "edit"]'>작성하기</button>
+          <button type="button" class="pane-switch-btn" data-pane="preview" data-on-click="setMobilePane" data-args='["lab-sub-3", "preview"]'>미리보기 · 인쇄</button>
+        </div>
         <div class="card">
           <div class="card-header" id="lab3HeaderBar">
             <div>
@@ -1522,7 +1537,7 @@
           </div>
 
           <div class="grid-2">
-            <div id="lab3FormCol">
+            <div id="lab3FormCol" class="pane-edit-col">
               <div class="form-group">
                 <label class="form-label" for="lab3Title">1. 사업명</label>
                 <input data-localize type="text" id="lab3Title" class="form-input" value="2026학년도 '초록 빛깔 생태 스케치' 운영 계획" />
@@ -1558,7 +1573,7 @@
               </div>
             </div>
 
-            <div class="sticky-preview-col">
+            <div class="sticky-preview-col pane-preview-col">
               <div class="row-between mb-1" id="lab3PreviewHeader">
                 <h3 style="font-size:0.95rem;">완성된 업무 추진계획서 미리보기</h3>
                 <div class="row-wrap">
@@ -1579,21 +1594,21 @@
     <section id="tab-quiz" class="tab-panel">
       <h1 class="sr-only">퀴즈 · 회계 FAQ</h1>
       <div class="sub-nav" role="tablist" aria-label="퀴즈 및 회계 FAQ">
-        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="quiz-sub-play"><span class="lbl-full">교직실무 마스터 퀴즈 (집중 모드 · 발표 모드)</span><span class="lbl-short" aria-hidden="true">퀴즈</span></button>
+        <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="quiz-sub-play"><span class="lbl-full">교직실무 마스터 퀴즈 (집중 · 랜덤 · 토론 모드)</span><span class="lbl-short" aria-hidden="true">퀴즈</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="quiz-sub-faq"><span class="lbl-full">학교회계 FAQ 20문 20답 & 부록 사전</span><span class="lbl-short" aria-hidden="true">회계 FAQ</span></button>
       </div>
 
-      <!-- Sub 6-1: 마스터 퀴즈 (집중 모드 / 전체 모드 / 오답 노트 / 강사 발표 모드 / 영역별 분석 / 이수 리포트) -->
+      <!-- Sub 6-1: 마스터 퀴즈 (집중 모드 / 전체 모드 / 미응시 / 10문항 랜덤 / 오답 노트 / 정답 가리기 / 이수 리포트) -->
       <div id="quiz-sub-play" class="sub-panel active">
         <div class="card mb-2" id="quizMainCard">
           <div class="card-header">
             <div>
               <h2 class="card-title">2027 초등 1급 정교사 「교직실무」 종합 능력평가 (<span id="quizTotalCount">50</span>문항)</h2>
-              <div class="card-subtitle">키보드 <code>1~4</code> 선택 · <code>←/→</code> 문제 이동 지원 · 연수장 발표 모드에서 정답을 가리고 토론할 수 있습니다.</div>
+              <div class="card-subtitle">키보드 <code>1~4</code> 선택 · <code>←/→</code> 문제 이동 지원 · 문항 번호 팔레트로 원하는 문제로 바로 이동합니다.</div>
             </div>
             <div class="row-wrap">
               <span id="quizScoreBadge" class="badge badge-blue" role="status" aria-live="polite">점수: 0 / 50</span>
-              <button type="button" id="quizPresenterToggleBtn" class="btn btn-sm btn-secondary" data-on-click="toggleQuizPresenterMode">발표 모드: OFF</button>
+              <button type="button" id="quizPresenterToggleBtn" class="btn btn-sm btn-secondary" data-on-click="toggleQuizPresenterMode">정답 가리기: OFF</button>
               <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["certificate"]'>이수 리포트 인쇄</button>
               <button type="button" class="btn btn-sm btn-secondary" data-on-click="resetQuiz">다시 풀기</button>
             </div>
@@ -1603,8 +1618,10 @@
           <div class="row-between mb-2">
             <div class="row-wrap">
               <button type="button" id="quizModeFocusBtn" class="btn btn-sm btn-primary" data-on-click="setQuizMode" data-args='["focus"]'>집중 모드 (1문항씩)</button>
-              <button type="button" id="quizModeAllBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["all"]'>전체 보기 모드</button>
-              <button type="button" id="quizModeWrongBtn" class="btn btn-sm btn-danger" data-on-click="setQuizMode" data-args='["wrong"]'>오답만 다시 보기 (<span id="quizWrongCount">0</span>)</button>
+              <button type="button" id="quizModeUnansweredBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["unanswered"]'>미응시만 (<span id="quizUnansweredCount">50</span>)</button>
+              <button type="button" id="quizModeRandomBtn" class="btn btn-sm btn-secondary" data-on-click="startRandomQuiz" data-args='[10]'>10문항 랜덤</button>
+              <button type="button" id="quizModeAllBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["all"]'>전체 보기</button>
+              <button type="button" id="quizModeWrongBtn" class="btn btn-sm btn-danger" data-on-click="setQuizMode" data-args='["wrong"]'>오답만 (<span id="quizWrongCount">0</span>)</button>
             </div>
             <select id="quizCategoryFilter" aria-label="퀴즈 영역 선택" class="form-select w-auto">
               <option value="ALL">전체 영역</option>
@@ -1768,24 +1785,24 @@
     <button type="button" id="swReloadBtn" class="btn btn-sm btn-secondary">지금 새로고침</button>
   </div>
 
-  <!-- 발표 모드 끄기 (발표 모드에서만 보임) -->
-  <button type="button" id="presentExitBtn" class="present-exit-btn">발표 모드 끄기 (Esc)</button>
+  <!-- 화면 확대 끄기 (화면 확대 모드에서만 보임) -->
+  <button type="button" id="presentExitBtn" class="present-exit-btn">화면 확대 끄기 (Esc)</button>
 
   <!-- 토스트 알림 컨테이너 -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script src="js/data.js?v=3.5.2"></script>
-  <script src="js/qr.js?v=3.5.2"></script>
-  <script src="js/app/core.js?v=3.5.2"></script>
-  <script src="js/app/shell.js?v=3.5.2"></script>
-  <script src="js/app/home.js?v=3.5.2"></script>
-  <script src="js/app/doc.js?v=3.5.2"></script>
-  <script src="js/app/budget.js?v=3.5.2"></script>
-  <script src="js/app/role.js?v=3.5.2"></script>
-  <script src="js/app/lab.js?v=3.5.2"></script>
-  <script src="js/app/quiz.js?v=3.5.2"></script>
-  <script src="js/app/search.js?v=3.5.2"></script>
-  <script src="js/app.js?v=3.5.2"></script>
+  <script src="js/data.js?v=3.6.0"></script>
+  <script src="js/qr.js?v=3.6.0"></script>
+  <script src="js/app/core.js?v=3.6.0"></script>
+  <script src="js/app/shell.js?v=3.6.0"></script>
+  <script src="js/app/home.js?v=3.6.0"></script>
+  <script src="js/app/doc.js?v=3.6.0"></script>
+  <script src="js/app/budget.js?v=3.6.0"></script>
+  <script src="js/app/role.js?v=3.6.0"></script>
+  <script src="js/app/lab.js?v=3.6.0"></script>
+  <script src="js/app/quiz.js?v=3.6.0"></script>
+  <script src="js/app/search.js?v=3.6.0"></script>
+  <script src="js/app.js?v=3.6.0"></script>
 </body>
 </html>

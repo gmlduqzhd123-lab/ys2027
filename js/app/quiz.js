@@ -20,16 +20,56 @@
     return "보직";
   }
 
+  function updateQuizModeButtons() {
+    const modes = [
+      ["quizModeFocusBtn", "focus", "btn-secondary"],
+      ["quizModeUnansweredBtn", "unanswered", "btn-secondary"],
+      ["quizModeRandomBtn", "random", "btn-secondary"],
+      ["quizModeAllBtn", "all", "btn-secondary"],
+      ["quizModeWrongBtn", "wrong", "btn-danger"]
+    ];
+    modes.forEach(([id, key, idleCls]) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.className = `btn btn-sm ${quizMode === key ? "btn-primary" : idleCls}`;
+    });
+  }
+
   window.setQuizMode = function (mode) {
     quizMode = mode;
     quizFocusIndex = 0;
-    document.getElementById("quizModeFocusBtn").className = `btn btn-sm ${mode === "focus" ? "btn-primary" : "btn-secondary"}`;
-    document.getElementById("quizModeAllBtn").className = `btn btn-sm ${mode === "all" ? "btn-primary" : "btn-secondary"}`;
-    document.getElementById("quizModeWrongBtn").className = `btn btn-sm ${mode === "wrong" ? "btn-primary" : "btn-danger"}`;
+    if (mode === "unanswered") {
+      quizRandomIds = window.EDU_DATA.quizQuestions.filter((q) => appState.quizAnswers[q.id] === undefined).map((q) => q.id);
+    } else if (mode !== "random") {
+      quizRandomIds = null;
+    }
+    updateQuizModeButtons();
     renderQuiz();
   };
 
+  window.startRandomQuiz = function (count = 10) {
+    const questions = window.EDU_DATA.quizQuestions;
+    const filter = document.getElementById("quizCategoryFilter")?.value || "ALL";
+    const pool = questions.filter((q) => filter === "ALL" || mapQuizDomain(q.category) === filter);
+    const shuffle = (arr) => {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+    const priority = shuffle(pool.filter((q) => appState.quizAnswers[q.id] === undefined || appState.quizAnswers[q.id] !== q.answer));
+    const rest = shuffle(pool.filter((q) => appState.quizAnswers[q.id] === q.answer));
+    quizRandomIds = [...priority, ...rest].slice(0, Math.min(count, pool.length)).map((q) => q.id);
+    quizMode = "random";
+    quizFocusIndex = 0;
+    updateQuizModeButtons();
+    renderQuiz();
+    window.showToast(`실전 랜덤 ${quizRandomIds.length}문항 테스트를 시작합니다.`);
+  };
+
   window.moveQuizFocus = function (delta) { quizFocusIndex += delta; renderQuiz(); };
+  window.jumpQuizFocus = function (idx) { quizFocusIndex = Number(idx) || 0; renderQuiz(); };
   window.retrySingleQuiz = function (qId) { delete appState.quizAnswers[qId]; saveState(); renderQuiz(); };
 
   window.toggleQuizPresenterMode = function () {
@@ -37,11 +77,11 @@
     quizRevealedMap = {};
     const btn = document.getElementById("quizPresenterToggleBtn");
     if (btn) {
-      btn.textContent = `발표 모드: ${quizPresenterMode ? "ON" : "OFF"}`;
+      btn.textContent = `정답 가리기: ${quizPresenterMode ? "ON" : "OFF"}`;
       btn.className = `btn btn-sm ${quizPresenterMode ? "btn-primary" : "btn-secondary"}`;
     }
     renderQuiz();
-    window.showToast(quizPresenterMode ? "연수장 발표 모드가 켜졌습니다. [정답·해설 공개] 버튼으로 토론 후 공개하세요." : "일반 학습 모드로 전환되었습니다.");
+    window.showToast(quizPresenterMode ? "토론용 정답 가리기 모드를 켰습니다. [정답·해설 공개]로 확인하세요." : "일반 학습 모드로 전환되었습니다.");
   };
 
   window.togglePresenterReveal = function (qId) {
@@ -49,9 +89,17 @@
     renderQuiz();
   };
 
+  function isSingleCardQuizMode() {
+    return quizMode === "focus" || quizMode === "unanswered" || quizMode === "random";
+  }
+
   function getFilteredQuizList() {
     const questions = window.EDU_DATA.quizQuestions;
     const filter = document.getElementById("quizCategoryFilter")?.value || "ALL";
+    if ((quizMode === "random" || quizMode === "unanswered") && Array.isArray(quizRandomIds)) {
+      const byId = new Map(questions.map((q) => [q.id, q]));
+      return quizRandomIds.map((id) => byId.get(id)).filter((q) => q && (filter === "ALL" || mapQuizDomain(q.category) === filter));
+    }
     let list = questions.filter((q) => filter === "ALL" || mapQuizDomain(q.category) === filter);
     if (quizMode === "wrong") list = list.filter((q) => appState.quizAnswers[q.id] !== undefined && appState.quizAnswers[q.id] !== q.answer);
     return list;
@@ -64,7 +112,7 @@
     const quizTab = document.getElementById("tab-quiz");
     const quizSub = document.getElementById("quiz-sub-play");
     if (!quizTab?.classList.contains("active") || !quizSub?.classList.contains("active")) return;
-    if (quizMode !== "focus") return;
+    if (!isSingleCardQuizMode()) return;
 
     const list = getFilteredQuizList();
     if (list.length === 0) return;
@@ -95,9 +143,9 @@
 
   function renderQuiz() {
     const questions = window.EDU_DATA.quizQuestions;
-    const filter = document.getElementById("quizCategoryFilter").value;
     let totalCorrect = 0;
     let totalWrong = 0;
+    let totalUnanswered = 0;
     const domainStats = {
       공문서: { label: "공문서 · 공공언어", total: 0, correct: 0 },
       회계: { label: "학교회계 · 비목 · 품의", total: 0, correct: 0 },
@@ -111,11 +159,15 @@
       if (ans !== undefined) {
         if (ans === q.answer) { totalCorrect++; domainStats[dom].correct++; }
         else totalWrong++;
+      } else {
+        totalUnanswered++;
       }
     });
 
-    document.getElementById("quizScoreBadge").textContent = quizPresenterMode ? "발표 모드 진행 중" : `점수: ${totalCorrect} / ${questions.length} (${Math.round((totalCorrect / questions.length) * 100)}점)`;
+    document.getElementById("quizScoreBadge").textContent = quizPresenterMode ? "정답 가리기 진행 중" : `점수: ${totalCorrect} / ${questions.length} (${Math.round((totalCorrect / questions.length) * 100)}점)`;
     document.getElementById("quizWrongCount").textContent = String(totalWrong);
+    const unansEl = document.getElementById("quizUnansweredCount");
+    if (unansEl) unansEl.textContent = String(totalUnanswered);
 
     document.getElementById("quizAnalyticsBar").innerHTML = Object.values(domainStats)
       .map((s) => {
@@ -124,17 +176,22 @@
       })
       .join("");
 
-    let list = questions.filter((q) => filter === "ALL" || mapQuizDomain(q.category) === filter);
-    if (quizMode === "wrong") list = list.filter((q) => appState.quizAnswers[q.id] !== undefined && appState.quizAnswers[q.id] !== q.answer);
+    const list = getFilteredQuizList();
 
     const container = document.getElementById("quizListContainer");
     if (list.length === 0) {
-      container.innerHTML = `<div class="callout callout-success text-center" style="padding:1.75rem;">${quizMode === "wrong" ? "현재 기록된 오답이 없습니다! 훌륭합니다." : "해당 영역에 문항이 없습니다."}</div>`;
+      const emptyMsg =
+        quizMode === "wrong"
+          ? "현재 기록된 오답이 없습니다! 훌륭합니다."
+          : quizMode === "unanswered"
+            ? "모든 문항에 응시 완료했습니다! 오답만 보거나 10문항 랜덤 복습을 진행해 보세요."
+            : "해당 영역에 문항이 없습니다.";
+      container.innerHTML = `<div class="callout callout-success text-center" style="padding:1.75rem;">${emptyMsg}</div>`;
       return;
     }
 
     const presenterBannerHtml = quizPresenterMode
-      ? `<div class="presenter-banner"><span><strong>연수장 발표 모드 작동 중</strong> — 선택지 클릭이 잠기며 정답이 가려집니다. 연수생과 토론 후 <strong>[정답·해설 공개]</strong>(또는 <code>Space</code>)를 눌러 확인하세요.</span><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "toggleQuizPresenterMode")}>발표 모드 종료</button></div>`
+      ? `<div class="presenter-banner"><span><strong>토론 · 정답 가리기 모드 작동 중</strong> — 선택지 클릭이 잠기며 정답이 가려집니다. 연수생과 토론 후 <strong>[정답·해설 공개]</strong>(또는 <code>Space</code>)를 눌러 확인하세요.</span><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "toggleQuizPresenterMode")}>정답 가리기 종료</button></div>`
       : "";
 
     const renderCard = (q, displayIndex, totalLen) => {
@@ -143,7 +200,7 @@
         return `
           <div class="surface-box">
             <div class="row-between mb-1">
-              <span class="badge badge-purple">발표 문항 ${q.id} (${displayIndex + 1}/${totalLen}) · ${escapeHtml(q.category)}</span>
+              <span class="badge badge-purple">토론 문항 ${q.id} (${displayIndex + 1}/${totalLen}) · ${escapeHtml(q.category)}</span>
               <button type="button" class="btn btn-sm ${revealed ? "btn-secondary" : "btn-primary"}" ${bindAction("click", "togglePresenterReveal", q.id)}>${revealed ? "정답 숨기기" : "정답 · 해설 공개"}</button>
             </div>
             <div class="fw-700" style="font-size:1.02rem; margin-bottom:0.85rem;">${escapeHtml(q.q)}</div>
@@ -177,12 +234,29 @@
       `;
     };
 
-    if (quizMode === "focus") {
+    if (isSingleCardQuizMode()) {
       if (quizFocusIndex < 0) quizFocusIndex = 0;
       if (quizFocusIndex >= list.length) quizFocusIndex = list.length - 1;
       const q = list[quizFocusIndex];
       const progressPct = Math.round(((quizFocusIndex + 1) / list.length) * 100);
-      container.innerHTML = `${presenterBannerHtml}<div class="mb-1"><div class="row-between text-xs text-muted mb-1"><span>집중 학습 진행도 (키보드 1~4 선택 · ←/→ 이동)</span><span>${quizFocusIndex + 1} / ${list.length} 문항</span></div><div class="progress-track"><div class="progress-fill" style="width:${progressPct}%;"></div></div></div>${renderCard(q, quizFocusIndex, list.length)}<div class="row-between mt-2"><button type="button" class="btn btn-secondary" ${quizFocusIndex === 0 ? "disabled" : ""} ${bindAction("click", "moveQuizFocus", -1)}>← 이전 문제</button><button type="button" class="btn btn-primary" ${quizFocusIndex === list.length - 1 ? "disabled" : ""} ${bindAction("click", "moveQuizFocus", 1)}>다음 문제 →</button></div>`;
+      const modeTitle = quizMode === "random" ? "10문항 랜덤 테스트" : quizMode === "unanswered" ? "미응시 집중 학습" : "집중 학습 진행도";
+      const paletteHtml = `
+        <details class="quiz-nav-details"${list.length <= 15 ? " open" : ""}>
+          <summary><span>문항 바로가기 팔레트 (${list.length}문항) ▾</span><span class="text-xs text-muted">초록: 정답 · 빨강: 오답 · 회색: 미응시</span></summary>
+          <div class="quiz-nav-grid">
+            ${list
+              .map((item, i) => {
+                const a = appState.quizAnswers[item.id];
+                const stateCls = a === undefined ? "" : a === item.answer ? "correct" : "wrong";
+                const curCls = i === quizFocusIndex ? "current" : "";
+                return `<button type="button" class="quiz-nav-dot ${stateCls} ${curCls}" aria-label="${item.id}번 문항으로 이동" ${bindAction("click", "jumpQuizFocus", i)}>${item.id}</button>`;
+              })
+              .join("")}
+          </div>
+        </details>
+      `;
+      const randomRefresh = quizMode === "random" ? `<button type="button" class="btn btn-sm btn-outline" ${bindAction("click", "startRandomQuiz", 10)}>새 10문항 뽑기</button>` : "";
+      container.innerHTML = `${presenterBannerHtml}${paletteHtml}<div class="mb-1"><div class="row-between text-xs text-muted mb-1"><span>${modeTitle} (키보드 1~4 선택 · ←/→ 이동)</span><span>${quizFocusIndex + 1} / ${list.length} 문항</span></div><div class="progress-track"><div class="progress-fill" style="width:${progressPct}%;"></div></div></div>${renderCard(q, quizFocusIndex, list.length)}<div class="row-between mt-2"><button type="button" class="btn btn-secondary" ${quizFocusIndex === 0 ? "disabled" : ""} ${bindAction("click", "moveQuizFocus", -1)}>← 이전 문제</button>${randomRefresh}<button type="button" class="btn btn-primary" ${quizFocusIndex === list.length - 1 ? "disabled" : ""} ${bindAction("click", "moveQuizFocus", 1)}>다음 문제 →</button></div>`;
     } else {
       container.innerHTML = `${presenterBannerHtml}<div class="stack-md">${list.map((q, i) => renderCard(q, i, list.length)).join("")}</div>`;
     }

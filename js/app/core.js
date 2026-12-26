@@ -293,9 +293,12 @@
 
   let lastLintFixes = [];
   let lintUndoStack = [];
+  let lintIssueFilter = "all";
+  let roleUncheckedOnly = false;
   let costWizardPath = [];
   let quizMode = "focus";
   let quizFocusIndex = 0;
+  let quizRandomIds = null;
   let quizPresenterMode = false;
   let quizRevealedMap = {};
   let currentSearchResults = [];
@@ -303,6 +306,8 @@
   let waitingWorker = null;
   let activeModalReturnFocus = null;
   let activeEdufineSimTab = "recall";
+  let lastClickedButton = null;
+  let lastClickedButtonAt = 0;
 
   // 에듀파인 시뮬레이터 2종 상태
   let recallSim = { stage: 0, checked: false, message: "결재가 진행 중인 '교무실 사무용품 구입' 품의를 수정하려고 합니다. 먼저 해당 문서를 체크해 주세요.", msgType: "info" };
@@ -591,14 +596,40 @@
     return ok;
   }
 
+  function flashCopyButtonFeedback() {
+    const btn = lastClickedButton;
+    if (!btn || Date.now() - lastClickedButtonAt > 1200 || !document.contains(btn)) return;
+    if (btn.classList.contains("btn-copied")) return;
+    const origHtml = btn.innerHTML;
+    btn.classList.add("btn-copied");
+    btn.textContent = "✔ 복사됨";
+    setTimeout(() => {
+      if (!document.contains(btn)) return;
+      btn.classList.remove("btn-copied");
+      btn.innerHTML = origHtml;
+    }, 1500);
+  }
+
   window.copyText = function (text, toastMsg) {
-    const done = () => window.showToast(toastMsg || "클립보드에 복사되었습니다.");
+    const done = () => {
+      flashCopyButtonFeedback();
+      window.showToast(toastMsg || "클립보드에 복사되었습니다.");
+    };
     const fallback = () => (legacyCopy(text) ? done() : window.showToast("복사하지 못했습니다. 글자를 직접 선택해 복사해 주세요."));
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fallback);
     } else {
       fallback();
     }
+  };
+
+  window.setMobilePane = function (panelId, pane) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    panel.dataset.mobilePane = pane === "preview" ? "preview" : "edit";
+    panel.querySelectorAll(".pane-switch-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.pane === panel.dataset.mobilePane);
+    });
   };
 
   // ==========================================
@@ -616,6 +647,10 @@
   function runBoundAction(e, type) {
     const el = e.target && e.target.closest ? e.target.closest(`[data-on-${type}]`) : null;
     if (!el) return;
+    if (type === "click" && el.tagName === "BUTTON") {
+      lastClickedButton = el;
+      lastClickedButtonAt = Date.now();
+    }
     const fn = window[el.getAttribute(`data-on-${type}`)];
     // 앱이 만든 함수만 부른다(eval·open 같은 브라우저 기본 함수는 거부)
     if (typeof fn !== "function" || NATIVE_CODE.test(Function.prototype.toString.call(fn))) return;

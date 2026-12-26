@@ -752,11 +752,22 @@
     renderSettleSimulator();
   };
 
+  function renderSimStepper(steps, activeIdx) {
+    return `<div class="sim-stepper" aria-label="진행 단계">${steps
+      .map((label, i) => {
+        const cls = i < activeIdx ? "done" : i === activeIdx ? "active" : "";
+        const mark = i < activeIdx ? "✔" : String(i + 1);
+        return `<span class="sim-step-chip ${cls}">${mark}. ${escapeHtml(label)}</span>`;
+      })
+      .join("")}</div>`;
+  }
+
   function renderSettleSimulator() {
     const wrap = document.getElementById("edufineSettleSim");
     if (!wrap) return;
     const statusText = settleSim.stage >= 5 ? "정산제출" : settleSim.stage >= 4 ? "작성저장" : "미정산";
     const statusCls = settleSim.stage >= 5 ? "badge-green" : settleSim.stage >= 4 ? "badge-blue" : "badge-amber";
+    const settleSteps = ["수령일 조회", "미정산 선택", "전산자료 입력", "저장", "정산서제출", "출력"];
 
     wrap.innerHTML = `
       <div class="sim-window">
@@ -764,6 +775,7 @@
           <span>K-에듀파인 &gt; 학교회계 &gt; 사업관리 &gt; 품의/정산 &gt; 개산급정산등록</span>
           <span class="badge ${statusCls}">단계 ${Math.min(settleSim.stage, 6)} / 6</span>
         </div>
+        ${renderSimStepper(settleSteps, settleSim.stage)}
         <div class="sim-toolbar">
           <div class="row-wrap">
             <button type="button" class="btn btn-sm ${settleSim.stage === 0 ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "settleSimAction", "search")}>1. 수령일 조회</button>
@@ -872,6 +884,7 @@
     if (!wrap) return;
     const statusText = recallSim.stage === 0 ? "진행" : recallSim.stage === 1 ? "회수" : "반송완료 (저장)";
     const statusCls = recallSim.stage === 0 ? "badge-amber" : recallSim.stage === 1 ? "badge-red" : "badge-green";
+    const recallSteps = ["문서 체크 · 회수", "재체크 · 삭제/연계반송", "학교회계 품의목록 수정"];
 
     wrap.innerHTML = `
       <div class="sim-window">
@@ -879,6 +892,7 @@
           <span>${recallSim.stage >= 2 ? "K-에듀파인 > 학교회계 > 사업관리 > 품의목록" : "K-에듀파인 > 업무관리 > 문서관리 > 결재 > 문서진행"}</span>
           <span class="badge ${statusCls}">현재 상태: ${statusText}</span>
         </div>
+        ${renderSimStepper(recallSteps, recallSim.stage)}
         <div class="sim-toolbar">
           <div class="row-wrap">
             <button type="button" class="btn btn-sm ${recallSim.stage === 0 && recallSim.checked ? "btn-primary" : "btn-secondary"}" ${bindAction("click", "simClickAction", "recall")}>1. 회수</button>
@@ -888,7 +902,7 @@
         </div>
         <div class="sim-body">
           <div class="sim-row ${recallSim.checked ? "selected" : ""}" ${bindAction("click", "simToggleCheck")}>
-            <input type="checkbox" ${recallSim.checked ? "checked" : ""} ${bindAction("click", "simToggleCheck")} aria-label="품의 문서 선택" />
+            <input type="checkbox" ${recallSim.checked ? "checked" : ""} aria-label="품의 문서 선택" />
             <span class="badge badge-gray">지출품의</span>
             <strong>교무실 사무용품 구입 (내부/일반)</strong>
             <span class="badge ${statusCls} sim-status-badge justify-end">${statusText}</span>

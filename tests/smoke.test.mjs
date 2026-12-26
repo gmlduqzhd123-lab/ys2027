@@ -728,3 +728,55 @@ test("글꼴 굵기: CSS·화면에서 쓰는 굵기가 글꼴에 담긴 400~800
   }
   assert.deepEqual(bad, [], "굵기를 넓히려면 scripts/subset-font.py의 WEIGHT도 넓혀 다시 만드세요");
 });
+
+test("v3.6 UI/UX: 시뮬레이터 체크박스 단회 토글, 실습 2 오답 안내, 보직 열람/담당 분리, 퀴즈 팔레트·랜덤, 린터 비우기·필터, 프리셋 되돌리기", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 시뮬레이터 체크박스 직접 클릭 시 이중 토글 없이 정상 체크
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  await page.click('#edufineRecallSim .sim-row input[type="checkbox"]');
+  assert.equal(await page.isChecked('#edufineRecallSim .sim-row input[type="checkbox"]'), true, "체크박스 직접 클릭 1회로 선택됨");
+
+  // 2. 실습 2 미충족 시 '보완 필요' 피드백 출력
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-2"));
+  await page.fill("#lab2Title", "계획에 관한 건");
+  await page.fill("#lab2Body", "짧은 본문");
+  await page.evaluate(() => window.gradeLab2());
+  assert.match(await page.textContent("#lab2FeedbackBox"), /보완 필요:/);
+
+  // 3. 보직 탭 단순 열람 시 내 담당 부서(selectedDepts) 오염 없음 + ★ 지정 버튼으로만 변경
+  await page.evaluate(() => window.switchMainTab("tab-role", "role-sub-dept"));
+  const beforeDepts = await page.evaluate(() => [...appState.selectedDepts]);
+  await page.locator("#deptSelectorBar button", { hasText: "과학부장" }).click();
+  assert.deepEqual(await page.evaluate(() => [...appState.selectedDepts]), beforeDepts, "열람만으로는 담당 부서 미변경");
+  await page.click('[data-on-click="togglePinMyDept"]');
+  assert.ok(await page.evaluate(() => appState.selectedDepts.includes("dept-science")), "★ 지정 버튼으로 담당 부서 추가");
+
+  // 4. 퀴즈 50문항 팔레트 점프 및 10문항 랜덤
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  await page.click("#quizListContainer .quiz-nav-details summary");
+  await page.click('#quizListContainer .quiz-nav-dot[aria-label="25번 문항으로 이동"]');
+  assert.match(await page.textContent("#quizListContainer"), /문제 25/);
+  await page.click("#quizModeRandomBtn");
+  assert.match(await page.textContent("#quizListContainer"), /1 \/ 10 문항/);
+
+  // 5. 린터 필터 칩 & 새 문서 비우기 + 실행 취소
+  await page.evaluate(() => { window.switchMainTab("tab-doc", "doc-sub-linter"); window.loadLinterSample(0); });
+  assert.ok((await page.$$("#lintFilterBar .lint-filter-chip")).length === 3, "필터 칩 3개");
+  await page.click('[data-on-click="clearLinterDoc"]');
+  assert.equal(await page.inputValue("#lintBodyInput"), "");
+  await page.click("#undoLintBtn");
+  assert.ok((await page.inputValue("#lintBodyInput")).length > 20, "비우기 실행 취소 복구");
+
+  // 6. 기안문 빌더 프리셋 되돌리기
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.fill("#bTitle", "나만의 소중한 초안 제목");
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.click('[data-on-click="loadBuilderPreset"][data-args=\'["eco"]\']');
+  assert.match(await page.inputValue("#bTitle"), /생태환경교육/);
+  await page.click("#toastContainer .toast-action");
+  assert.equal(await page.inputValue("#bTitle"), "나만의 소중한 초안 제목", "프리셋 덮어쓰기 되돌리기 성공");
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

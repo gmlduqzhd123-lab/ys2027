@@ -355,7 +355,7 @@
     if (banner) banner.classList.add("show");
   }
 
-  // 빔프로젝터 발표 모드: 글씨 1.4배 · 고대비 · 부가 버튼 숨김 (새로고침하면 꺼짐)
+  // 빔프로젝터 화면 확대 모드: 글씨 1.4배 · 고대비 · 부가 버튼 숨김 (새로고침하면 꺼짐)
   function setPresentMode(on) {
     const root = document.documentElement;
     if (on) root.dataset.present = "on";
@@ -363,7 +363,7 @@
     const btn = document.getElementById("presentModeBtn");
     if (btn) btn.setAttribute("aria-pressed", String(on));
     document.body.classList.remove("header-hidden");
-    window.showToast(on ? "발표 모드를 켰습니다. Esc 또는 오른쪽 아래 버튼으로 끌 수 있습니다." : "발표 모드를 껐습니다.");
+    window.showToast(on ? "화면 확대(프로젝터) 모드를 켰습니다. Esc 또는 오른쪽 아래 버튼으로 끌 수 있습니다." : "화면 확대 모드를 껐습니다.");
     if (!on && btn && btn.offsetParent !== null) btn.focus();
     else if (on) document.getElementById("presentExitBtn").focus();
   }

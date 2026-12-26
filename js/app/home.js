@@ -129,8 +129,23 @@
     const doneCnt = monthTasks.filter((t) => appState.checkedTasks && appState.checkedTasks[t.id]).length;
     const sorted = [...monthTasks].sort((a, b) => Number(Boolean(appState.checkedTasks[a.id])) - Number(Boolean(appState.checkedTasks[b.id]))).slice(0, 4);
 
+    const quickDeptPickerHtml = `
+      <details class="home-dept-picker">
+        <summary>★ 내 담당 부서 빠른 설정 (${myDepts.length}개 선택됨) ▾</summary>
+        <div class="row-wrap mt-1">
+          ${window.EDU_DATA.departments
+            .map((d) => {
+              const pinned = (appState.selectedDepts || []).includes(d.id);
+              const shortName = d.name.split(" ")[0];
+              return `<button type="button" class="search-chip ${pinned ? "search-chip-cmd" : ""}" aria-pressed="${pinned}" ${bindAction("click", "toggleHomeMyDept", d.id)}>${pinned ? "★ " : ""}${escapeHtml(shortName)}</button>`;
+            })
+            .join("")}
+        </div>
+      </details>
+    `;
+
     if (monthTasks.length === 0) {
-      tasksWrap.innerHTML = `<div class="surface-box text-sm text-muted text-center">${curMonth}월 등록된 내 부서 과업이 없습니다. 보직 탭에서 담당 부서나 특색 업무를 추가해 보세요.</div>`;
+      tasksWrap.innerHTML = `<div class="surface-box text-sm text-muted text-center">${curMonth}월 등록된 내 부서 과업이 없습니다. 아래에서 담당 부서를 변경하거나 보직 탭에서 업무를 추가해 보세요.</div>${quickDeptPickerHtml}`;
     } else {
       const pct = Math.round((doneCnt / monthTasks.length) * 100);
       tasksWrap.innerHTML = `
@@ -155,6 +170,7 @@
             })
             .join("")}
         </div>
+        ${quickDeptPickerHtml}
       `;
     }
 
@@ -242,12 +258,30 @@
       </button>`;
   }
 
+  window.toggleHomeMyDept = function (deptId) {
+    const idx = appState.selectedDepts.indexOf(deptId);
+    if (idx >= 0) {
+      if (appState.selectedDepts.length <= 1) {
+        window.showToast("최소 1개 이상의 담당 부서가 선택되어 있어야 합니다.");
+        return;
+      }
+      appState.selectedDepts.splice(idx, 1);
+    } else {
+      appState.selectedDepts.push(deptId);
+      currentDeptId = deptId;
+    }
+    saveState();
+    if (document.getElementById("deptSelectorBar")?.children.length) renderDepartments();
+  };
+
   function updateDashboardStats() {
     const labsDone = Object.values(appState.labsCompleted || {}).filter(Boolean).length;
     const elLab = document.getElementById("statLabDone");
     if (elLab) elLab.textContent = `${labsDone} / 3`;
     const navBadge = document.getElementById("navLabBadge");
     if (navBadge) navBadge.textContent = `${labsDone}/3`;
+    const mobileBadge = document.getElementById("mobileLabBadge");
+    if (mobileBadge) mobileBadge.textContent = `${labsDone}/3`;
 
     const myDepts = new Set(appState.selectedDepts || ["dept-academic"]);
     let totalTasks = 0;

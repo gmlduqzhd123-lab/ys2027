@@ -2133,5 +2133,226 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
 
 /* 엽쌤 공통: 휴대폰에서도 설치·QR을 맨 윗줄에 (⋯ 메뉴 안의 항목은 그대로) */
 @media (max-width: 768px) {
-  .header-actions .icon-btn.ys-m { height: 44px; padding: 0 0.55rem; font-size: 0.8rem; white-space: nowrap; }
+  .header-actions .icon-btn.ys-m { height: 44px; padding: 0 0.5rem; font-size: 0.78rem; white-space: nowrap; }
+  .brand-title .lbl-full { display: none; }
+  .brand-title .lbl-short { display: inline; }
+
+  /* SW 업데이트 배너가 하단 탭바에 가리지 않게 위로 띄운다 */
+  .sw-update-banner {
+    bottom: calc(4.8rem + env(safe-area-inset-bottom));
+    left: 0.85rem;
+    right: 0.85rem;
+    justify-content: space-between;
+  }
+
+  /* 모바일 하단 탭바: 좁은 화면(360px)에서도 6탭 글자가 줄바꿈되지 않게 */
+  .mobile-nav-btn {
+    min-height: 50px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* 모바일 하단 탭 실습 진도 배지 */
+.mobile-nav-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-tab-badge {
+  position: absolute;
+  top: -5px;
+  right: -13px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.1rem 0.28rem;
+  border-radius: 999px;
+  background: var(--brand-fill);
+  color: #ffffff;
+}
+
+/* 모바일 작성 ↔ 미리보기 세그먼트 스위치 (데스크톱에서는 숨김) */
+.mobile-pane-switch {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-pane-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.3rem;
+    margin-bottom: 0.9rem;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .pane-switch-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 700;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .pane-switch-btn.active {
+    background: var(--brand-fill);
+    color: #ffffff;
+  }
+
+  [data-mobile-pane="edit"] .pane-preview-col { display: none; }
+  [data-mobile-pane="preview"] .pane-edit-col { display: none; }
+}
+
+/* 복사 버튼 인라인 완료 피드백 */
+.btn-copied {
+  background: var(--success-bg) !important;
+  color: var(--success) !important;
+  border-color: var(--success-border) !important;
+}
+
+/* 퀴즈 50문항 번호 점프 팔레트 */
+.quiz-nav-details {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  padding: 0.55rem 0.8rem;
+  margin-bottom: 0.9rem;
+}
+
+.quiz-nav-details summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.quiz-nav-details summary::-webkit-details-marker { display: none; }
+
+.quiz-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 0.32rem;
+  margin-top: 0.65rem;
+}
+
+.quiz-nav-dot {
+  min-height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.12s;
+}
+
+.quiz-nav-dot:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+.quiz-nav-dot.correct { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+.quiz-nav-dot.wrong { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+.quiz-nav-dot.current { outline: 2.5px solid var(--brand-primary); outline-offset: 1px; color: var(--brand-primary); }
+
+@media (max-width: 768px) {
+  .quiz-nav-dot { min-height: 44px; font-size: 0.84rem; }
+}
+
+/* 홈 대시보드 1초 담당 부서 선택기 */
+.home-dept-picker {
+  margin-top: 0.65rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.55rem;
+}
+
+.home-dept-picker summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  list-style: none;
+}
+
+.home-dept-picker summary::-webkit-details-marker { display: none; }
+
+/* 에듀파인 시뮬레이터 단계 스텝퍼 */
+.sim-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.9rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.sim-step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+}
+
+.sim-step-chip.done {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.sim-step-chip.active {
+  background: var(--brand-fill);
+  border-color: var(--brand-fill);
+  color: #ffffff;
+}
+
+/* 린터 카드 → 본문 인라인 밑줄 강조 */
+.lint-mark-focus {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 린터 필터 칩 */
+.lint-filter-chip {
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lint-filter-chip.active {
+  background: var(--brand-fill);
+  border-color: var(--brand-fill);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .lint-filter-chip { min-height: 40px; padding: 0.3rem 0.75rem; font-size: 0.82rem; }
 }

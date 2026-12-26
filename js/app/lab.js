@@ -114,11 +114,31 @@
   window.gradeLab2 = function () {
     const title = document.getElementById("lab2Title").value.trim();
     const body = document.getElementById("lab2Body").value.trim();
+    const passTitle = title.length >= 5 && !/(에 관한 건|에 대하여)$/.test(title);
+    const passBasis = body.includes("매뉴얼") || body.includes("관련");
+    const passPlan = (body.includes("예산") || body.includes("원") || body.includes("여비")) && body.includes("일시");
+    const passAttach = body.includes("사전답사 계획") && body.includes("체크리스트") && body.includes("끝.");
     const checks = [
-      { pass: title.length >= 5 && !/(에 관한 건|에 대하여)$/.test(title), title: "1) 제목 명확성 ('~에 관한 건' 지양)", detail: "핵심 내용이 명확하며 불필요한 수식어가 없습니다." },
-      { pass: body.includes("매뉴얼") || body.includes("관련"), title: localizeExampleText("2) 2026년 현장체험학습 매뉴얼 근거 명시"), detail: "본문에 관련 근거가 포함되었습니다." },
-      { pass: (body.includes("예산") || body.includes("원") || body.includes("여비")) && body.includes("일시"), title: "3) 주요 계획(일시·장소) 및 예산 계획 포함", detail: "주요 일정과 예산 계획이 포함되었습니다." },
-      { pass: body.includes("사전답사 계획") && body.includes("체크리스트") && body.includes("끝."), title: "4) 복수 붙임(1. 2.) 및 '끝.' 표기", detail: "복수 첨부물 번호 구분과 문서 종료 표기가 정확합니다." }
+      {
+        pass: passTitle,
+        title: "1) 제목 명확성 ('~에 관한 건' 지양)",
+        detail: passTitle ? "핵심 내용이 명확하며 불필요한 수식어가 없습니다." : "보완 필요: 제목을 5자 이상으로 쓰고 '~에 관한 건', '~에 대하여' 같은 수식어를 제거해 주세요."
+      },
+      {
+        pass: passBasis,
+        title: localizeExampleText("2) 2026년 현장체험학습 매뉴얼 근거 명시"),
+        detail: passBasis ? "본문에 관련 근거가 포함되었습니다." : localizeExampleText("보완 필요: 본문 첫 항목에 '1. 관련: 2026년 현장체험학습 매뉴얼' 등 근거를 적어 주세요.")
+      },
+      {
+        pass: passPlan,
+        title: "3) 주요 계획(일시·장소) 및 예산 계획 포함",
+        detail: passPlan ? "주요 일정과 예산 계획이 포함되었습니다." : "보완 필요: 본문에 '일시'와 '예산 계획(금액 또는 여비)'을 모두 포함해 주세요."
+      },
+      {
+        pass: passAttach,
+        title: "4) 복수 붙임(1. 2.) 및 '끝.' 표기",
+        detail: passAttach ? "복수 첨부물 번호 구분과 문서 종료 표기가 정확합니다." : "보완 필요: 붙임에 '사전답사 계획', '체크리스트' 항목과 문서 끝 '  끝.' 표기를 모두 넣어 주세요."
+      }
     ];
     const allPass = checks.every((c) => c.pass);
     if (allPass) {
