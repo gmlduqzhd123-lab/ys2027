@@ -489,6 +489,8 @@
         if (subId) {
           panel.dataset.view = "tool";
           activateSubTab(tabId, subId, false);
+          const firstPane = document.getElementById(subId)?.querySelector("[data-tool-panel-group]");
+          if (firstPane) window.switchToolPane(firstPane.dataset.toolPanelGroup, firstPane.id);
           syncToolBackTitle(panel, subId, "");
         } else {
           panel.dataset.view = "hub";
