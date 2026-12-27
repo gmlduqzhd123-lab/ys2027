@@ -942,3 +942,39 @@ test("v4.0 전 탭 1화면 1도구 단순화: 프리셋 드롭다운, 회계·�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("v4.1 신규 교사 패키지 1: 3분 생존 미션 자동 완료, 1분 O/X, 행정 용어 뒤집기 카드, 5단계 성장 스탬프", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 홈 1줄 링크에서 신규 교사 가이드 모달 열기
+  await page.click("#openNewbieHubBtn");
+  assert.ok(await page.isVisible("#newbieModalBackdrop.open"), "신규 교사 가이드 모달 열림");
+  assert.equal(await page.locator("#newbiePaneMission .mission-card").count(), 3, "3분 생존 미션 3개");
+
+  // 2. 미션 1 체험하기 -> 린터 일괄 교정 -> m1 자동 완료 & 스탬프 1/5 획득
+  await page.click('#newbiePaneMission [data-on-click="startNewbieMission"]');
+  assert.ok(await page.isVisible("#doc-sub-linter"));
+  await page.click("#applyAllFixesBtn");
+  assert.equal(await page.evaluate(() => appState.newbie.m1), true, "미션 1 자동 완료");
+
+  // 3. 1분 O/X 상식 풀이 & 해설 표시 & 상태 유지
+  await page.evaluate(() => window.openNewbieModal("newbiePaneOx"));
+  await page.click("#newbiePaneOx .ox-btn-x");
+  assert.match(await page.textContent("#newbiePaneOx"), /정답입니다/);
+
+  // 4. 행정 용어 뒤집기 카드 -> 펼치기 -> 관련 도구 바로 이동
+  await page.click('[data-tool-pane="newbiePaneGlossary"]');
+  assert.equal(await page.locator("#newbiePaneGlossary .glossary-card").count(), 18, "행정 용어 18선");
+  await page.locator("#newbiePaneGlossary .glossary-face").first().click();
+  await page.locator('#newbiePaneGlossary [data-on-click="jumpFromGlossary"]').first().click();
+  assert.equal(await page.isVisible("#newbieModalBackdrop.open"), false, "도구 이동 시 모달 닫힘");
+  assert.ok(await page.isVisible("#budget-sub-guide"), "지출품의 관련 도구로 이동");
+
+  // 5. 성장 스탬프 5칸 & 등급 표시
+  await page.evaluate(() => window.openNewbieModal("newbiePaneStamps"));
+  assert.equal(await page.locator("#newbiePaneStamps .stamp-item").count(), 5, "성장 스탬프 5칸");
+  assert.match(await page.textContent("#newbiePaneStamps"), /1 \/ 5 스탬프|2 \/ 5 스탬프/);
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -2784,3 +2784,181 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
   .tool-switch-btn { min-height: 40px; padding: 0.45rem 0.85rem; font-size: 0.84rem; }
   .inline-disclosure > summary { min-height: 40px; }
 }
+
+/* ==========================================
+   v4.1 신규 교사 시작 가이드 (3분 미션·1분 O/X·용어 카드·성장 스탬프)
+========================================== */
+.home-strip-pill {
+  border: 1px solid var(--brand-light);
+  background: var(--bg-accent);
+  color: var(--brand-primary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.home-strip-pill:hover {
+  background: var(--brand-fill);
+  color: #ffffff;
+  border-color: var(--brand-fill);
+}
+
+.newbie-modal-card {
+  max-width: 720px;
+}
+
+.mission-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+}
+
+.mission-card.done {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+
+.ox-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  padding: 1.25rem;
+}
+
+.ox-question {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.55;
+  margin-bottom: 1.1rem;
+}
+
+.ox-btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.ox-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.95rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-secondary);
+  font-family: var(--font-sans);
+  font-size: 1.6rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+}
+
+.ox-btn-o { color: var(--brand-primary); }
+.ox-btn-x { color: var(--danger); }
+.ox-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: currentColor; }
+.ox-btn:disabled { cursor: default; opacity: 0.75; }
+.ox-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); opacity: 1; }
+.ox-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); opacity: 1; }
+.ox-btn-sub { font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+  max-height: 430px;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.glossary-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  padding: 0.8rem 0.9rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.glossary-card.flipped {
+  border-color: var(--brand-primary);
+  background: var(--bg-secondary);
+}
+
+.glossary-face {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.rank-banner {
+  border: 1px solid var(--brand-light);
+  background: var(--bg-accent);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.05rem;
+}
+
+.stamp-grid {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.stamp-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.stamp-item:hover { border-color: var(--brand-primary); }
+.stamp-item.done { border-color: var(--success-border); background: var(--success-bg); }
+
+.stamp-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.stamp-item.done .stamp-circle {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .glossary-grid { grid-template-columns: 1fr; }
+  .mission-card { flex-direction: column; align-items: stretch; }
+  .home-strip-pill { min-height: 40px; padding: 0.42rem 0.85rem; }
+}

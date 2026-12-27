@@ -67,6 +67,9 @@
     document.getElementById("rateBasisModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "rateBasisModalBackdrop") window.closeRateBasisTable();
     });
+    document.getElementById("newbieModalBackdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "newbieModalBackdrop") window.closeNewbieModal();
+    });
     renderRateBasisBanner();
     renderContentBasisNotes();
 
@@ -332,6 +335,7 @@
     closeModalAccessible("settingsModalBackdrop");
     closeModalAccessible("qrModalBackdrop");
     closeModalAccessible("rateBasisModalBackdrop");
+    closeModalAccessible("newbieModalBackdrop");
   }
 
   function handleModalFocusTrap(e) {

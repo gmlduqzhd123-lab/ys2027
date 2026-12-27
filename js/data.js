@@ -2007,5 +2007,46 @@ window.EDU_DATA = {
       materialTimes: 3,
       instructor: { rateId: "general2", hoursPerDay: 2, people: 1, visits: 3 }
     }
-  }
+  },
+
+  // 신규 교사 1분 O/X 워밍업 상식 (15문항)
+  newbieOxQuiz: [
+    { id: 1, cat: "공문서", q: "첨부파일이 1개뿐일 때도 '붙임 1. OO 1부.'처럼 번호 1을 붙인다.", answer: false, exp: "첨부물이 1개일 때는 번호 없이 '붙임  OO 1부.  끝.'처럼 2칸 띄어 바로 적습니다." },
+    { id: 2, cat: "공문서", q: "공문서 시간은 '오후 2시' 대신 '14:00'처럼 24시간제로 쓰는 것이 원칙이다.", answer: true, exp: "행정업무운영편람 기준, 공문서 시간은 24시간제(08:00, 14:30 등)로 표기합니다." },
+    { id: 3, cat: "공문서", q: "공문서 날짜는 '2027. 5. 19.'처럼 마침표 뒤를 한 칸 띄고 일(日) 뒤에도 마침표를 찍는다.", answer: true, exp: "마침표가 연·월·일을 대신하므로 '연. 월. 일.' 모두 마침표와 공백을 지켜 적습니다." },
+    { id: 4, cat: "공문서", q: "공문서 제목 끝에 '~에 관한 건', '~에 대하여'를 붙여야 정식 공문서이다.", answer: false, exp: "불필요한 수식어('~에 관한 건')는 빼고 '~실시 계획', '~안내'처럼 명사형으로 간결하게 끝냅니다." },
+    { id: 5, cat: "공문서", q: "학생 이름·연락처가 담긴 명단이 붙임에 있으면 공개구분은 '부분공개(6호)'로 설정한다.", answer: true, exp: "개인정보가 포함된 문서는 비공개 6호(개인정보) 사유로 부분공개·열람제한을 설정합니다." },
+    { id: 6, cat: "학교회계", q: "학생 체험활동·동아리 간식비는 '업무추진비'로 집행해야 한다.", answer: false, exp: "학생 대상 간식·식비는 '교육운영비'입니다. 업무추진비는 교직원·학부모 협의회 등에 사용합니다." },
+    { id: 7, cat: "학교회계", q: "학급운영비 법인카드 영수증을 에듀파인에 정산 등록할 때 증빙구분은 '전산자료'를 선택한다.", answer: true, exp: "행정실 반려 1순위 방지! 카드 영수증의 증빙구분은 '간이영수증'이 아니라 '전산자료'입니다." },
+    { id: 8, cat: "학교회계", q: "개산급(학급운영비)은 집행이 끝난 날부터 5일 이내에 정산서와 영수증을 제출해야 한다.", answer: true, exp: "집행 완료 후 5일 이내에 에듀파인 정산서 제출과 실물 영수증 제출을 마쳐야 합니다." },
+    { id: 9, cat: "학교회계", q: "결재 중인 지출품의를 고치려면 업무관리에서 [회수]만 누르면 바로 수정할 수 있다.", answer: false, exp: "[회수]만 하면 안 됩니다! 반드시 [삭제/연계반송]까지 눌러야 학교회계 품의목록에서 수정할 수 있습니다." },
+    { id: 10, cat: "학교회계", q: "외부 강사료가 100,000원(125,000원 이하)이면 기타소득 원천징수(8.8%)를 떼지 않는다.", answer: true, exp: "기타소득은 건별 지급액 125,000원 이하(소득금액 5만 원 이하)일 때 과세최저한으로 원천징수 0원입니다." },
+    { id: 11, cat: "학교회계", q: "성립전 예산(목적사업비) 요구 시 학생 간식비는 전체 예산의 30% 미만으로 편성하는 것이 원칙이다.", answer: true, exp: "공생의 길 등 공모·목적사업비 지침에서 학생 간식비 30% 미만 제한을 자주 확인합니다." },
+    { id: 12, cat: "학교회계", q: "물품을 먼저 사고 영수증 날짜에 맞춰 사후 품의를 올려도 문제없다.", answer: false, exp: "지출은 반드시 구매·행사 이전 날짜로 결재를 받는 '사전 품의'가 대원칙입니다." },
+    { id: 13, cat: "학교회계", q: "근무지 내(관내) 출장에서 공용차량을 이용하면 출장 여비에서 10,000원이 감액된다.", answer: true, exp: "관내 출장은 4시간 미만 1만·이상 2만 원이며, 공용차량 이용 시 1만 원이 감액됩니다." },
+    { id: 14, cat: "학교회계", q: "자원봉사자(배움터지킴이 등)에게 지급하는 봉사료의 원가통계비목은 '운영수당'이다.", answer: false, exp: "가장 자주 헷갈리는 함정! 외부강사는 '운영수당', 자원봉사자 봉사료는 '일반수용비'입니다." },
+    { id: 15, cat: "AI·보직", q: "JneGPT 같은 생성형 AI에는 학생 실명과 상담 내용을 그대로 입력해도 안전하다.", answer: false, exp: "개인식별정보(주민번호·연락처·실명), 상담·건강 정보, 비공개 문서는 AI에 절대 입력 금지입니다." }
+  ],
+
+  // 신규 교사 행정 외계어 10초 번역기 (뒤집기 카드 18선)
+  newbieGlossary: [
+    { term: "지출품의", cat: "학교회계", easy: "돈을 쓰기 전에 '이 예산으로 이걸 살게요' 하고 학교장 결재를 미리 받는 절차입니다.", example: "행사·구매일보다 반드시 앞선 날짜로 올리는 '사전 품의'가 원칙!", tab: "tab-budget", sub: "budget-sub-guide", toolGroup: "budget-guide", toolPane: "budgetGuideFlowPane" },
+    { term: "지출원인행위", cat: "학교회계", easy: "품의 결재가 끝난 뒤 실제로 업체와 계약하거나 물건을 주문(결제)하는 단계입니다.", example: "학교장 최종 결재 → 행정실 계약/주문 진행", tab: "tab-budget", sub: "budget-sub-guide", toolGroup: "budget-guide", toolPane: "budgetGuideFlowPane" },
+    { term: "개산급", cat: "학교회계", easy: "정확한 금액이 정해지기 전에 먼저 돈을 받아 쓰고, 다 쓴 뒤 5일 안에 영수증으로 정산하는 방식입니다.", example: "대표 사례: 담임교사가 받아 쓰는 학급운영비", tab: "tab-budget", sub: "budget-sub-guide", toolGroup: "budget-guide", toolPane: "budgetGuideSettlePane" },
+    { term: "전산자료", cat: "에듀파인", easy: "에듀파인 개산급 정산등록에서 법인·클린카드 영수증을 선택할 때 고르는 증빙구분 이름입니다.", example: "'간이영수증' 대신 반드시 '전산자료'를 골라야 행정실 반려를 막습니다.", tab: "tab-budget", sub: "budget-sub-guide", toolGroup: "budget-guide", toolPane: "budgetGuideSimPane" },
+    { term: "원가통계비목", cat: "학교회계", easy: "돈을 어디에 쓰는지 분류하는 '예산 꼬리표'입니다. (예: 교육운영비, 운영수당, 일반수용비)", example: "학생 간식=교육운영비, 외부강사=운영수당, 봉사료=일반수용비", tab: "tab-budget", sub: "budget-sub-finder", toolGroup: "budget-finder", toolPane: "budgetFinderWizardPane" },
+    { term: "성립전 예산", cat: "학교회계", easy: "교육청에서 목적을 정해 내려준 돈이 급해서 추경을 기다릴 수 없을 때 먼저 편성해 쓰는 예산입니다.", example: "예: 4월에 내려온 '공생의 길 프로젝트' 120만 원 교부금", tab: "tab-budget", sub: "budget-sub-calc", toolGroup: "budget-calc", toolPane: "budgetCalcPrePane" },
+    { term: "연계반송", cat: "에듀파인", easy: "결재 중인 품의를 고치기 위해 업무관리에서 [회수]한 뒤 학교회계로 문서를 되돌려 보내는 버튼입니다.", example: "[회수] → [삭제/연계반송] 2단계를 모두 눌러야 품의 수정 가능!", tab: "tab-budget", sub: "budget-sub-guide", toolGroup: "budget-guide", toolPane: "budgetGuideSimPane" },
+    { term: "소액부징수(과세최저한)", cat: "학교회계", easy: "기타소득(강사료) 지급액이 125,000원 이하이면 세금(8.8%)을 떼지 않고 전액 지급하는 규정입니다.", example: "10만 원 강사료 → 세금 0원 / 15만 원 강사료 → 8.8%(13,200원) 원천징수", tab: "tab-budget", sub: "budget-sub-calc", toolGroup: "budget-calc", toolPane: "budgetCalcInstPane" },
+    { term: "추정가격 vs 추정금액", cat: "학교회계", easy: "계약 방법을 따질 때 쓰는 '부가세 뺀 금액'이 추정가격, 부가세 포함한 전체 예산이 추정금액입니다.", example: "2,200만 원 물품(VAT 포함) → 추정가격 2,000만 원 → 1인 수의계약 구간", tab: "tab-budget", sub: "budget-sub-tools", toolGroup: "budget-tools", toolPane: "budgetToolsContractPane" },
+    { term: "1인 수의계약", cat: "학교회계", easy: "입찰 없이 업체 1곳의 견적서로 계약할 수 있는 방식입니다. (물품·용역 추정가격 2천만 원 이하)", example: "1천만 원 초과 시에는 학교 기준에 따라 2인 견적·S2B 이용 권장", tab: "tab-budget", sub: "budget-sub-tools", toolGroup: "budget-tools", toolPane: "budgetToolsContractPane" },
+    { term: "내부결재", cat: "공문서", easy: "외부 기관에 보내지 않고 우리 학교 내부에서만 계획·승인을 받기 위해 올리는 기안문입니다.", example: "수신자를 '내부결재'로 두고 '~하기 바랍니다'처럼 간결한 어조 사용", tab: "tab-doc", sub: "doc-sub-builder" },
+    { term: "부분공개 (비공개 6호)", cat: "공문서", easy: "공문 본문은 공개하되 학생·학부모 성명·연락처 같은 개인정보만 가려서 비공개하는 설정입니다.", example: "체험학습 신청 명단·동의서·계좌번호가 붙임에 있을 때 필수 선택!", tab: "tab-doc", sub: "doc-sub-assist", toolGroup: "doc-assist", toolPane: "docAssistPane1" },
+    { term: "위임전결", cat: "공문서", easy: "학교 규정에 따라 단순·반복 내부 업무는 학교장까지 가지 않고 교감·부장 선에서 결재를 끝내는 제도입니다.", example: "예산이 들어가거나 대외 발송 공문은 보통 학교장 최종 결재 필수", tab: "tab-doc", sub: "doc-sub-assist", toolGroup: "doc-assist", toolPane: "docAssistPane1" },
+    { term: "이하 빈칸", cat: "공문서", easy: "공문서 표의 마지막 줄에 내용이 비어 있을 때 '빠뜨린 게 아니라 원래 빈칸'임을 표시하는 문구입니다.", example: "기안문 빌더에서 마지막 칸을 비워 두면 자동으로 '이하 빈칸' 처리", tab: "tab-doc", sub: "doc-sub-builder" },
+    { term: "비전자문서등록", cat: "에듀파인", easy: "에듀파인에 직접 올리기 힘든 대용량 영상·음성·책자 등을 문서대장에 공식 기록으로 남기는 기능입니다.", example: "행사 동영상 원본이나 종이 책자 보관 시 활용", tab: "tab-role", sub: "role-sub-tools", toolGroup: "role-tools", toolPane: "roleToolsGuidePane" },
+    { term: "보안공유", cat: "에듀파인", easy: "전임자 공문이 비공개·부분공개로 잠겨 안 열릴 때 권한 보유자(교무행정사 등)에게 열람 공유를 요청하는 기능입니다.", example: "3월에 작년 업무 문서를 참고하고 싶을 때 아주 유용!", tab: "tab-role", sub: "role-sub-tools", toolGroup: "role-tools", toolPane: "roleToolsGuidePane" },
+    { term: "T-닥터 (업무DB)", cat: "에듀파인", easy: "전남교육청 업무포털 안에 있는 초등 부서별 1년 업무 절차·매뉴얼 백과사전입니다.", example: "업무포털 > 업무DB > 학교업무 > T-닥터(초등)", tab: "tab-role", sub: "role-sub-tools", toolGroup: "role-tools", toolPane: "roleToolsGuidePane" },
+    { term: "휴먼 체크", cat: "공문서", easy: "JneGPT 등 AI가 써 준 초안을 그대로 올리지 않고, 교사가 사실·규정·표기를 직접 최종 검수하는 과정입니다.", example: "AI 초안 생성 → 바른말 린터에 붙여넣어 1초 검수!", tab: "tab-role", sub: "role-sub-ai" }
+  ]
 };

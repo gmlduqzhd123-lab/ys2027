@@ -24,9 +24,9 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=4.0.0" />
-  <link rel="stylesheet" href="css/styles.css?v=4.0.0" />
-  <script defer src="./ys-install.js?v=4.0.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=4.1.0" />
+  <link rel="stylesheet" href="css/styles.css?v=4.1.0" />
+  <script defer src="./ys-install.js?v=4.1.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -1742,8 +1742,9 @@
 
           <!-- 부가 풀이 옵션 (접이식) -->
           <details id="quizMoreDetails" class="inline-disclosure mb-2">
-            <summary>풀이 옵션 · 발표용 정답 가리기 · 초기화 ▾</summary>
+            <summary>풀이 옵션 · 1분 O/X · 발표용 정답 가리기 · 초기화 ▾</summary>
             <div class="row-wrap mt-1">
+              <button type="button" class="btn btn-sm btn-secondary" data-on-click="openNewbieModal" data-args='["newbiePaneOx"]'>1분 O/X 워밍업</button>
               <button type="button" id="quizModeUnansweredBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["unanswered"]'>미응시만 (<span id="quizUnansweredCount">50</span>)</button>
               <button type="button" id="quizModeAllBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["all"]'>전체 목록 보기</button>
               <button type="button" id="quizPresenterToggleBtn" class="btn btn-sm btn-secondary" data-on-click="toggleQuizPresenterMode">정답 가리기: OFF</button>
@@ -1894,7 +1895,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
-          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.0</div>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.1</div>
         </div>
       </div>
     </div>
@@ -1920,6 +1921,32 @@
     </div>
   </div>
 
+  <!-- 신규 교사 시작 가이드 모달 (3분 생존 미션 · 1분 O/X · 행정 용어 카드 · 5단계 성장 스탬프) -->
+  <div id="newbieModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newbieModalTitle">
+    <div class="modal-card newbie-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="card-title" id="newbieModalTitle">신규 교사 첫 시작 가이드</h2>
+          <div class="text-xs text-muted" id="newbieModalRankSub">3분 체험 · 1분 O/X · 쉬운 용어 카드 · 성장 스탬프</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" data-on-click="closeNewbieModal">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="tool-switcher mb-2" role="tablist" aria-label="신규 교사 가이드 메뉴">
+          <button type="button" class="tool-switch-btn active" role="tab" aria-selected="true" data-tool-group="newbie-hub" data-tool-pane="newbiePaneMission" data-on-click="switchToolPane" data-args='["newbie-hub", "newbiePaneMission"]'>3분 생존 미션</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="newbie-hub" data-tool-pane="newbiePaneOx" data-on-click="switchToolPane" data-args='["newbie-hub", "newbiePaneOx"]'>1분 O/X 상식</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="newbie-hub" data-tool-pane="newbiePaneGlossary" data-on-click="switchToolPane" data-args='["newbie-hub", "newbiePaneGlossary"]'>행정 용어 카드</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="newbie-hub" data-tool-pane="newbiePaneStamps" data-on-click="switchToolPane" data-args='["newbie-hub", "newbiePaneStamps"]'>성장 스탬프</button>
+        </div>
+
+        <div id="newbiePaneMission" data-tool-panel-group="newbie-hub"></div>
+        <div id="newbiePaneOx" data-tool-panel-group="newbie-hub" hidden></div>
+        <div id="newbiePaneGlossary" data-tool-panel-group="newbie-hub" hidden></div>
+        <div id="newbiePaneStamps" data-tool-panel-group="newbie-hub" hidden></div>
+      </div>
+    </div>
+  </div>
+
   <!-- SW 새 버전 알림 배너 -->
   <div id="swUpdateBanner" class="sw-update-banner" role="status">
     <span>새로운 업데이트 버전이 준비되었습니다.</span>
@@ -1933,17 +1960,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=4.0.0"></script>
-  <script defer src="js/qr.js?v=4.0.0"></script>
-  <script defer src="js/app/core.js?v=4.0.0"></script>
-  <script defer src="js/app/shell.js?v=4.0.0"></script>
-  <script defer src="js/app/home.js?v=4.0.0"></script>
-  <script defer src="js/app/doc.js?v=4.0.0"></script>
-  <script defer src="js/app/budget.js?v=4.0.0"></script>
-  <script defer src="js/app/role.js?v=4.0.0"></script>
-  <script defer src="js/app/lab.js?v=4.0.0"></script>
-  <script defer src="js/app/quiz.js?v=4.0.0"></script>
-  <script defer src="js/app/search.js?v=4.0.0"></script>
-  <script defer src="js/app.js?v=4.0.0"></script>
+  <script defer src="js/data.js?v=4.1.0"></script>
+  <script defer src="js/qr.js?v=4.1.0"></script>
+  <script defer src="js/app/core.js?v=4.1.0"></script>
+  <script defer src="js/app/shell.js?v=4.1.0"></script>
+  <script defer src="js/app/home.js?v=4.1.0"></script>
+  <script defer src="js/app/doc.js?v=4.1.0"></script>
+  <script defer src="js/app/budget.js?v=4.1.0"></script>
+  <script defer src="js/app/role.js?v=4.1.0"></script>
+  <script defer src="js/app/lab.js?v=4.1.0"></script>
+  <script defer src="js/app/quiz.js?v=4.1.0"></script>
+  <script defer src="js/app/search.js?v=4.1.0"></script>
+  <script defer src="js/app.js?v=4.1.0"></script>
 </body>
 </html>

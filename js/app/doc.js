@@ -643,6 +643,7 @@
     document.getElementById("lintTitleInput").value = titleVal;
     document.getElementById("lintBodyInput").value = bodyVal;
     runDocumentLinter();
+    markNewbieMission("m1");
     window.showToast("검출된 모든 표기·어문규범 오류가 교정되었습니다. (실행 취소 가능)");
   }
 

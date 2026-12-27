@@ -138,6 +138,7 @@
     pumuiItems: defaultPumuiItems,
     labDrafts: { lab1: null, lab2: null, lab3: null },
     labsCompleted: { lab1: false, lab2: false, lab3: false },
+    newbie: { m1: false, m2: false, m3: false, oxAnswers: {} },
     quizAnswers: {},
     quizBestPct: null,
     settlement: {
@@ -216,6 +217,13 @@
     const pb = isObj(p.preBudgetDraft) ? p.preBudgetDraft : {};
     const pl = isObj(p.labsCompleted) ? p.labsCompleted : {};
     const pd = isObj(p.labDrafts) ? p.labDrafts : {};
+    const pn = isObj(p.newbie) ? p.newbie : {};
+    const oxAnswers = {};
+    if (isObj(pn.oxAnswers)) {
+      Object.keys(pn.oxAnswers).forEach((k) => {
+        if (/^\d{1,3}$/.test(k) && typeof pn.oxAnswers[k] === "boolean") oxAnswers[k] = pn.oxAnswers[k];
+      });
+    }
     const selectedDepts = Array.isArray(p.selectedDepts) ? p.selectedDepts.map((d) => toStr(d, 64)).filter((d) => SAFE_ID.test(d) && knownDept(d)) : [];
     const lastBackup = toStr(p.lastBackupAt, 40);
 
@@ -258,6 +266,7 @@
         : clone(defaultPumuiItems),
       labDrafts: { lab1: normalizeFieldMap(pd.lab1), lab2: normalizeFieldMap(pd.lab2), lab3: normalizeFieldMap(pd.lab3) },
       labsCompleted: { lab1: Boolean(pl.lab1), lab2: Boolean(pl.lab2), lab3: Boolean(pl.lab3) },
+      newbie: { m1: Boolean(pn.m1), m2: Boolean(pn.m2), m3: Boolean(pn.m3), oxAnswers },
       quizAnswers,
       // 최고점은 100점 만점 환산(quizBestPct). 예전 기록(quizBestScore, 20문항 중 맞힌 수)은 ×5로 옮긴다.
       quizBestPct:
@@ -312,6 +321,9 @@
   let activeEdufineSimTab = "recall";
   let activeDraftId = null;
   let qrLargeMode = false;
+  let newbieOxIndex = 0;
+  let newbieGlossaryCat = "ALL";
+  let newbieGlossaryFlipped = {};
   let lastClickedButton = null;
   let lastClickedButtonAt = 0;
 

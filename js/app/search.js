@@ -19,7 +19,8 @@
     { id: "cmd-present", keywords: "화면 확대 프로젝터 발표 1.4배 고대비 연수", title: "화면 확대(프로젝터) 모드 켜기", desc: "글씨 1.4배·고대비·부가 UI 정리로 강의 화면에 최적화합니다", run: () => document.getElementById("presentModeBtn").click() },
     { id: "cmd-random-quiz", keywords: "10문항 랜덤 퀴즈 모의 테스트 복습 평가", title: "실전 10문항 랜덤 퀴즈 시작", desc: "미응시·오답 우선으로 10문항을 뽑아 바로 풀어봅니다", run: () => { window.switchMainTab("tab-quiz", "quiz-sub-play"); window.startRandomQuiz(10); } },
     { id: "cmd-review", keywords: "검토용 인쇄본 검수 pdf 출력 동료 확인", title: "검토용 인쇄본 열기 (새 창)", desc: "퀴즈 50문항·단골 주제·보강 항목·금액 기준을 인쇄용으로 봅니다", run: () => window.open("review.html", "_blank", "noopener") },
-    { id: "cmd-report", keywords: "틀린 내용 알리기 오류 제보 수정 신고 이슈", title: "틀린 내용 알리기 (GitHub 이슈)", desc: "잘못된 금액·규정·해설을 GitHub 이슈로 제보합니다", run: () => window.reportContentIssue("빠른 실행 검색") }
+    { id: "cmd-report", keywords: "틀린 내용 알리기 오류 제보 수정 신고 이슈", title: "틀린 내용 알리기 (GitHub 이슈)", desc: "잘못된 금액·규정·해설을 GitHub 이슈로 제보합니다", run: () => window.reportContentIssue("빠른 실행 검색") },
+    { id: "cmd-newbie", keywords: "신규 교사 처음 체험 미션 ox 상식 용어 카드 스탬프 입문", title: "신규 교사 3분 체험 · 1분 O/X · 용어 카드 열기", desc: "3분 생존 미션, 1분 O/X 상식, 행정 용어 뒤집기 카드, 성장 스탬프를 엽니다", run: () => window.openNewbieModal() }
   ];
 
   function openSearchModal() {

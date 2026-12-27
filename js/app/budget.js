@@ -107,6 +107,7 @@
       if (!opt) break;
       breadcrumbs.push(opt.label);
       if (opt.result) {
+        markNewbieMission("m2");
         container.innerHTML = `
           <div class="wizard-steps">
             ${breadcrumbs.map((b, i) => `<span class="wizard-step-pill done">${i + 1}. ${escapeHtml(b)}</span>`).join("")}
@@ -891,6 +892,7 @@
       settleSim.selectedProof = val;
       if (val === "전산자료") {
         settleSim.stage = 3;
+        markNewbieMission("m3");
         settleSim.message = "정확합니다! 카드(법인·클린카드) 영수증의 증빙구분은 반드시 '전산자료'를 선택합니다. 이제 [3. 저장] 버튼을 누르세요.";
         settleSim.msgType = "success";
       } else if (val) {
