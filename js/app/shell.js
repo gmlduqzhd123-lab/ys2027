@@ -492,6 +492,12 @@
   }
 
   window.printIsolatedZone = function (zone) {
+    if (zone === "certificate") {
+      const det = document.getElementById("certDetails");
+      if (det) det.open = true;
+    } else if (zone === "settlement") {
+      window.switchToolPane("budget-guide", "budgetGuideSettlePane");
+    }
     document.body.dataset.printTarget = zone;
     setTimeout(() => {
       window.print();

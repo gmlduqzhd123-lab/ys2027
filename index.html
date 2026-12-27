@@ -24,9 +24,9 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=3.9.0" />
-  <link rel="stylesheet" href="css/styles.css?v=3.9.0" />
-  <script defer src="./ys-install.js?v=3.9.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=4.0.0" />
+  <link rel="stylesheet" href="css/styles.css?v=4.0.0" />
+  <script defer src="./ys-install.js?v=4.0.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -190,18 +190,18 @@
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-assist"><span class="lbl-full">결재선·공개구분 · 개인정보 고지문</span><span class="lbl-short" aria-hidden="true">결재·동의서</span></button>
       </div>
 
-      <!-- Sub 2-1: 실시간 공문서 린터 v3 (24시간제 자동변환 + 오프셋 정확 치환 + 문서성격 어조 검증) -->
+      <!-- Sub 2-1: 실시간 공문서 린터 -->
       <div id="doc-sub-linter" class="sub-panel active">
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">공문서 어문규범 · 24시간제 · 항목 위계 자동 교정기 (Edulinter v3)</h2>
-              <div class="card-subtitle">날짜·24시간제 자동 변환·항목 위계·들여쓰기·천 단위 쉼표·내부결재 어조·일본어 투를 정확 위치로 교정합니다.</div>
+              <h2 class="card-title">공문서 바른말 자동 교정</h2>
+              <div class="card-subtitle">본문을 붙여넣으면 날짜·24시간제·들여쓰기·어조·순화어를 실시간 점검합니다.</div>
             </div>
             <div class="row-wrap">
               <select id="lintDocModeSelect" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.8rem;" aria-label="공문서 성격 선택">
-                <option value="external">대외발송 (타 기관·학부모)</option>
-                <option value="internal">내부결재 (학교 내부 기안)</option>
+                <option value="external">대외발송</option>
+                <option value="internal">내부결재</option>
               </select>
               <select id="lintSampleSelect" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.8rem;" aria-label="연습용 예문 불러오기" data-on-change="loadLinterSample" data-args='["$value"]'></select>
             </div>
@@ -217,21 +217,24 @@
                 <label class="form-label" for="lintBodyInput">공문서 본문 및 붙임</label>
                 <textarea id="lintBodyInput" class="form-textarea" style="min-height: 230px;" placeholder="기안문 본문을 붙여넣거나 상단 예문을 선택해 보세요."></textarea>
               </div>
-              <div class="row-wrap mb-2">
-                <button type="button" id="runLintBtn" class="btn btn-primary">정밀 점검 실행</button>
-                <button type="button" id="applyAllFixesBtn" class="btn btn-success">오류 일괄 자동 교정</button>
-                <button type="button" id="undoLintBtn" class="btn btn-secondary" disabled>실행 취소 (Undo)</button>
-                <button type="button" class="btn btn-secondary" data-on-click="copyCorrectedDoc">교정본 복사</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-on-click="pasteAndLint">붙여넣기 점검</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-on-click="clearLinterDoc">새 문서(비우기)</button>
-                <button type="button" class="btn btn-outline btn-sm" data-on-click="switchMainTab" data-args='["tab-doc", "doc-sub-builder"]'>기안문 빌더 열기 →</button>
+              <div class="row-between mb-2">
+                <div class="row-wrap">
+                  <button type="button" id="applyAllFixesBtn" class="btn btn-primary">오류 일괄 교정</button>
+                  <button type="button" class="btn btn-secondary" data-on-click="copyCorrectedDoc">교정본 복사</button>
+                </div>
+                <div class="row-wrap">
+                  <button type="button" id="runLintBtn" class="btn btn-sm btn-ghost">재점검</button>
+                  <button type="button" class="btn btn-sm btn-ghost" data-on-click="pasteAndLint">붙여넣기</button>
+                  <button type="button" id="undoLintBtn" class="btn btn-sm btn-ghost" disabled>되돌리기</button>
+                  <button type="button" class="btn btn-sm btn-ghost" data-on-click="clearLinterDoc">비우기</button>
+                </div>
               </div>
 
               <!-- 인라인 하이라이트 미리보기 -->
               <div>
                 <div class="row-between mb-1">
                   <span class="fw-700" style="font-size:0.86rem;">본문 인라인 오류 표시 (밑줄 클릭 시 즉시 교정)</span>
-                  <span class="text-xs text-muted">빨강 물결: 필수 교정 · 주황 점선: 순화 권장</span>
+                  <span class="text-xs text-muted">빨강: 필수 · 주황: 권장</span>
                 </div>
                 <div id="lintInlinePreview" class="lint-preview-box" tabindex="0" role="region" aria-label="점검 결과 미리보기"></div>
               </div>
@@ -239,42 +242,38 @@
 
             <div>
               <div class="row-between mb-1">
-                <span class="fw-700" style="font-size:0.94rem;">검출된 표기 · 어문규범 피드백</span>
+                <span class="fw-700" style="font-size:0.94rem;">검출된 피드백</span>
                 <span id="lintSummaryBadge" class="badge badge-blue" role="status" aria-live="polite">점검 대기</span>
               </div>
               <div id="lintFilterBar" class="row-wrap mb-1"></div>
               <div id="lintIssuesContainer" style="max-height: 410px; overflow-y: auto; padding-right: 0.2rem;"></div>
 
-              <div class="callout callout-info mt-2">
-                <div class="fw-700" style="margin-bottom:0.35rem;">공문서 발송 전 3대 필수 체크리스트 (강의안 p.14)</div>
-                <div class="stack-sm text-xs">
-                  <div>• <strong>제목 명확성</strong>: 핵심 내용이 한눈에 드러나며 '~에 관한 건' 등 불필요한 수식어를 제거했는가?</div>
-                  <div>• <strong>항목·붙임 완결성</strong>: 항목 위계(1.→가.→1)), '붙임:' 콜론 금지, 표 끝 '이하 빈칸', 마지막 '  끝.'(2칸 공백)이 정확한가?</div>
-                  <div data-localize>• <strong>어문규범·시간</strong>: 날짜 마침표 뒤 공백(2026. 7. 17.), 24시간제, 중복 표현('해마다 매년') 및 순화어를 확인했는가?</div>
+              <details class="inline-disclosure mt-2">
+                <summary>공문서 발송 전 3대 필수 체크리스트 (p.14) ▾</summary>
+                <div class="callout callout-info mt-1">
+                  <div class="stack-sm text-xs">
+                    <div>• <strong>제목 명확성</strong>: 핵심 내용이 한눈에 드러나며 '~에 관한 건' 등 불필요한 수식어를 제거했는가?</div>
+                    <div>• <strong>항목·붙임 완결성</strong>: 항목 위계(1.→가.→1)), '붙임:' 콜론 금지, 표 끝 '이하 빈칸', 마지막 '  끝.'(2칸 공백)이 정확한가?</div>
+                    <div data-localize>• <strong>어문규범·시간</strong>: 날짜 마침표 뒤 공백(2026. 7. 17.), 24시간제, 중복 표현('해마다 매년') 및 순화어를 확인했는가?</div>
+                  </div>
                 </div>
-              </div>
+              </details>
             </div>
           </div>
         </div>
 
-        <!-- 공문서 금액 한글 병기 변환기 -->
-        <div class="card mt-2">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">공문서 · 계약서 금액 한글 병기 변환기</h2>
-              <div class="card-subtitle">숫자 금액을 입력하면 공문서·품의서·계약서 표준 한글 병기(예: 금1,200,000원(금일백이십만원))를 자동 생성합니다.</div>
-            </div>
-            <span class="badge badge-blue">회계 · 기안 실무</span>
-          </div>
-          <div class="row-wrap">
-            <input type="number" id="korAmountInput" aria-label="한글 병기할 금액 (원)" class="form-input" style="max-width:240px;" value="1200000" min="0" step="1000" placeholder="금액 숫자 입력 (원)" />
-            <div id="korAmountOutput" class="surface-box font-mono flex-1 fw-700 text-brand" style="min-width:260px;">금1,200,000원(금일백이십만원)</div>
-            <button type="button" class="btn btn-primary btn-sm" data-on-click="copyKorAmount">병기 문구 복사</button>
+        <!-- 공문서 금액 한글 병기 변환기 (슬림 1줄 유틸 바) -->
+        <div class="card card-compact mt-2">
+          <div class="mini-util-bar">
+            <h2 class="card-title" style="font-size:0.9rem; margin:0; white-space:nowrap;">금액 한글 병기 변환기</h2>
+            <input type="number" id="korAmountInput" aria-label="한글 병기할 금액 (원)" class="form-input input-compact" style="max-width:170px;" value="1200000" min="0" step="1000" placeholder="금액(원)" />
+            <div id="korAmountOutput" class="font-mono flex-1 fw-700 text-brand text-sm" style="min-width:210px;">금1,200,000원(금일백이십만원)</div>
+            <button type="button" class="btn btn-secondary btn-sm" data-on-click="copyKorAmount">복사</button>
           </div>
         </div>
       </div>
 
-      <!-- Sub 2-2: 기안문·표 빌더 (내 기안함 + 동적 표 + Rich HTML 복사 + A4 단독 인쇄) -->
+      <!-- Sub 2-2: 기안문·표 빌더 -->
       <div id="doc-sub-builder" class="sub-panel" data-mobile-pane="edit">
         <div class="mobile-pane-switch" role="group" aria-label="기안문 화면 전환">
           <button type="button" class="pane-switch-btn active" data-pane="edit" data-on-click="setMobilePane" data-args='["doc-sub-builder", "edit"]'>작성하기</button>
@@ -285,27 +284,28 @@
           <div class="card pane-edit-col" id="builderFormCol">
             <div class="card-header">
               <div>
-                <h2 class="card-title">에듀파인 기안문 · 동적 표 빌더</h2>
-                <div class="card-subtitle">빈 항목 기호 자동 재정렬, 9종 실무 프리셋(되돌리기 지원), 내 기안함 보관, 서식 복사를 지원합니다.</div>
+                <h2 class="card-title">에듀파인 기안문 빌더</h2>
+                <div class="card-subtitle">예시 양식을 골라 수정하면 에듀파인 표준 서식으로 완성됩니다.</div>
               </div>
-              <div class="row-wrap">
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["fieldtrip"]'>사전답사</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["eco"]'>생태동아리</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["instructor"]'>외부강사</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["purchase"]'>물품품의</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["letter"]'>가정통신문</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["openclass"]'>공개수업</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["sportsday"]'>운동회</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["camp"]'>수련활동</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadBuilderPreset" data-args='["drill"]'>대피 훈련</button>
-              </div>
+              <select id="builderPresetSelect" aria-label="예시 기안문 양식 불러오기" class="form-select w-auto" style="padding:0.38rem 0.7rem; font-size:0.84rem;" data-on-change="loadBuilderPreset" data-args='["$value"]'>
+                <option value="">예시 양식 불러오기 ▾</option>
+                <option value="fieldtrip">사전답사 계획</option>
+                <option value="eco">생태환경 동아리</option>
+                <option value="instructor">외부강사 초빙</option>
+                <option value="purchase">물품 구입 품의</option>
+                <option value="letter">가정통신문</option>
+                <option value="openclass">학부모 공개수업</option>
+                <option value="sportsday">운동회(체육대회)</option>
+                <option value="camp">수련활동</option>
+                <option value="drill">재난 대피 훈련</option>
+              </select>
             </div>
 
-            <!-- 내 기안함 (다중 기안문 저장·불러오기) -->
-            <div class="surface-box mb-1">
+            <!-- 내 기안함 -->
+            <div class="surface-box mb-1" style="padding:0.65rem 0.85rem;">
               <div class="row-between mb-1">
-                <span class="text-xs fw-700">내 기안함 (자주 쓰는 기안문 보관 · 자동 임시저장 적용)</span>
-                <button type="button" class="btn btn-sm btn-primary" data-on-click="saveCurrentDraft">+ 현재 기안문 저장</button>
+                <span class="text-xs fw-700">내 기안함 (자동 임시저장)</span>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="saveCurrentDraft">+ 저장</button>
               </div>
               <div id="builderDraftsBar" class="row-wrap"></div>
             </div>
@@ -390,14 +390,13 @@
           <div class="card sticky-preview-col pane-preview-col" id="builderPreviewCard">
             <div class="card-header" id="builderPreviewHeader">
               <div>
-                <h2 class="card-title">K-에듀파인 기안문 실시간 미리보기</h2>
-                <div class="card-subtitle">한글(HWP)·에듀파인 붙여넣기용 서식 복사와 린터 최종 점검을 지원합니다.</div>
+                <h2 class="card-title">기안문 미리보기</h2>
               </div>
               <div class="row-wrap">
-                <button type="button" class="btn btn-sm btn-primary" data-on-click="copyBuilderRichHtml">표 서식 복사</button>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyBuilderOutput">텍스트 복사</button>
-                <button type="button" class="btn btn-sm btn-success" data-on-click="sendBuilderToLinter">린터로 최종 점검</button>
-                <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["builder"]'>A4 인쇄</button>
+                <button type="button" class="btn btn-sm btn-primary" data-on-click="copyBuilderRichHtml">서식 복사</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-on-click="copyBuilderOutput">텍스트</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-on-click="sendBuilderToLinter">린터 점검</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-on-click="printIsolatedZone" data-args='["builder"]'>A4 인쇄</button>
               </div>
             </div>
 
@@ -498,17 +497,20 @@
         </div>
       </div>
 
-      <!-- Sub 2-4 (NEW v3.7): 공문서 결재선·공개구분 판별 도우미 & 개인정보 수집·이용 고지문 생성기 -->
+      <!-- Sub 2-4: 공문서 결재선·공개구분 판별 & 개인정보 수집·이용 고지문 (1화면 1도구) -->
       <div id="doc-sub-assist" class="sub-panel">
-        <div class="grid-2">
-          <!-- 좌측: 결재선·협조자·공개구분 3초 판별 도우미 -->
+        <div class="tool-switcher mb-2" role="tablist" aria-label="결재·동의서 도구 선택">
+          <button type="button" class="tool-switch-btn active" role="tab" aria-selected="true" data-tool-group="doc-assist" data-tool-pane="docAssistPane1" data-on-click="switchToolPane" data-args='["doc-assist", "docAssistPane1"]'>결재선 · 공개구분 판별</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="doc-assist" data-tool-pane="docAssistPane2" data-on-click="switchToolPane" data-args='["doc-assist", "docAssistPane2"]'>개인정보 수집·이용 고지문</button>
+        </div>
+
+        <div id="docAssistPane1" data-tool-panel-group="doc-assist" class="single-tool-wrap">
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">공문서 결재선 · 협조자 · 공개구분 3초 판별 도우미</h2>
-                <div class="card-subtitle">문서 성격과 포함 항목을 체크하면 K-에듀파인 결재선, 필수 협조자, 정보공개 구분(비공개 호수)을 즉시 안내합니다.</div>
+                <h2 class="card-title">공문서 결재선 · 협조자 · 공개구분 판별</h2>
+                <div class="card-subtitle">해당 항목을 체크하면 결재선·협조자·비공개 호수를 바로 안내합니다.</div>
               </div>
-              <span class="badge badge-blue">기안 실무</span>
             </div>
 
             <div class="form-group">
@@ -531,24 +533,23 @@
             <div id="docAssistResultBox" class="stack-sm"></div>
 
             <div class="row-wrap mt-2">
-              <button type="button" class="btn btn-primary btn-sm" data-on-click="copyDocAssistSummary">판별 결과 메모 복사</button>
-              <button type="button" class="btn btn-outline btn-sm" data-on-click="switchMainTab" data-args='["tab-doc", "doc-sub-builder"]'>기안문 빌더로 이동 →</button>
+              <button type="button" class="btn btn-primary btn-sm" data-on-click="copyDocAssistSummary">판별 메모 복사</button>
             </div>
           </div>
+        </div>
 
-          <!-- 우측: 가정통신문·동의서 개인정보 수집·이용 고지문 생성기 -->
+        <div id="docAssistPane2" data-tool-panel-group="doc-assist" class="single-tool-wrap" hidden>
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">가정통신문 · 동의서 개인정보 수집·이용 고지문 생성기</h2>
-                <div class="card-subtitle">「개인정보 보호법」 제15조 법정 필수 고지 4요소(목적·항목·보유기간·거부권)를 실무 유형별로 자동 생성합니다.</div>
+                <h2 class="card-title">개인정보 수집·이용 법정 고지문 생성기</h2>
+                <div class="card-subtitle">「개인정보 보호법」 제15조 필수 고지 4요소를 유형별로 자동 생성합니다.</div>
               </div>
-              <span class="badge badge-green">법정 고지 4요소</span>
             </div>
 
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label" for="privacyPresetSelect">동의서 유형 프리셋</label>
+                <label class="form-label" for="privacyPresetSelect">동의서 유형</label>
                 <select id="privacyPresetSelect" class="form-select">
                   <option value="fieldtrip">현장체험학습 · 수련활동 신청</option>
                   <option value="afterschool">방과후학교 · 늘봄 · 동아리 신청</option>
@@ -580,13 +581,13 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="privacyNoticeOutput">자동 생성된 개인정보 수집·이용 동의 고지문</label>
+              <label class="form-label" for="privacyNoticeOutput">자동 생성된 고지문</label>
               <textarea id="privacyNoticeOutput" class="form-textarea" style="min-height:190px;" readonly></textarea>
             </div>
 
             <div class="row-wrap">
-              <button type="button" class="btn btn-primary flex-1" data-on-click="copyPrivacyNotice">고지문 복사하기</button>
-              <button type="button" class="btn btn-outline" data-on-click="addPrivacyToBuilder">기안문 붙임에 추가 →</button>
+              <button type="button" class="btn btn-primary" data-on-click="copyPrivacyNotice">고지문 복사</button>
+              <button type="button" class="btn btn-secondary" data-on-click="addPrivacyToBuilder">기안문 붙임에 추가</button>
             </div>
           </div>
         </div>
@@ -608,67 +609,82 @@
       <!-- 금액·한도 기준 연도 안내 (값은 js/data.js의 rateBasis · limits 한 곳에서 관리) -->
       <div class="callout callout-warn basis-banner mb-2" id="rateBasisBanner"></div>
 
-      <!-- Sub 3-1: 원가통계비목 3초 마법사 & 파인더 -->
+      <!-- Sub 3-1: 원가통계비목 찾기 (1화면 1도구) -->
       <div id="budget-sub-finder" class="sub-panel active">
-        <!-- 3단계 의사결정 마법사 -->
-        <div class="wizard-box">
-          <div class="row-between mb-1">
-            <div>
-              <h2 class="card-title">원가통계비목 3초 의사결정 마법사</h2>
-              <div class="card-subtitle">질문에 2~3번만 클릭하면 가장 헷갈리는 원가통계비목과 전남교육청 지침 유의사항을 바로 판별해 드립니다.</div>
-            </div>
-            <button type="button" class="btn btn-sm btn-secondary" data-on-click="resetCostWizard">처음부터 다시</button>
-          </div>
-          <div id="costWizardContainer"></div>
+        <div class="tool-switcher mb-2" role="tablist" aria-label="비목 찾기 도구 선택">
+          <button type="button" class="tool-switch-btn active" role="tab" aria-selected="true" data-tool-group="budget-finder" data-tool-pane="budgetFinderWizardPane" data-on-click="switchToolPane" data-args='["budget-finder", "budgetFinderWizardPane"]'>3초 비목 마법사</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="budget-finder" data-tool-pane="budgetFinderSearchPane" data-on-click="switchToolPane" data-args='["budget-finder", "budgetFinderSearchPane"]'>키워드 검색 (16)</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="budget-finder" data-tool-pane="budgetFinderComparePane" data-on-click="switchToolPane" data-args='["budget-finder", "budgetFinderComparePane"]'>헷갈리는 8대 비교</button>
         </div>
 
-        <div class="card mb-2">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">원가통계비목 키워드 빠른 검색</h2>
-              <div class="card-subtitle">지출 대상과 키워드로 전체 16개 대표 사례를 즉시 필터링합니다.</div>
+        <div id="budgetFinderWizardPane" data-tool-panel-group="budget-finder">
+          <div class="wizard-box">
+            <div class="row-between mb-1">
+              <div>
+                <h2 class="card-title">원가통계비목 3초 의사결정 마법사</h2>
+                <div class="card-subtitle">질문에 2~3번만 클릭하면 알맞은 원가통계비목을 바로 판별합니다.</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" data-on-click="resetCostWizard">처음부터</button>
             </div>
-            <div class="row-wrap">
-              <select id="costTargetFilter" aria-label="지출 대상 선택" class="form-select w-auto">
-                <option value="ALL">전체 지출 대상</option>
-                <option value="학생">학생 대상</option>
-                <option value="외부강사·교직원">외부강사·교직원 수당</option>
-                <option value="자원봉사자">자원봉사자</option>
-                <option value="교직원·학부모">교직원·학부모 협의회</option>
-                <option value="교직원">교직원 여비·복지·경조사</option>
-                <option value="학교·부서 공통">학교·부서 공통(도서·비품·사무)</option>
-              </select>
-              <input type="text" id="costSearchInput" aria-label="비목 키워드 검색" class="form-input" style="width:230px;" placeholder="예: 간식, 도서, 봉사료, 강사..." />
-            </div>
+            <div id="costWizardContainer"></div>
           </div>
-
-          <div id="costFinderGrid" class="grid-2" data-mobile-collapse="4"></div>
-          <div class="mt-1" data-basis="costFinder"></div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">강의안 핵심 정리: 헷갈리는 원가통계비목 8대 비교 (강의안 p.44~46)</h2>
-              <div class="card-subtitle">실무에서 가장 자주 혼동하는 8가지 비목 구분 기준</div>
-            </div>
-          </div>
-          <div id="costVsGrid" class="grid-2" data-mobile-collapse="3"></div>
-          <div class="mt-1" data-basis="costCompare"></div>
-        </div>
-      </div>
-
-      <!-- Sub 3-2: 강사수당 · 성립전 예산 · 품의 엑셀업로드 CSV 생성기 -->
-      <div id="budget-sub-calc" class="sub-panel">
-        <div class="grid-2 mb-2">
-          <!-- 좌측: 교육강사수당 계산기 -->
+        <div id="budgetFinderSearchPane" data-tool-panel-group="budget-finder" hidden>
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">전남 학교회계 교육강사수당 자동 계산기</h2>
-                <div class="card-subtitle">학교회계 예산편성 기본지침(p.136) 및 FAQ Q17 기준 단가 자동 적용</div>
+                <h2 class="card-title">원가통계비목 키워드 빠른 검색</h2>
+                <div class="card-subtitle">지출 대상과 키워드로 16개 대표 사례를 바로 찾습니다.</div>
               </div>
-              <span class="badge badge-blue">운영수당 (B10-01)</span>
+              <div class="row-wrap">
+                <select id="costTargetFilter" aria-label="지출 대상 선택" class="form-select w-auto">
+                  <option value="ALL">전체 지출 대상</option>
+                  <option value="학생">학생 대상</option>
+                  <option value="외부강사·교직원">외부강사·교직원 수당</option>
+                  <option value="자원봉사자">자원봉사자</option>
+                  <option value="교직원·학부모">교직원·학부모 협의회</option>
+                  <option value="교직원">교직원 여비·복지·경조사</option>
+                  <option value="학교·부서 공통">학교·부서 공통(도서·비품·사무)</option>
+                </select>
+                <input type="text" id="costSearchInput" aria-label="비목 키워드 검색" class="form-input" style="width:220px;" placeholder="예: 간식, 도서, 봉사료..." />
+              </div>
+            </div>
+
+            <div id="costFinderGrid" class="grid-2" data-mobile-collapse="4"></div>
+            <div class="mt-1" data-basis="costFinder"></div>
+          </div>
+        </div>
+
+        <div id="budgetFinderComparePane" data-tool-panel-group="budget-finder" hidden>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">헷갈리는 원가통계비목 8대 비교 (p.44~46)</h2>
+                <div class="card-subtitle">실무에서 가장 자주 혼동하는 8가지 비목 구분 기준</div>
+              </div>
+            </div>
+            <div id="costVsGrid" class="grid-2" data-mobile-collapse="3"></div>
+            <div class="mt-1" data-basis="costCompare"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub 3-2: 강사수당 · 성립전 예산 · 품의 CSV (1화면 1도구) -->
+      <div id="budget-sub-calc" class="sub-panel">
+        <div class="tool-switcher mb-2" role="tablist" aria-label="강사료·예산 도구 선택">
+          <button type="button" class="tool-switch-btn active" role="tab" aria-selected="true" data-tool-group="budget-calc" data-tool-pane="budgetCalcInstPane" data-on-click="switchToolPane" data-args='["budget-calc", "budgetCalcInstPane"]'>강사수당 계산</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="budget-calc" data-tool-pane="budgetCalcPrePane" data-on-click="switchToolPane" data-args='["budget-calc", "budgetCalcPrePane"]'>성립전 예산 요구서</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="budget-calc" data-tool-pane="budgetCalcPumuiPane" data-on-click="switchToolPane" data-args='["budget-calc", "budgetCalcPumuiPane"]'>품의 엑셀(CSV)</button>
+        </div>
+
+        <div id="budgetCalcInstPane" data-tool-panel-group="budget-calc" class="single-tool-wrap">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">전남 학교회계 교육강사수당 계산기</h2>
+                <div class="card-subtitle">예산편성 기본지침(p.136) · 원천징수(8.8%) 및 소액부징수 자동 반영</div>
+              </div>
             </div>
 
             <div class="form-group">
@@ -694,26 +710,27 @@
 
             <label class="check-item mb-1">
               <input type="checkbox" id="instTaxCalcCheck" checked />
-              <span class="text-sm"><strong>원천징수(기타소득 8.8% · 125,000원 이하 소액부징수)</strong> 및 강사 실수령 예상액 함께 계산</span>
+              <span class="text-sm"><strong>원천징수(기타소득 8.8% · 125,000원 이하 소액부징수)</strong> 함께 계산</span>
             </label>
 
             <div id="instCalcResultBox" class="callout callout-info mb-1"></div>
 
             <div class="row-wrap">
-              <button type="button" class="btn btn-primary" data-on-click="addInstructorToBudget">+ 성립전 예산표에 추가</button>
-              <button type="button" class="btn btn-secondary" data-on-click="copyInstructorFormula">산출식만 복사</button>
-              <button type="button" class="btn btn-outline btn-sm" data-on-click="sendInstructorToBuilder">기안문 예산란 반영 →</button>
+              <button type="button" class="btn btn-primary" data-on-click="copyInstructorFormula">산출식 복사</button>
+              <button type="button" class="btn btn-secondary" data-on-click="addInstructorToBudget">성립전 예산에 추가</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-on-click="sendInstructorToBuilder">기안문 반영</button>
             </div>
           </div>
+        </div>
 
-          <!-- 우측: 성립전 예산 요구서 빌더 -->
+        <div id="budgetCalcPrePane" data-tool-panel-group="budget-calc" class="single-tool-wrap" hidden>
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">성립전 예산 요구서 빌더 & 간식비 30% 미만 검증기</h2>
-                <div class="card-subtitle">교부금액 대비 세출 합계 일치 여부 및 간식비 비율 제한을 실시간 검증합니다.</div>
+                <h2 class="card-title">성립전 예산 요구서 & 간식비 30% 미만 검증</h2>
+                <div class="card-subtitle">교부금액과 세출 합계 일치 여부 및 간식비 비율을 자동 검증합니다.</div>
               </div>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadSamplePreBudget">공생의 길 예시 로드</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-on-click="loadSamplePreBudget">공생의 길 예시</button>
             </div>
 
             <div class="grid-2">
@@ -744,86 +761,92 @@
               </table>
             </div>
 
-            <div class="surface-box mb-1">
-              <div class="fw-700" style="font-size:0.8rem; margin-bottom:0.45rem;">세출예산 항목 직접 추가</div>
-              <div class="grid-4" style="gap:0.45rem;">
-                <select id="newPreBimok" aria-label="추가할 원가통계비목" class="form-select">
-                  <option value="교육운영비(자료)">교육운영비 (자료)</option>
-                  <option value="교육운영비(간식)">교육운영비 (간식)</option>
-                  <option value="운영수당">운영수당 (강사료)</option>
-                  <option value="일반수용비">일반수용비</option>
-                  <option value="여비">여비</option>
-                </select>
-                <input type="text" id="newPreDesc" aria-label="추가할 산출내역" class="form-input" placeholder="산출내역" />
-                <input type="text" id="newPreFormula" aria-label="추가할 산출식" class="form-input" placeholder="산출식" />
-                <input type="number" id="newPreAmount" aria-label="추가할 금액 (원)" class="form-input" placeholder="금액(원)" />
+            <details class="inline-disclosure mb-2">
+              <summary>+ 세출예산 항목 직접 추가 ▾</summary>
+              <div class="surface-box mt-1">
+                <div class="grid-4" style="gap:0.45rem;">
+                  <select id="newPreBimok" aria-label="추가할 원가통계비목" class="form-select">
+                    <option value="교육운영비(자료)">교육운영비 (자료)</option>
+                    <option value="교육운영비(간식)">교육운영비 (간식)</option>
+                    <option value="운영수당">운영수당 (강사료)</option>
+                    <option value="일반수용비">일반수용비</option>
+                    <option value="여비">여비</option>
+                  </select>
+                  <input type="text" id="newPreDesc" aria-label="추가할 산출내역" class="form-input" placeholder="산출내역" />
+                  <input type="text" id="newPreFormula" aria-label="추가할 산출식" class="form-input" placeholder="산출식" />
+                  <input type="number" id="newPreAmount" aria-label="추가할 금액 (원)" class="form-input" placeholder="금액(원)" />
+                </div>
+                <button type="button" class="btn btn-sm btn-secondary mt-1" data-on-click="addCustomPreBudgetRow">+ 행 추가</button>
               </div>
-              <button type="button" class="btn btn-sm btn-secondary mt-1" data-on-click="addCustomPreBudgetRow">+ 행 추가</button>
-            </div>
+            </details>
 
             <div class="row-wrap">
-              <button type="button" class="btn btn-primary flex-1" data-on-click="copyPreBudgetDoc">성립전 예산 요구 기안문 + 표 전체 복사</button>
-              <button type="button" class="btn btn-outline" data-on-click="sendPreBudgetToBuilder">기안문 예산란 반영 →</button>
+              <button type="button" class="btn btn-primary" data-on-click="copyPreBudgetDoc">성립전 기안문 복사</button>
+              <button type="button" class="btn btn-secondary" data-on-click="sendPreBudgetToBuilder">기안문 예산란 반영</button>
             </div>
           </div>
         </div>
 
-        <!-- K-에듀파인 다수 품목 품의 엑셀업로드용 CSV 생성기 (FAQ Q13) -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">K-에듀파인 품의 [엑셀업로드]용 표준 품목표 CSV 생성기 (FAQ Q13)</h2>
-              <div class="card-subtitle">학습준비물·교구 품목이 많을 때 단가×수량을 자동 합산하고 한글 깨짐 없는 엑셀(UTF-8 BOM CSV)로 내려받습니다.</div>
+        <div id="budgetCalcPumuiPane" data-tool-panel-group="budget-calc" hidden>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">K-에듀파인 품의 [엑셀업로드] CSV 생성기</h2>
+                <div class="card-subtitle">단가×수량을 자동 합산하고 한글 깨짐 없는 CSV 파일로 내려받습니다.</div>
+              </div>
+              <div class="row-wrap">
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="addPumuiItemRow">+ 행 추가</button>
+                <button type="button" class="btn btn-sm btn-primary" data-on-click="exportPumuiCsv">CSV 다운로드</button>
+              </div>
             </div>
-            <div class="row-wrap">
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="addPumuiItemRow">+ 품목 행 추가</button>
-              <button type="button" class="btn btn-sm btn-success" data-on-click="exportPumuiCsv">엑셀(CSV) 다운로드</button>
-            </div>
-          </div>
 
-          <details class="bulk-paste-box mb-1">
-            <summary>엑셀 · 장바구니 여러 줄 한 번에 붙여넣기 (탭·쉼표 자동 인식) ▾</summary>
-            <p class="text-xs text-secondary mt-1 mb-1">엑셀이나 한글 표에서 <code>품명 · 규격 · 단위 · 수량 · 예상단가</code> 순으로 여러 줄을 복사해 붙여넣으면 한 번에 행이 추가됩니다. (3열이면 <code>품명 · 수량 · 단가</code>로 자동 인식)</p>
-            <textarea id="pumuiBulkInput" aria-label="품의 품목 여러 줄 붙여넣기" class="form-textarea" style="min-height:84px;" placeholder="예:&#10;도화지(8절)&#9;100매/묶음&#9;묶음&#9;10&#9;4500&#10;목공풀&#9;205g&#9;개&#9;25&#9;1800"></textarea>
-            <div class="row-wrap mt-1">
-              <button type="button" class="btn btn-sm btn-primary" data-on-click="importPumuiBulk">품목 일괄 추가</button>
-            </div>
-          </details>
+            <details class="bulk-paste-box mb-1">
+              <summary>엑셀 · 장바구니 여러 줄 한 번에 붙여넣기 ▾</summary>
+              <p class="text-xs text-secondary mt-1 mb-1"><code>품명 · 규격 · 단위 · 수량 · 예상단가</code>(또는 <code>품명 · 수량 · 단가</code>) 순으로 여러 줄을 붙여넣으세요.</p>
+              <textarea id="pumuiBulkInput" aria-label="품의 품목 여러 줄 붙여넣기" class="form-textarea" style="min-height:84px;" placeholder="예:&#10;도화지(8절)&#9;100매/묶음&#9;묶음&#9;10&#9;4500&#10;목공풀&#9;205g&#9;개&#9;25&#9;1800"></textarea>
+              <div class="row-wrap mt-1">
+                <button type="button" class="btn btn-sm btn-primary" data-on-click="importPumuiBulk">품목 일괄 추가</button>
+              </div>
+            </details>
 
-          <div class="table-wrap mb-1">
-            <table class="data-table responsive-stack-table">
-              <thead>
-                <tr>
-                  <th>품명</th>
-                  <th>규격</th>
-                  <th>단위</th>
-                  <th>수량</th>
-                  <th>예상단가(원)</th>
-                  <th>예상금액(원)</th>
-                  <th>삭제</th>
-                </tr>
-              </thead>
-              <tbody id="pumuiCsvTableBody"></tbody>
-            </table>
-          </div>
-          <div class="row-between">
-            <span class="text-xs text-muted">Tip: 내려받은 CSV를 엑셀에서 열어 K-에듀파인 [품의등록 > 서식다운로드] 양식에 그대로 복사·붙여넣기 하세요.</span>
-            <strong id="pumuiCsvTotalDisplay" class="tabular-nums text-brand">총 품의 예상액: 0원</strong>
+            <div class="table-wrap mb-1">
+              <table class="data-table responsive-stack-table">
+                <thead>
+                  <tr>
+                    <th>품명</th>
+                    <th>규격</th>
+                    <th>단위</th>
+                    <th>수량</th>
+                    <th>예상단가(원)</th>
+                    <th>예상금액(원)</th>
+                    <th>삭제</th>
+                  </tr>
+                </thead>
+                <tbody id="pumuiCsvTableBody"></tbody>
+              </table>
+            </div>
+            <div class="row-between">
+              <span class="text-xs text-muted">K-에듀파인 [품의등록 &gt; 서식다운로드] 양식에 그대로 붙여넣으세요.</span>
+              <strong id="pumuiCsvTotalDisplay" class="tabular-nums text-brand">총 품의 예상액: 0원</strong>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Sub 3-3 (NEW v3.0): 공무원 국내 출장 여비 계산기 & 물품·용역 계약 방법 판별기 -->
+      <!-- Sub 3-3: 출장 여비 · 수의계약 판별기 (1화면 1도구) -->
       <div id="budget-sub-tools" class="sub-panel">
-        <div class="grid-2">
-          <!-- 좌측: 공무원 국내 출장 여비 자동 계산기 -->
+        <div class="tool-switcher mb-2" role="tablist" aria-label="여비·계약 도구 선택">
+          <button type="button" class="tool-switch-btn active" role="tab" aria-selected="true" data-tool-group="budget-tools" data-tool-pane="budgetToolsTravelPane" data-on-click="switchToolPane" data-args='["budget-tools", "budgetToolsTravelPane"]'>출장 여비 계산기</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="budget-tools" data-tool-pane="budgetToolsContractPane" data-on-click="switchToolPane" data-args='["budget-tools", "budgetToolsContractPane"]'>수의계약 방법 판별</button>
+        </div>
+
+        <div id="budgetToolsTravelPane" data-tool-panel-group="budget-tools" class="single-tool-wrap">
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">공무원 국내 출장 여비 자동 계산기</h2>
-                <div class="card-subtitle">공무원 여비 규정 현행 기준(관내 1만/2만 · 관외 일비 2.5만·식비 2.5만·숙박비 상한 · 공용차량 감액)</div>
+                <h2 class="card-title">공무원 국내 출장 여비 계산기</h2>
+                <div class="card-subtitle">관내(1만/2만)·관외(일비·식비·숙박 상한)·공용차량 감액 자동 산출</div>
               </div>
-              <span class="badge badge-blue">여비 (B10-01)</span>
             </div>
 
             <div class="grid-2">
@@ -898,18 +921,18 @@
 
             <div class="row-wrap">
               <button type="button" class="btn btn-primary" data-on-click="copyTravelFormula">여비 산출식 복사</button>
-              <button type="button" class="btn btn-outline" data-on-click="sendTravelToBuilder">기안문 예산란 반영 →</button>
+              <button type="button" class="btn btn-secondary" data-on-click="sendTravelToBuilder">기안문 예산란 반영</button>
             </div>
           </div>
+        </div>
 
-          <!-- 우측: 물품·용역·공사 계약 방법(수의/S2B/G2B) 판별기 -->
+        <div id="budgetToolsContractPane" data-tool-panel-group="budget-tools" class="single-tool-wrap" hidden>
           <div class="card">
             <div class="card-header">
               <div>
                 <h2 class="card-title">물품 · 용역 · 공사 계약 방법 판별기</h2>
-                <div class="card-subtitle">지방계약법 시행령 제25·30조 기준 추정가격 환산 및 필수 첨부서류 자동 체크리스트</div>
+                <div class="card-subtitle">추정가격 자동 환산 및 1인 수의·S2B·입찰 필수 서류 체크리스트</div>
               </div>
-              <span class="badge badge-amber">사전 품의 필수</span>
             </div>
 
             <div class="grid-2">
@@ -939,7 +962,7 @@
 
             <label class="check-item mb-1" style="margin-bottom:0.85rem;">
               <input type="checkbox" id="contractPreferredCheck" />
-              <span class="text-sm"><strong>여성·장애인·사회적기업·중증장애인생산품 등 우대기업</strong> (물품·용역 1인 수의 한도 5천만 원 특례)</span>
+              <span class="text-sm"><strong>여성·장애인·사회적기업 등 우대기업</strong> (물품·용역 1인 수의 5천만 원 특례)</span>
             </label>
 
             <div id="contractResultBox" class="stack-sm tabular-nums"></div>
@@ -947,172 +970,183 @@
         </div>
       </div>
 
-      <!-- Sub 3-3: 학급운영비 개산급 정산표 · 업무추진비 · 에듀파인 시뮬레이터 & 가이드 -->
+      <!-- Sub 3-4: 개산급 정산 · 에듀파인 시뮬 · 학급비·업추비 · 절차 안내 (1화면 1도구) -->
       <div id="budget-sub-guide" class="sub-panel">
-        <!-- 학급운영비 개산급 영수증 정산표 계산기 -->
-        <div class="card mb-2" id="settlementPrintZone">
-          <div id="settlementInteractiveWrap">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">학급운영비 개산급 영수증 정산서 계산기 (FAQ Q14~15)</h2>
-                <div class="card-subtitle">수령액과 카드·현금 영수증을 기록하면 잔액과 <strong>집행 완료 후 5일 이내 정산 마감일</strong>을 자동 산출하고 공식 A4 정산서로 인쇄합니다.</div>
-              </div>
-              <div class="row-wrap no-print">
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="addSettlementRow">+ 영수증 추가</button>
-                <button type="button" class="btn btn-sm btn-success" data-on-click="exportSettlementCsv">정산내역 CSV</button>
-                <button type="button" class="btn btn-sm btn-outline" data-on-click="printSettlementOfficial">공식 정산서 A4 인쇄</button>
-              </div>
-            </div>
-
-            <div class="grid-4 mb-1 no-print">
-              <div class="form-group">
-                <label class="form-label" for="settleReceived">개산급 수령액 (원)</label>
-                <input type="number" id="settleReceived" data-money class="form-input" value="640000" step="10000" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="settleEndDate">최종 집행 완료일</label>
-                <input type="date" id="settleEndDate" class="form-input" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="settleTeacher">임시출납원 (담임교사명)</label>
-                <input type="text" id="settleTeacher" class="form-input" placeholder="예: 김담임" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="settleClassName">학급명</label>
-                <input type="text" id="settleClassName" class="form-input" value="3학년 1반" />
-              </div>
-            </div>
-
-            <div id="settleSummaryBanner" class="callout callout-info mb-1"></div>
-
-            <details class="bulk-paste-box mb-1 no-print">
-              <summary>카드 내역 · 엑셀 여러 줄 한 번에 붙여넣기 (영수증 일괄 입력) ▾</summary>
-              <p class="text-xs text-secondary mt-1 mb-1">카드 사용내역이나 엑셀에서 <code>사용일자 · 업체명 · 증빙구분 · 사용내역 · 금액</code>(또는 <code>사용일자 · 업체명 · 사용내역 · 금액</code>) 순으로 붙여넣으세요.</p>
-              <textarea id="settleBulkInput" aria-label="개산급 영수증 내역 여러 줄 붙여넣기" class="form-textarea" style="min-height:84px;" placeholder="예:&#10;2027-04-12&#9;행복문구&#9;전산자료&#9;학급 게시판 꾸미기 용품&#9;38000&#10;2027.04.18&#9;우리마트&#9;현금영수증&#9;학급 다모임 간식&#9;42000"></textarea>
-              <div class="row-wrap mt-1">
-                <button type="button" class="btn btn-sm btn-primary" data-on-click="importSettlementBulk">영수증 일괄 추가</button>
-              </div>
-            </details>
-
-            <div class="table-wrap">
-              <table class="data-table responsive-stack-table">
-                <thead>
-                  <tr>
-                    <th>사용일자</th>
-                    <th>사용업체명</th>
-                    <th>증빙구분</th>
-                    <th>사용내역</th>
-                    <th>사용금액(원)</th>
-                    <th class="no-print">삭제</th>
-                  </tr>
-                </thead>
-                <tbody id="settlementTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- A4 인쇄 전용 공식 개산급 정산서 (입력창 없이 깔끔한 텍스트·날인란 출력) -->
-          <div id="settlementOfficialPrint"></div>
+        <div class="tool-switcher mb-2 no-print" role="tablist" aria-label="정산·에듀파인 도구 선택">
+          <button type="button" class="tool-switch-btn active" role="tab" aria-selected="true" data-tool-group="budget-guide" data-tool-pane="budgetGuideSettlePane" data-on-click="switchToolPane" data-args='["budget-guide", "budgetGuideSettlePane"]'>개산급 정산서</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="budget-guide" data-tool-pane="budgetGuideSimPane" data-on-click="switchToolPane" data-args='["budget-guide", "budgetGuideSimPane"]'>에듀파인 모의 체험</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="budget-guide" data-tool-pane="budgetGuideLimitPane" data-on-click="switchToolPane" data-args='["budget-guide", "budgetGuideLimitPane"]'>학급비·업추비 한도</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="budget-guide" data-tool-pane="budgetGuideFlowPane" data-on-click="switchToolPane" data-args='["budget-guide", "budgetGuideFlowPane"]'>지출·회수 절차</button>
         </div>
 
-        <!-- K-에듀파인 인터랙티브 모의 체험 시뮬레이터 2종 (v3.0: 품의 회수 + 개산급 정산 9단계) -->
-        <div class="card mb-2 hide-on-settlement-print">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">K-에듀파인 핵심 실무 클릭형 모의 체험 시뮬레이터 (2종)</h2>
-              <div class="card-subtitle">강의안 p.56~62 핵심 실습! 지출품의 회수·연계반송과 개산급 정산등록 9단계를 직접 눌러 익혀보세요.</div>
-            </div>
-            <div class="row-wrap">
-              <button type="button" id="simTabRecallBtn" class="btn btn-sm btn-primary" data-on-click="switchEdufineSim" data-args='["recall"]'>① 품의 회수 · 연계반송</button>
-              <button type="button" id="simTabSettleBtn" class="btn btn-sm btn-secondary" data-on-click="switchEdufineSim" data-args='["settle"]'>② 개산급 정산등록 9단계</button>
-              <button type="button" class="btn btn-sm btn-outline" data-on-click="resetActiveEdufineSim">현재 시뮬 초기화</button>
-            </div>
-          </div>
-          <div id="edufineRecallSim"></div>
-          <div id="edufineSettleSim" style="display:none;"></div>
-        </div>
+        <div id="budgetGuideSettlePane" data-tool-panel-group="budget-guide">
+          <!-- 학급운영비 개산급 영수증 정산표 계산기 -->
+          <div class="card" id="settlementPrintZone">
+            <div id="settlementInteractiveWrap">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">학급운영비 개산급 영수증 정산서</h2>
+                  <div class="card-subtitle">잔액과 집행 완료 후 5일 이내 마감일을 자동 계산하고 공식 A4 정산서로 인쇄합니다.</div>
+                </div>
+                <div class="row-wrap no-print">
+                  <button type="button" class="btn btn-sm btn-primary" data-on-click="printSettlementOfficial">정산서 A4 인쇄</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-on-click="addSettlementRow">+ 영수증</button>
+                  <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportSettlementCsv">CSV</button>
+                </div>
+              </div>
 
-        <div class="grid-2 mb-2 hide-on-settlement-print">
-          <!-- 학급운영비 최저 편성 기준 계산기 -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">학급운영비 최저 편성 기준 계산기</h2>
-                <div class="card-subtitle">학급당 최저 50만 원 + 학생당 최저 14,000원 (특수학급·병설유 포함)</div>
+              <div class="grid-4 mb-1 no-print">
+                <div class="form-group">
+                  <label class="form-label" for="settleReceived">개산급 수령액 (원)</label>
+                  <input type="number" id="settleReceived" data-money class="form-input" value="640000" step="10000" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="settleEndDate">최종 집행 완료일</label>
+                  <input type="date" id="settleEndDate" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="settleTeacher">임시출납원 (담임교사명)</label>
+                  <input type="text" id="settleTeacher" class="form-input" placeholder="예: 김담임" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="settleClassName">학급명</label>
+                  <input type="text" id="settleClassName" class="form-input" value="3학년 1반" />
+                </div>
               </div>
-              <span class="badge badge-green">FAQ Q14</span>
-            </div>
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label" for="classOpClasses">학급 수</label>
-                <input type="number" id="classOpClasses" class="form-input" value="1" min="1" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="classOpStudents">학생 수 (명)</label>
-                <input type="number" id="classOpStudents" class="form-input" value="20" min="1" />
-              </div>
-            </div>
-            <div id="classOpResultBox" class="surface-box"></div>
-          </div>
 
-          <!-- 업무추진비 & 경조사비 한도 체커 -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">업무추진비 (간담회·경조사비) 한도 계산기</h2>
-                <div class="card-subtitle">간담회 1인당 40,000원 · 경조사비 축·조의금 5만 / 화환 10만</div>
+              <div id="settleSummaryBanner" class="callout callout-info mb-1"></div>
+
+              <details class="bulk-paste-box mb-1 no-print">
+                <summary>카드 내역 · 엑셀 여러 줄 한 번에 붙여넣기 ▾</summary>
+                <p class="text-xs text-secondary mt-1 mb-1"><code>사용일자 · 업체명 · 증빙구분 · 사용내역 · 금액</code>(또는 <code>사용일자 · 업체명 · 사용내역 · 금액</code>) 순으로 붙여넣으세요.</p>
+                <textarea id="settleBulkInput" aria-label="개산급 영수증 내역 여러 줄 붙여넣기" class="form-textarea" style="min-height:84px;" placeholder="예:&#10;2027-04-12&#9;행복문구&#9;전산자료&#9;학급 게시판 꾸미기 용품&#9;38000&#10;2027.04.18&#9;우리마트&#9;현금영수증&#9;학급 다모임 간식&#9;42000"></textarea>
+                <div class="row-wrap mt-1">
+                  <button type="button" class="btn btn-sm btn-primary" data-on-click="importSettlementBulk">영수증 일괄 추가</button>
+                </div>
+              </details>
+
+              <div class="table-wrap">
+                <table class="data-table responsive-stack-table">
+                  <thead>
+                    <tr>
+                      <th>사용일자</th>
+                      <th>사용업체명</th>
+                      <th>증빙구분</th>
+                      <th>사용내역</th>
+                      <th>사용금액(원)</th>
+                      <th class="no-print">삭제</th>
+                    </tr>
+                  </thead>
+                  <tbody id="settlementTableBody"></tbody>
+                </table>
               </div>
-              <span class="badge badge-amber">카드 사용 원칙</span>
             </div>
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label" for="promoPeople">간담회·협의회 참석 인원(명)</label>
-                <input type="number" id="promoPeople" class="form-input" value="6" min="1" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="promoTotal">집행 예정 총액(원)</label>
-                <input type="number" id="promoTotal" data-money class="form-input" value="200000" step="10000" />
-              </div>
-            </div>
-            <div id="promoResultBox" class="surface-box"></div>
+
+            <!-- A4 인쇄 전용 공식 개산급 정산서 -->
+            <div id="settlementOfficialPrint"></div>
           </div>
         </div>
 
-        <!-- K-에듀파인 실무 스텝퍼 3종 -->
-        <div class="grid-3 hide-on-settlement-print">
-          <div class="card">
+        <div id="budgetGuideSimPane" data-tool-panel-group="budget-guide" hidden>
+          <div class="card hide-on-settlement-print">
             <div class="card-header">
-              <h2 class="card-title">1. 지출의 4단계 흐름 (p.54)</h2>
+              <div>
+                <h2 class="card-title">K-에듀파인 클릭형 모의 체험 (2종)</h2>
+                <div class="card-subtitle">품의 회수·연계반송과 개산급 정산등록 9단계를 직접 눌러 익혀보세요.</div>
+              </div>
+              <div class="row-wrap">
+                <button type="button" id="simTabRecallBtn" class="btn btn-sm btn-primary" data-on-click="switchEdufineSim" data-args='["recall"]'>① 품의 회수</button>
+                <button type="button" id="simTabSettleBtn" class="btn btn-sm btn-secondary" data-on-click="switchEdufineSim" data-args='["settle"]'>② 개산급 정산 9단계</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-on-click="resetActiveEdufineSim">초기화</button>
+              </div>
             </div>
-            <div class="stack-sm text-sm">
-              <div class="surface-box"><strong>① 지출품의 (기안자)</strong><br/>세출예산 집행 의사 결정 (<strong>사전 품의 원칙</strong>: 행사·구매일 이전 날짜)</div>
-              <div class="surface-box"><strong>② 지출원인행위 (학교장 최종 결재)</strong><br/>품의 완료 후 지출의 원인이 되는 <strong>계약 행위</strong></div>
-              <div class="surface-box"><strong>③ 지출결의 (출납원/행정실장)</strong><br/>청구 정당성 및 검사·검수 확인 후 지급명령 결정</div>
-              <div class="surface-box"><strong>④ 지출 (금융기관 이체)</strong><br/>확정된 채무 이행을 위해 채주에게 현금 지급 완료</div>
+            <div id="edufineRecallSim"></div>
+            <div id="edufineSettleSim" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div id="budgetGuideLimitPane" data-tool-panel-group="budget-guide" hidden>
+          <div class="grid-2 hide-on-settlement-print">
+            <!-- 학급운영비 최저 편성 기준 계산기 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">학급운영비 최저 편성 기준 계산기</h2>
+                  <div class="card-subtitle">학급당 최저 50만 원 + 학생당 최저 14,000원</div>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="classOpClasses">학급 수</label>
+                  <input type="number" id="classOpClasses" class="form-input" value="1" min="1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="classOpStudents">학생 수 (명)</label>
+                  <input type="number" id="classOpStudents" class="form-input" value="20" min="1" />
+                </div>
+              </div>
+              <div id="classOpResultBox" class="surface-box"></div>
+            </div>
+
+            <!-- 업무추진비 & 경조사비 한도 체커 -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">업무추진비 (간담회·경조사비) 한도 계산기</h2>
+                  <div class="card-subtitle">간담회 1인당 4만 원 · 경조사비 축·조의금 5만 / 화환 10만</div>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="promoPeople">참석 인원(명)</label>
+                  <input type="number" id="promoPeople" class="form-input" value="6" min="1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="promoTotal">집행 예정 총액(원)</label>
+                  <input type="number" id="promoTotal" data-money class="form-input" value="200000" step="10000" />
+                </div>
+              </div>
+              <div id="promoResultBox" class="surface-box"></div>
             </div>
           </div>
+        </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">2. 결재 중 지출품의 회수·수정 (p.56~57)</h2>
+        <div id="budgetGuideFlowPane" data-tool-panel-group="budget-guide" hidden>
+          <div class="grid-3 hide-on-settlement-print">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">1. 지출의 4단계 흐름 (p.54)</h2>
+              </div>
+              <div class="stack-sm text-sm">
+                <div class="surface-box"><strong>① 지출품의 (기안자)</strong><br/>세출예산 집행 의사 결정 (<strong>사전 품의 원칙</strong>: 행사·구매일 이전 날짜)</div>
+                <div class="surface-box"><strong>② 지출원인행위 (학교장 최종 결재)</strong><br/>품의 완료 후 지출의 원인이 되는 <strong>계약 행위</strong></div>
+                <div class="surface-box"><strong>③ 지출결의 (출납원/행정실장)</strong><br/>청구 정당성 및 검사·검수 확인 후 지급명령 결정</div>
+                <div class="surface-box"><strong>④ 지출 (금융기관 이체)</strong><br/>확정된 채무 이행을 위해 채주에게 현금 지급 완료</div>
+              </div>
             </div>
-            <div class="stack-sm text-sm">
-              <div class="callout callout-warn"><strong>핵심 주의</strong>: K-에듀파인과 업무관리가 연계되므로 반드시 <strong>업무관리</strong>에서 [회수] 후 <strong>[삭제/연계반송]</strong>까지 눌러야 합니다!</div>
-              <div class="surface-box"><strong>Step 1. 업무관리 > 문서진행 [회수]</strong><br/><code>업무관리 > 문서관리 > 결재 > 문서진행</code> → 문서 체크 → <strong>[회수]</strong> 및 회수의견 기재</div>
-              <div class="surface-box"><strong>Step 2. [삭제/연계반송] 클릭</strong><br/>진행상태 <code>'회수'</code> 확인 → 다시 체크 후 <strong>[삭제/연계반송]</strong> 클릭</div>
-              <div class="surface-box"><strong>Step 3. 품의목록에서 수정</strong><br/><code>학교회계 > 사업관리 > 품의목록</code>에서 저장 상태인 품의 수정 후 재결재 요청</div>
-            </div>
-          </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">3. 개산급 정산등록 9단계 (p.60~62)</h2>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">2. 결재 중 지출품의 회수·수정 (p.56~57)</h2>
+              </div>
+              <div class="stack-sm text-sm">
+                <div class="callout callout-warn"><strong>핵심 주의</strong>: K-에듀파인과 업무관리가 연계되므로 반드시 <strong>업무관리</strong>에서 [회수] 후 <strong>[삭제/연계반송]</strong>까지 눌러야 합니다!</div>
+                <div class="surface-box"><strong>Step 1. 업무관리 &gt; 문서진행 [회수]</strong><br/><code>업무관리 &gt; 문서관리 &gt; 결재 &gt; 문서진행</code> → 문서 체크 → <strong>[회수]</strong> 및 회수의견 기재</div>
+                <div class="surface-box"><strong>Step 2. [삭제/연계반송] 클릭</strong><br/>진행상태 <code>'회수'</code> 확인 → 다시 체크 후 <strong>[삭제/연계반송]</strong> 클릭</div>
+                <div class="surface-box"><strong>Step 3. 품의목록에서 수정</strong><br/><code>학교회계 &gt; 사업관리 &gt; 품의목록</code>에서 저장 상태인 품의 수정 후 재결재 요청</div>
+              </div>
             </div>
-            <div class="stack-sm text-sm">
-              <div class="surface-box"><strong>경로</strong>: <code>학교회계 > 사업관리 > 사업담당 > 품의/정산 > 개산급정산등록</code></div>
-              <div class="surface-box"><strong>①~③ 조회·선택</strong>: 수령일로 조회 후 진행상태 <strong>'미정산'</strong> 건 선택</div>
-              <div class="surface-box"><strong>④~⑥ 내역 입력</strong>: 정산일자 → <code>[행추가]</code> → 사용일자·업체명·금액·내역 입력<br/><strong class="text-brand">★ 카드 영수증 증빙구분은 '전산자료' 선택!</strong></div>
-              <div class="surface-box"><strong>⑦~⑨ 제출·출력</strong>: <code>[저장]</code> → <code>[정산서제출]</code> → <code>[출력]</code> 후 <strong>5일 이내</strong> 영수증과 함께 행정실 제출</div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">3. 개산급 정산등록 9단계 (p.60~62)</h2>
+              </div>
+              <div class="stack-sm text-sm">
+                <div class="surface-box"><strong>경로</strong>: <code>학교회계 &gt; 사업관리 &gt; 사업담당 &gt; 품의/정산 &gt; 개산급정산등록</code></div>
+                <div class="surface-box"><strong>①~③ 조회·선택</strong>: 수령일로 조회 후 진행상태 <strong>'미정산'</strong> 건 선택</div>
+                <div class="surface-box"><strong>④~⑥ 내역 입력</strong>: 정산일자 → <code>[행추가]</code> → 사용일자·업체명·금액·내역 입력<br/><strong class="text-brand">★ 카드 영수증 증빙구분은 '전산자료' 선택!</strong></div>
+                <div class="surface-box"><strong>⑦~⑨ 제출·출력</strong>: <code>[저장]</code> → <code>[정산서제출]</code> → <code>[출력]</code> 후 <strong>5일 이내</strong> 영수증과 함께 행정실 제출</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1130,215 +1164,192 @@
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="role-sub-ai"><span class="lbl-full">전남교육 AI & 개인정보 가드 프롬프트</span><span class="lbl-short" aria-hidden="true">AI 프롬프트</span></button>
       </div>
 
-      <!-- Sub 4-1: 8대 기능부장 한해살이 (복수 겸임 선택 + 월별 타임라인 + 커스텀 업무 + .ics) -->
+      <!-- Sub 4-1: 8대 기능부장 한해살이 (부서 선택 + 체크리스트가 바로 보이도록) -->
       <div id="role-sub-dept" class="sub-panel active">
-        <div class="card mb-2" style="background: var(--bg-tertiary);">
-          <div class="grid-3">
-            <div>
-              <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">법적 근거 및 조직의 '허리' (p.64)</div>
-              <div class="text-sm text-secondary">「초·중등교육법」 제19조 근거. 관리자·교사 의견을 <strong>상호 입장에서 재해석해 전달</strong>하는 중간 조율자.</div>
-            </div>
-            <div>
-              <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">이원적 리더십의 조화 (p.65)</div>
-              <div class="text-sm text-secondary"><strong>업무 부장(기능적 리더십)</strong>의 지침 전문성과 <strong>학년 부장(관계적 리더십)</strong>의 경청·화합 역량의 균형.</div>
-            </div>
-            <div>
-              <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">선제적 기획과 동료 보호 (p.67, 79)</div>
-              <div class="text-sm text-secondary">여유 있는 선제 기획과 민주적 협의, 민원·비난 발생 시 <strong>동료를 보호하는 방패 역할</strong> 수행.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 뷰 전환 & 겸임 부서 설정 바 -->
-        <div class="card mb-2">
+        <div class="card card-compact mb-2">
           <div class="row-between mb-1">
             <div class="row-wrap">
-              <button type="button" id="roleViewDeptBtn" class="btn btn-sm btn-primary" data-on-click="setRoleViewMode" data-args='["dept"]'>부서별 상세 보기</button>
-              <button type="button" id="roleViewMonthBtn" class="btn btn-sm btn-secondary" data-on-click="setRoleViewMode" data-args='["month"]'>이달의 할 일 (월별 통합 뷰)</button>
-              <button type="button" id="roleUncheckedFilterBtn" class="btn btn-sm btn-secondary" aria-pressed="false" data-on-click="toggleRoleUncheckedOnly">미완료만 보기</button>
+              <button type="button" id="roleViewDeptBtn" class="btn btn-sm btn-primary" data-on-click="setRoleViewMode" data-args='["dept"]'>부서별</button>
+              <button type="button" id="roleViewMonthBtn" class="btn btn-sm btn-secondary" data-on-click="setRoleViewMode" data-args='["month"]'>월별 할 일</button>
+              <button type="button" id="roleUncheckedFilterBtn" class="btn btn-sm btn-ghost" aria-pressed="false" data-on-click="toggleRoleUncheckedOnly">미완료만</button>
             </div>
             <div class="row-wrap">
-              <select id="icsYearSelect" aria-label="캘린더 내보내기 학년도" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.8rem;" title="캘린더 내보내기 학년도 선택">
+              <select id="icsYearSelect" aria-label="캘린더 내보내기 학년도" class="form-select w-auto" style="padding:0.32rem 0.6rem; font-size:0.78rem;">
                 <option value="2026">2026학년도</option>
                 <option value="2027" selected>2027학년도</option>
               </select>
-              <button type="button" class="btn btn-sm btn-outline" data-on-click="exportRoleIcs">구글·네이버 캘린더(.ics) 내보내기</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportRoleIcs">캘린더(.ics)</button>
             </div>
           </div>
 
-          <!-- 내 담당 부서(복수 겸임 가능) 선택 바 -->
-          <div class="mb-1">
-            <div class="text-xs text-muted" style="margin-bottom:0.4rem;">
-              <strong style="color:var(--text-primary);">부서 열람 및 내 담당 부서(★) 관리</strong> (부서를 눌러 살펴보고, 담당 부서는 아래 카드의 ★ 버튼으로 고정하세요)
-            </div>
-            <div id="deptSelectorBar" class="row-wrap"></div>
-          </div>
+          <div id="deptSelectorBar" class="row-wrap"></div>
 
           <!-- 월별 필터 바 (월별 뷰에서 활성화) -->
-          <div id="monthFilterWrap" style="display:none; padding-top:0.75rem; border-top:1px solid var(--border-color);">
-            <div class="text-xs text-muted" style="margin-bottom:0.4rem;">조회할 월 선택:</div>
+          <div id="monthFilterWrap" style="display:none; padding-top:0.75rem; margin-top:0.75rem; border-top:1px solid var(--border-color);">
             <div id="monthFilterBar" class="month-bar"></div>
-          </div>
-        </div>
-
-        <!-- 나만의 학교 특색 업무 추가 바 -->
-        <div class="card card-compact mb-2">
-          <div class="row-wrap">
-            <select id="customTaskDept" aria-label="추가할 업무의 부서" class="form-select" style="width:170px;"></select>
-            <select id="customTaskMonth" aria-label="추가할 업무의 월" class="form-select" style="width:105px;">
-              <option value="3">3월</option><option value="4">4월</option><option value="5">5월</option>
-              <option value="6">6월</option><option value="7">7월</option><option value="8">8월</option>
-              <option value="9">9월</option><option value="10">10월</option><option value="11">11월</option>
-              <option value="12">12월</option><option value="1">1월</option><option value="2">2월</option>
-            </select>
-            <input type="text" id="customTaskTitle" aria-label="추가할 업무 내용" class="form-input flex-1" style="min-width:190px;" placeholder="우리 학교 특색 업무 또는 마감 메모 추가 (예: 5월 학부모 공개수업 가정통신문 발송)" />
-            <button type="button" class="btn btn-primary btn-sm" data-on-click="addCustomRoleTask">+ 내 업무 추가</button>
           </div>
         </div>
 
         <!-- 선택된 부서 또는 월별 통합 체크리스트 -->
         <div id="deptDetailContainer"></div>
+
+        <!-- 나만의 학교 업무 추가 (누를 때만 펼침) -->
+        <details id="customTaskDetails" class="inline-disclosure mt-2">
+          <summary>+ 우리 학교 특색 업무 직접 추가 ▾</summary>
+          <div class="card card-compact mt-1">
+            <div class="row-wrap">
+              <select id="customTaskDept" aria-label="추가할 업무의 부서" class="form-select" style="width:170px;"></select>
+              <select id="customTaskMonth" aria-label="추가할 업무의 월" class="form-select" style="width:105px;">
+                <option value="3">3월</option><option value="4">4월</option><option value="5">5월</option>
+                <option value="6">6월</option><option value="7">7월</option><option value="8">8월</option>
+                <option value="9">9월</option><option value="10">10월</option><option value="11">11월</option>
+                <option value="12">12월</option><option value="1">1월</option><option value="2">2월</option>
+              </select>
+              <input type="text" id="customTaskTitle" aria-label="추가할 업무 내용" class="form-input flex-1" style="min-width:190px;" placeholder="예: 5월 학부모 공개수업 가정통신문 발송" />
+              <button type="button" class="btn btn-primary btn-sm" data-on-click="addCustomRoleTask">추가</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 보직교사 법적 근거·리더십 참고 -->
+        <details class="home-accordion mt-2">
+          <summary>
+            <span class="home-accordion-title">보직교사 법적 근거 · 이원적 리더십 · 동료 보호 (p.64~79)</span>
+            <span class="home-accordion-meta">참고 보기</span>
+          </summary>
+          <div class="home-accordion-body">
+            <div class="grid-3">
+              <div>
+                <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">법적 근거 및 조직의 '허리' (p.64)</div>
+                <div class="text-sm text-secondary">「초·중등교육법」 제19조 근거. 관리자·교사 의견을 <strong>상호 입장에서 재해석해 전달</strong>하는 중간 조율자.</div>
+              </div>
+              <div>
+                <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">이원적 리더십의 조화 (p.65)</div>
+                <div class="text-sm text-secondary"><strong>업무 부장(기능적 리더십)</strong>의 지침 전문성과 <strong>학년 부장(관계적 리더십)</strong>의 경청·화합 역량의 균형.</div>
+              </div>
+              <div>
+                <div class="fw-800 text-brand" style="margin-bottom:0.2rem;">선제적 기획과 동료 보호 (p.67, 79)</div>
+                <div class="text-sm text-secondary">여유 있는 선제 기획과 민주적 협의, 민원·비난 발생 시 <strong>동료를 보호하는 방패 역할</strong> 수행.</div>
+              </div>
+            </div>
+          </div>
+        </details>
         <div class="mt-1" data-basis="roleTasks"></div>
       </div>
 
-      <!-- Sub 4-2: 업무DB, 문서등록대장, 협업 도구 4종 -->
+      <!-- Sub 4-2: 연수 단골 주제 · 협업 도구 (1화면 1도구) -->
       <div id="role-sub-tools" class="sub-panel">
-        <div class="card mb-2" id="policyTopicsCard">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">연수 단골 주제: 최근 바뀐 제도와 꼭 볼 공식 자료</h2>
-              <div class="card-subtitle">교권·학교폭력·체험학습 안전·아동학대 신고·생활기록부·복무 · <span class="badge badge-gray">보강</span> 강의안 밖 내용이라 요점과 확인할 곳만 담았습니다. 판단은 최신 공식 자료로 하세요.</div>
-            </div>
-          </div>
-          <div id="policyTopicsGrid" class="grid-3" data-mobile-collapse="2"></div>
+        <div class="tool-switcher mb-2" role="tablist" aria-label="협업·참고 도구 선택">
+          <button type="button" class="tool-switch-btn active" role="tab" aria-selected="true" data-tool-group="role-tools" data-tool-pane="roleToolsPolicyPane" data-on-click="switchToolPane" data-args='["role-tools", "roleToolsPolicyPane"]'>연수 단골 주제 (6)</button>
+          <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="role-tools" data-tool-pane="roleToolsGuidePane" data-on-click="switchToolPane" data-args='["role-tools", "roleToolsGuidePane"]'>업무DB · 문서대장 · 협업 도구</button>
         </div>
-        <div class="grid-2 mb-2">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">전남교육청 업무DB (T-닥터) 활용법 (p.20~24)</h2>
-                <div class="card-subtitle">업무포털 > 상단 [업무DB] > [학교업무] > [T-닥터(초등)]</div>
-              </div>
-              <span class="badge badge-blue">정책기획과 매뉴얼</span>
-            </div>
-            <div class="stack-sm text-sm">
-              <p>• <strong>T-닥터 서비스</strong>: 교무, 연구, 인성, 안전, 돌봄, 방과후, 정보, 과학, 체육 등 부서별 1년 업무 절차와 흐름을 도해로 한눈에 파악합니다.</p>
-              <p>• <strong>기존자료 메뉴</strong>: <code>업무DB > 기존자료 > 초등 > 교무일반</code>에서 연도별 매뉴얼 및 서식(HWP)을 내려받습니다.</p>
-              <div class="callout callout-info">
-                <strong>외부(가정)에서 EVPN 접속이 불가할 때 꿀팁 (p.24)</strong><br/>
-                일반 포털에서 검색 가능한 타 시도교육청 자료실(예: <strong>경상북도교육청 학교지원종합자료실</strong>)을 활용하면 초등 교무학사 연간 흐름과 예시 기안문을 즉시 참고할 수 있습니다.
-              </div>
-            </div>
-          </div>
 
-          <div class="card">
+        <div id="roleToolsPolicyPane" data-tool-panel-group="role-tools">
+          <div class="card" id="policyTopicsCard">
             <div class="card-header">
               <div>
-                <h2 class="card-title">문서등록대장 200% 활용법 (p.25~27)</h2>
-                <div class="card-subtitle">전임자 업무 파악 · 비전자문서등록 · 보안공유</div>
+                <h2 class="card-title">연수 단골 주제: 최근 바뀐 제도와 공식 자료</h2>
+                <div class="card-subtitle">교권·학교폭력·체험학습 안전·아동학대 신고·생활기록부·복무 · 최종 판단은 최신 공식 자료로 확인하세요.</div>
               </div>
-              <span class="badge badge-green">날짜만 바꾸기 지양</span>
             </div>
-            <div class="stack-sm text-sm">
-              <div><strong>1) 2~3월 전임자 업무 흐름 파악</strong>: <code>기안(접수)자</code>에 전임자 성함 + <code>등록일자</code>를 전년도 1년으로 검색하되, 당해 연도 변경 지침을 반영하고 <strong>날짜만 바꾸어 기안하는 것은 지양</strong>합니다.</div>
-              <div><strong>2) 비전자문서등록</strong>: 내부결재 시 시스템에 직접 첨부할 수 없는 대용량 오디오·비디오류 등을 공식 보존할 때 활용합니다.</div>
-              <div><strong>3) 보안공유</strong>: 기존 공문이 '부분공개·비공개'로 열람 불가할 때, 문서등록대장 권한 보유자(교무행정사 등)에게 <strong>보안공유</strong>를 요청해 열람합니다.</div>
-            </div>
+            <div id="policyTopicsGrid" class="grid-3" data-mobile-collapse="2"></div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">조직 내 소통과 협업을 돕는 디지털 도구 4종 실무 Tip (p.80~89)</h2>
-              <div class="card-subtitle">구글 스프레드시트 · JNE 메신저 · 네이버 폼 · 구글 폼</div>
+        <div id="roleToolsGuidePane" data-tool-panel-group="role-tools" hidden>
+          <div class="grid-2 mb-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">전남교육청 업무DB (T-닥터) 활용법 (p.20~24)</h2>
+                  <div class="card-subtitle">업무포털 &gt; 상단 [업무DB] &gt; [학교업무] &gt; [T-닥터(초등)]</div>
+                </div>
+              </div>
+              <div class="stack-sm text-sm">
+                <p>• <strong>T-닥터 서비스</strong>: 교무, 연구, 인성, 안전, 돌봄, 방과후, 정보, 과학, 체육 등 부서별 1년 업무 절차와 흐름을 도해로 한눈에 파악합니다.</p>
+                <p>• <strong>기존자료 메뉴</strong>: <code>업무DB &gt; 기존자료 &gt; 초등 &gt; 교무일반</code>에서 연도별 매뉴얼 및 서식(HWP)을 내려받습니다.</p>
+                <div class="callout callout-info">
+                  <strong>외부(가정)에서 EVPN 접속이 불가할 때 꿀팁 (p.24)</strong><br/>
+                  일반 포털에서 검색 가능한 타 시도교육청 자료실(예: <strong>경상북도교육청 학교지원종합자료실</strong>)을 활용하면 초등 교무학사 연간 흐름과 예시 기안문을 즉시 참고할 수 있습니다.
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">문서등록대장 200% 활용법 (p.25~27)</h2>
+                  <div class="card-subtitle">전임자 업무 파악 · 비전자문서등록 · 보안공유</div>
+                </div>
+              </div>
+              <div class="stack-sm text-sm">
+                <div><strong>1) 2~3월 전임자 업무 흐름 파악</strong>: <code>기안(접수)자</code>에 전임자 성함 + <code>등록일자</code>를 전년도 1년으로 검색하되, 당해 연도 변경 지침을 반영하고 <strong>날짜만 바꾸어 기안하는 것은 지양</strong>합니다.</div>
+                <div><strong>2) 비전자문서등록</strong>: 내부결재 시 시스템에 직접 첨부할 수 없는 대용량 오디오·비디오류 등을 공식 보존할 때 활용합니다.</div>
+                <div><strong>3) 보안공유</strong>: 기존 공문이 '부분공개·비공개'로 열람 불가할 때, 문서등록대장 권한 보유자(교무행정사 등)에게 <strong>보안공유</strong>를 요청해 열람합니다.</div>
+              </div>
             </div>
           </div>
-          <div class="grid-2">
-            <div class="surface-box">
-              <div class="mb-1 fw-800">1. 구글 스프레드시트 (주간교육활동 · 자료 수합)</div>
-              <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
-                <li><strong>원본 보호</strong>: 반드시 <code>[파일] - [사본 만들기]</code> 후 작업</li>
-                <li><strong>공유 설정</strong>: <code>링크가 있는 모든 사용자</code> + 역할을 <strong>'편집자'</strong>로 변경 후 배포</li>
-                <li><strong>1분 의견 수합</strong>: <code>[삽입] - [드롭다운]</code>(동의/비동의) 및 <code>[체크박스]</code> 활용</li>
-              </ul>
-            </div>
 
-            <div class="surface-box">
-              <div class="mb-1 fw-800">2. JNE 메신저 (통합보관함 · 파일박스 · 관리자 기능)</div>
-              <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
-                <li><strong>통합보관함 검색</strong>: PC 쪽지 저장 후 제목·보낸사람·본문·첨부파일명 즉시 검색</li>
-                <li><strong>대용량 전송 한도</strong>: 일반 쪽지 첨부 <strong>최대 500MB</strong> / <strong>파일박스</strong> 전교 공유 <strong>최대 5GB</strong></li>
-                <li><strong>학교 관리자 기능</strong>: 전체 공지, 기관 일정(달력 <strong>보라색</strong>), 관리자 쪽지(수신함 <strong>파란색</strong>), 외부 사용자 및 <strong>겸직(<code>+</code>)</strong> 처리</li>
-              </ul>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">소통·협업 디지털 도구 4종 실무 Tip (p.80~89)</h2>
+                <div class="card-subtitle">구글 스프레드시트 · JNE 메신저 · 네이버 폼 · 구글 폼</div>
+              </div>
             </div>
+            <div class="grid-2">
+              <div class="surface-box">
+                <div class="mb-1 fw-800">1. 구글 스프레드시트 (주간교육활동 · 자료 수합)</div>
+                <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
+                  <li><strong>원본 보호</strong>: 반드시 <code>[파일] - [사본 만들기]</code> 후 작업</li>
+                  <li><strong>공유 설정</strong>: <code>링크가 있는 모든 사용자</code> + 역할을 <strong>'편집자'</strong>로 변경 후 배포</li>
+                  <li><strong>1분 의견 수합</strong>: <code>[삽입] - [드롭다운]</code>(동의/비동의) 및 <code>[체크박스]</code> 활용</li>
+                </ul>
+              </div>
 
-            <div class="surface-box">
-              <div class="mb-1 fw-800">3. 네이버 폼 (학생 · 학부모 설문 최적화)</div>
-              <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
-                <li>구글 설문 대비 학생·학부모 모바일 접근성이 높고 제작이 직관적</li>
-                <li>일정 잡기, 참석 여부 확인 등 맞춤형 템플릿 제공</li>
-                <li>응답 결과를 <strong>엑셀(Excel) 및 그래프</strong>로 즉시 다운로드</li>
-              </ul>
-            </div>
+              <div class="surface-box">
+                <div class="mb-1 fw-800">2. JNE 메신저 (통합보관함 · 파일박스 · 관리자 기능)</div>
+                <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
+                  <li><strong>통합보관함 검색</strong>: PC 쪽지 저장 후 제목·보낸사람·본문·첨부파일명 즉시 검색</li>
+                  <li><strong>대용량 전송 한도</strong>: 일반 쪽지 첨부 <strong>최대 500MB</strong> / <strong>파일박스</strong> 전교 공유 <strong>최대 5GB</strong></li>
+                  <li><strong>학교 관리자 기능</strong>: 전체 공지, 기관 일정(달력 <strong>보라색</strong>), 관리자 쪽지(수신함 <strong>파란색</strong>), 외부 사용자 및 <strong>겸직(<code>+</code>)</strong> 처리</li>
+                </ul>
+              </div>
 
-            <div class="surface-box">
-              <div class="mb-1 fw-800">4. 구글 폼 (교원 협업 · 학교교육계획 설문)</div>
-              <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
-                <li>전임자·동료 설문지를 <code>[사본 만들기]</code>로 즉시 재활용</li>
-                <li>동학년·부서 교사를 <strong>공동 편집자</strong>로 초대해 문항 동시 제작</li>
-              </ul>
+              <div class="surface-box">
+                <div class="mb-1 fw-800">3. 네이버 폼 (학생 · 학부모 설문 최적화)</div>
+                <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
+                  <li>구글 설문 대비 학생·학부모 모바일 접근성이 높고 제작이 직관적</li>
+                  <li>일정 잡기, 참석 여부 확인 등 맞춤형 템플릿 제공</li>
+                  <li>응답 결과를 <strong>엑셀(Excel) 및 그래프</strong>로 즉시 다운로드</li>
+                </ul>
+              </div>
+
+              <div class="surface-box">
+                <div class="mb-1 fw-800">4. 구글 폼 (교원 협업 · 학교교육계획 설문)</div>
+                <ul style="padding-left:1.2rem;" class="stack-sm text-sm">
+                  <li>전임자·동료 설문지를 <code>[사본 만들기]</code>로 즉시 재활용</li>
+                  <li>동학년·부서 교사를 <strong>공동 편집자</strong>로 초대해 문항 동시 제작</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Sub 4-3: 전남교육 AI & 개인정보(PII) 가드 프롬프트 빌더 -->
+      <!-- Sub 4-3: AI 안전 프롬프트 생성기 (생성기 우선, 플랫폼 4종 비교는 접이식) -->
       <div id="role-sub-ai" class="sub-panel">
-        <div class="grid-2">
+        <div class="single-tool-wrap">
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">전남교육 AI 플랫폼 4종 완벽 비교 (p.29~37)</h2>
-                <div class="card-subtitle">업무 성격과 보안 수준에 따라 알맞은 AI 도구를 선택하세요.</div>
+                <h2 class="card-title">JneGPT 안전 프롬프트 생성기</h2>
+                <div class="card-subtitle">개인정보(주민번호·연락처·계좌·학생명)를 실시간 감지하고 1클릭 비식별화합니다.</div>
               </div>
-            </div>
-            <div class="stack-sm text-sm">
-              <div class="surface-box">
-                <span class="badge badge-blue">내부 규정·원문 확보</span> <strong>1. JNE 챗봇 (<code>https://chat.jne.kr</code>)</strong><br/>
-                업무포털 > 업무DB > JNE챗봇(EPKI). 업무DB 내부 문서만 기반으로 답변해 환각을 최소화하고 <strong>원문 PDF/HWP 다운로드 링크</strong>를 제공합니다.
-              </div>
-              <div class="surface-box">
-                <span class="badge badge-purple">에듀테크 SSO 포털</span> <strong>2. 전남 아이모두 & 전남메타스쿨</strong><br/>
-                단일 계정으로 클래스룸, 패들렛, 퀴즈앤, 미리캔버스, 캔바, 유레카, Gemini, NotebookLM, JneGPT 통합 이용.
-              </div>
-              <div class="surface-box">
-                <span class="badge badge-green">교무행정 전용 비서</span> <strong>3. JneGPT (전남메타스쿨 > 에듀테크 활용)</strong><br/>
-                최신 AI 무료 대화 및 <strong>전남교육 전용 업무비서</strong>(상담, 아동학대, 안전, 가정통신문, 공문기반 계획서, 교육법·인사실무, 생기부 멘토) 및 '나만의 비서 만들기' 지원.
-              </div>
-              <div class="surface-box">
-                <span class="badge badge-amber">내 문서 기반 무환각 분석</span> <strong>4. 구글 NotebookLM</strong><br/>
-                직접 업로드한 PDF·유튜브·웹 소스만 근거로 분석(학교생활규정 표준안 구버전 vs 신버전 대조에 최적).
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">JneGPT 안전 프롬프트 생성기 (개인정보 실시간 감지 가드 v3)</h2>
-                <div class="card-subtitle">주민번호·전화·이메일·계좌번호·차량번호·학반+학생 실명을 실시간 감지하고 1클릭 비식별화합니다.</div>
-              </div>
-              <span class="badge badge-red">PII Guard v3</span>
-            </div>
-
-            <div class="callout callout-danger mb-1 text-xs">
-              <strong>JneGPT 3대 절대 입력 금지 수칙 (활용 가이드 p.4, 9)</strong><br/>
-              1) 주민등록번호, 휴대폰 번호, 주소 등 개인식별정보 · 2) 학생·학부모 상담·건강 정보 · 3) 비공개 시험문제·회의록·공문서 (※ AI 답변은 반드시 '휴먼 체크'!)
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="aiTaskSelect">작성할 교직실무 문서 유형</label>
+              <label class="form-label" for="aiTaskSelect">문서 유형</label>
               <select id="aiTaskSelect" class="form-select">
                 <option value="plan">1. 학교 교육활동 업무 추진계획서 초안 (7대 목차 적용)</option>
                 <option value="letter">2. 학부모 대상 가정통신문 (쉬운 공공언어 적용)</option>
@@ -1349,7 +1360,7 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="aiKeywordsInput">핵심 주제 및 포함할 키워드 (개인정보 제외)</label>
+              <label class="form-label" for="aiKeywordsInput">핵심 주제 및 키워드 (개인정보 제외)</label>
               <input type="text" id="aiKeywordsInput" class="form-input" value="초등 3~6학년 대상 찾아가는 생태환경 플로깅 데이, 5월 20일, 우천 시 실내 업사이클링 활동 대체" />
               <div id="aiPiiAlertBox" style="display:none; margin-top:0.5rem;"></div>
             </div>
@@ -1360,10 +1371,26 @@
             </div>
 
             <div class="row-wrap">
-              <button type="button" class="btn btn-primary flex-1" data-on-click="copyAiPrompt">생성된 안전 프롬프트 복사하기</button>
-              <button type="button" class="btn btn-outline" data-on-click="openLinterForAiCheck">AI 초안 린터로 휴먼체크 →</button>
+              <button type="button" class="btn btn-primary" data-on-click="copyAiPrompt">프롬프트 복사</button>
+              <button type="button" class="btn btn-secondary" data-on-click="openLinterForAiCheck">AI 초안 린터 점검</button>
             </div>
           </div>
+
+          <details class="home-accordion mt-2">
+            <summary>
+              <span class="home-accordion-title">전남교육 AI 플랫폼 4종 비교 & 입력 금지 수칙 (p.29~37)</span>
+              <span class="home-accordion-meta">참고 보기</span>
+            </summary>
+            <div class="home-accordion-body stack-sm text-sm">
+              <div class="callout callout-danger text-xs">
+                <strong>JneGPT 3대 입력 금지 수칙</strong>: 1) 주민번호·전화·주소 등 개인식별정보 · 2) 학생·학부모 상담·건강 정보 · 3) 비공개 시험문제·회의록·공문서 (AI 답변은 반드시 '휴먼 체크'!)
+              </div>
+              <div class="surface-box"><strong>1. JNE 챗봇 (<code>https://chat.jne.kr</code>)</strong> — 업무DB 내부 문서만 기반으로 답변하고 원문 PDF/HWP 다운로드 제공</div>
+              <div class="surface-box"><strong>2. 전남 아이모두 & 전남메타스쿨</strong> — 클래스룸·패들렛·캔바·Gemini·NotebookLM·JneGPT 통합 SSO 포털</div>
+              <div class="surface-box"><strong>3. JneGPT</strong> — 전남교육 전용 업무비서(상담·아동학대·안전·가정통신문·공문계획서·생기부) 지원</div>
+              <div class="surface-box"><strong>4. 구글 NotebookLM</strong> — 업로드한 PDF·웹 소스만 근거로 신·구 규정 비교 분석에 최적</div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -1687,57 +1714,68 @@
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="quiz-sub-faq"><span class="lbl-full">학교회계 FAQ 20문 20답 & 부록 사전</span><span class="lbl-short" aria-hidden="true">회계 FAQ</span></button>
       </div>
 
-      <!-- Sub 6-1: 마스터 퀴즈 (집중 모드 / 전체 모드 / 미응시 / 10문항 랜덤 / 오답 노트 / 정답 가리기 / 이수 리포트) -->
+      <!-- Sub 6-1: 마스터 퀴즈 (핵심 3버튼 + 옵션 접이식으로 문제에 집중) -->
       <div id="quiz-sub-play" class="sub-panel active">
         <div class="card mb-2" id="quizMainCard">
           <div class="card-header">
             <div>
-              <h2 class="card-title">2027 초등 1급 정교사 「교직실무」 종합 능력평가 (<span id="quizTotalCount">50</span>문항)</h2>
-              <div class="card-subtitle">키보드 <code>1~4</code> 선택 · <code>←/→</code> 문제 이동 지원 · 문항 번호 팔레트로 원하는 문제로 바로 이동합니다.</div>
+              <h2 class="card-title">교직실무 종합 능력평가 (<span id="quizTotalCount">50</span>문항)</h2>
+              <div class="card-subtitle">키보드 <code>1~4</code> 선택 · <code>←/→</code> 문제 이동</div>
             </div>
-            <div class="row-wrap">
-              <span id="quizScoreBadge" class="badge badge-blue" role="status" aria-live="polite">점수: 0 / 50</span>
-              <button type="button" id="quizPresenterToggleBtn" class="btn btn-sm btn-secondary" data-on-click="toggleQuizPresenterMode">정답 가리기: OFF</button>
-              <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["certificate"]'>이수 리포트 인쇄</button>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="resetQuiz">다시 풀기</button>
-            </div>
+            <span id="quizScoreBadge" class="badge badge-blue" role="status" aria-live="polite">점수: 0 / 50</span>
           </div>
 
-          <!-- 퀴즈 모드 & 필터 바 -->
-          <div class="row-between mb-2">
+          <!-- 핵심 3모드 + 영역 선택 1줄 -->
+          <div class="row-between mb-1">
             <div class="row-wrap">
-              <button type="button" id="quizModeFocusBtn" class="btn btn-sm btn-primary" data-on-click="setQuizMode" data-args='["focus"]'>집중 모드 (1문항씩)</button>
-              <button type="button" id="quizModeUnansweredBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["unanswered"]'>미응시만 (<span id="quizUnansweredCount">50</span>)</button>
+              <button type="button" id="quizModeFocusBtn" class="btn btn-sm btn-primary" data-on-click="setQuizMode" data-args='["focus"]'>순서대로</button>
               <button type="button" id="quizModeRandomBtn" class="btn btn-sm btn-secondary" data-on-click="startRandomQuiz" data-args='[10]'>10문항 랜덤</button>
-              <button type="button" id="quizModeAllBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["all"]'>전체 보기</button>
               <button type="button" id="quizModeWrongBtn" class="btn btn-sm btn-danger" data-on-click="setQuizMode" data-args='["wrong"]'>오답만 (<span id="quizWrongCount">0</span>)</button>
             </div>
-            <select id="quizCategoryFilter" aria-label="퀴즈 영역 선택" class="form-select w-auto">
+            <select id="quizCategoryFilter" aria-label="퀴즈 영역 선택" class="form-select w-auto" style="padding:0.35rem 0.65rem; font-size:0.84rem;">
               <option value="ALL">전체 영역</option>
               <option value="공문서">공문서 · 공공언어</option>
-              <option value="회계">학교회계 · 비목 · 품의 · 업무추진비</option>
-              <option value="보직">보직교사 · 협업 · AI 도구</option>
+              <option value="회계">학교회계 · 비목 · 품의</option>
+              <option value="보직">보직교사 · 협업 · AI</option>
             </select>
           </div>
 
-          <!-- 영역별 성취도 미니 분석 바 -->
-          <div id="quizAnalyticsBar" class="grid-3 mb-2"></div>
+          <!-- 부가 풀이 옵션 (접이식) -->
+          <details id="quizMoreDetails" class="inline-disclosure mb-2">
+            <summary>풀이 옵션 · 발표용 정답 가리기 · 초기화 ▾</summary>
+            <div class="row-wrap mt-1">
+              <button type="button" id="quizModeUnansweredBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["unanswered"]'>미응시만 (<span id="quizUnansweredCount">50</span>)</button>
+              <button type="button" id="quizModeAllBtn" class="btn btn-sm btn-secondary" data-on-click="setQuizMode" data-args='["all"]'>전체 목록 보기</button>
+              <button type="button" id="quizPresenterToggleBtn" class="btn btn-sm btn-secondary" data-on-click="toggleQuizPresenterMode">정답 가리기: OFF</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-on-click="printIsolatedZone" data-args='["certificate"]'>이수 리포트 인쇄</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-on-click="resetQuiz">답안 초기화</button>
+            </div>
+          </details>
 
           <!-- 퀴즈 문제 컨테이너 -->
           <div id="quizListContainer"></div>
         </div>
 
-        <!-- 연수 실습·퀴즈 완료 이수 리포트 (인쇄 전용 겸 미리보기) -->
-        <div class="card" id="certificatePrintZone">
-          <div class="certificate-card">
-            <div class="badge badge-blue mb-1">2027 초등 1급 정교사 자격연수 포트폴리오</div>
-            <h2 class="fw-800" style="font-size:1.45rem; margin-bottom:0.4rem;">「교직실무」 자기주도 학습 · 실습 이수 리포트</h2>
-            <p class="text-secondary mb-2" id="certSubtitle">연수생 교사</p>
-            <div class="grid-3 mb-2" id="certSummaryGrid"></div>
-            <div class="cert-detail-grid mb-2" id="certDetailGrid"></div>
-            <div class="text-xs text-muted" id="certTimestamp"></div>
+        <!-- 영역별 성취도 & 이수 리포트 (접이식으로 평소에는 문제에만 집중) -->
+        <details id="certDetails" class="home-accordion">
+          <summary>
+            <span class="home-accordion-title">내 영역별 성취도 · 이수 리포트 보기</span>
+            <span class="home-accordion-meta">인쇄 가능</span>
+          </summary>
+          <div class="home-accordion-body stack-md">
+            <div id="quizAnalyticsBar" class="grid-3"></div>
+            <div class="card" id="certificatePrintZone">
+              <div class="certificate-card">
+                <div class="badge badge-blue mb-1">2027 초등 1급 정교사 자격연수 포트폴리오</div>
+                <h2 class="fw-800" style="font-size:1.45rem; margin-bottom:0.4rem;">「교직실무」 자기주도 학습 · 실습 이수 리포트</h2>
+                <p class="text-secondary mb-2" id="certSubtitle">연수생 교사</p>
+                <div class="grid-3 mb-2" id="certSummaryGrid"></div>
+                <div class="cert-detail-grid mb-2" id="certDetailGrid"></div>
+                <div class="text-xs text-muted" id="certTimestamp"></div>
+              </div>
+            </div>
           </div>
-        </div>
+        </details>
       </div>
 
       <!-- Sub 6-2: 학교회계 FAQ 20문 20답 (기본 접힘 + 전체 펼치기/접기 + 검색어 하이라이트) -->
@@ -1856,7 +1894,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
-          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v3.9</div>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.0</div>
         </div>
       </div>
     </div>
@@ -1895,17 +1933,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=3.9.0"></script>
-  <script defer src="js/qr.js?v=3.9.0"></script>
-  <script defer src="js/app/core.js?v=3.9.0"></script>
-  <script defer src="js/app/shell.js?v=3.9.0"></script>
-  <script defer src="js/app/home.js?v=3.9.0"></script>
-  <script defer src="js/app/doc.js?v=3.9.0"></script>
-  <script defer src="js/app/budget.js?v=3.9.0"></script>
-  <script defer src="js/app/role.js?v=3.9.0"></script>
-  <script defer src="js/app/lab.js?v=3.9.0"></script>
-  <script defer src="js/app/quiz.js?v=3.9.0"></script>
-  <script defer src="js/app/search.js?v=3.9.0"></script>
-  <script defer src="js/app.js?v=3.9.0"></script>
+  <script defer src="js/data.js?v=4.0.0"></script>
+  <script defer src="js/qr.js?v=4.0.0"></script>
+  <script defer src="js/app/core.js?v=4.0.0"></script>
+  <script defer src="js/app/shell.js?v=4.0.0"></script>
+  <script defer src="js/app/home.js?v=4.0.0"></script>
+  <script defer src="js/app/doc.js?v=4.0.0"></script>
+  <script defer src="js/app/budget.js?v=4.0.0"></script>
+  <script defer src="js/app/role.js?v=4.0.0"></script>
+  <script defer src="js/app/lab.js?v=4.0.0"></script>
+  <script defer src="js/app/quiz.js?v=4.0.0"></script>
+  <script defer src="js/app/search.js?v=4.0.0"></script>
+  <script defer src="js/app.js?v=4.0.0"></script>
 </body>
 </html>

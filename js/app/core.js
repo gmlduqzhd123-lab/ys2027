@@ -638,6 +638,17 @@
     });
   };
 
+  window.switchToolPane = function (group, paneId) {
+    document.querySelectorAll(`[data-tool-group="${group}"]`).forEach((btn) => {
+      const on = btn.dataset.toolPane === paneId;
+      btn.classList.toggle("active", on);
+      if (btn.getAttribute("role") === "tab") btn.setAttribute("aria-selected", String(on));
+    });
+    document.querySelectorAll(`[data-tool-panel-group="${group}"]`).forEach((panel) => {
+      panel.hidden = panel.id !== paneId;
+    });
+  };
+
   // ==========================================
   // 클릭·입력 연결 (HTML 안의 onclick 대신)
   // ==========================================

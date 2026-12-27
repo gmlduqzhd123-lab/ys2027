@@ -104,7 +104,7 @@ test("기안 예시·린터 예문의 날짜 요일이 달력과 맞다 (2026 �
   assert.equal(Object.keys(D.builderPresets).length, 9);
   assert.equal(D.linterSamples.length, 7);
   for (const s of D.linterSamples) assert.ok(!s.mode || ["internal", "external"].includes(s.mode), s.name);
-  for (const k of Object.keys(D.builderPresets)) assert.match(html, new RegExp(`data-args='\\["${k}"\\]'`), `${k} 버튼`);
+  for (const k of Object.keys(D.builderPresets)) assert.match(html, new RegExp(`<option value="${k}">`), `${k} 프리셋 옵션`);
 });
 
 test("근거 줄: 화면의 data-basis 자리마다 근거가 있고, 콘텐츠 묶음마다 출처가 정해져 있다", () => {

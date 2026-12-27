@@ -259,7 +259,10 @@
     });
     saveState();
     renderPreBudgetTable();
-    window.showToast("성립전 예산 세출표에 강사수당이 추가되었습니다.");
+    window.showToast("성립전 예산 세출표에 강사수당이 추가되었습니다.", {
+      actionLabel: "예산서 보기",
+      onAction: () => window.switchToolPane("budget-calc", "budgetCalcPrePane")
+    });
   };
 
   window.sendInstructorToBuilder = function () {

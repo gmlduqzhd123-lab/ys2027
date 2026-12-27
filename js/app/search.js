@@ -6,9 +6,9 @@
   // 9. 글로벌 통합 검색 · 커맨드 팔레트 v3.0
   // ==========================================
   const QUICK_COMMANDS = [
-    { id: "cmd-travel", keywords: "출장 여비 관내 관외 일비 식비 숙박 계산기", title: "공무원 국내 출장 여비 계산기 열기", desc: "관내·관외 출장 여비 및 공용차량 감액 자동 산출", run: () => window.switchMainTab("tab-budget", "budget-sub-tools") },
-    { id: "cmd-contract", keywords: "수의계약 계약 방법 s2b g2b 추정가격 입찰 판별기", title: "물품·용역·공사 계약 방법 판별기 열기", desc: "추정가격 환산 및 1인 수의·S2B·입찰 필수 서류 확인", run: () => window.switchMainTab("tab-budget", "budget-sub-tools") },
-    { id: "cmd-settle-sim", keywords: "개산급 정산 등록 시뮬레이터 전산자료 9단계", title: "개산급 정산등록 9단계 시뮬레이터 체험", desc: "카드 영수증 '전산자료' 선택 포함 9단계 모의 실습", run: () => { window.switchMainTab("tab-budget", "budget-sub-guide"); window.switchEdufineSim("settle"); } },
+    { id: "cmd-travel", keywords: "출장 여비 관내 관외 일비 식비 숙박 계산기", title: "공무원 국내 출장 여비 계산기 열기", desc: "관내·관외 출장 여비 및 공용차량 감액 자동 산출", run: () => { window.switchMainTab("tab-budget", "budget-sub-tools"); window.switchToolPane("budget-tools", "budgetToolsTravelPane"); } },
+    { id: "cmd-contract", keywords: "수의계약 계약 방법 s2b g2b 추정가격 입찰 판별기", title: "물품·용역·공사 계약 방법 판별기 열기", desc: "추정가격 환산 및 1인 수의·S2B·입찰 필수 서류 확인", run: () => { window.switchMainTab("tab-budget", "budget-sub-tools"); window.switchToolPane("budget-tools", "budgetToolsContractPane"); } },
+    { id: "cmd-settle-sim", keywords: "개산급 정산 등록 시뮬레이터 전산자료 9단계", title: "개산급 정산등록 9단계 시뮬레이터 체험", desc: "카드 영수증 '전산자료' 선택 포함 9단계 모의 실습", run: () => { window.switchMainTab("tab-budget", "budget-sub-guide"); window.switchToolPane("budget-guide", "budgetGuideSimPane"); window.switchEdufineSim("settle"); } },
     { id: "cmd-theme", keywords: "다크 모드 라이트 테마 야간 화면", title: "다크 / 라이트 모드 전환", desc: "화면 테마를 즉시 전환합니다", run: () => document.getElementById("themeToggleBtn").click() },
     { id: "cmd-font", keywords: "큰 글씨 확대 빔프로젝터 발표 폰트", title: "큰 글씨 모드 전환 (가+ / 가-)", desc: "빔프로젝터·연수 발표용 글자 크기를 전환합니다", run: () => document.getElementById("fontScaleToggleBtn").click() },
     { id: "cmd-print-settle", keywords: "정산서 인쇄 a4 학급운영비 출력", title: "학급운영비 공식 정산서 A4 인쇄", desc: "작성 중인 개산급 정산서를 공식 서식으로 인쇄합니다", run: () => window.printSettlementOfficial() },
@@ -157,8 +157,6 @@
         document.getElementById("dictSearchInput").value = item.dictWord;
         renderPurifiedDict();
       } else if (item.cardId) {
-        const refDetails = document.getElementById(item.cardId)?.closest("details");
-        if (refDetails) refDetails.open = true;
         focusAndPulse(item.cardId);
       } else if (item.draftId) {
         window.loadSavedDraft(item.draftId);
@@ -176,6 +174,12 @@
   function focusAndPulse(elId) {
     const el = document.getElementById(elId);
     if (!el) return;
+    const toolPanel = el.closest("[data-tool-panel-group]");
+    if (toolPanel && toolPanel.hidden) {
+      window.switchToolPane(toolPanel.dataset.toolPanelGroup, toolPanel.id);
+    }
+    const det = el.closest("details");
+    if (det && !det.open) det.open = true;
     revealCollapsed(el);
     el.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     el.classList.remove("flash-highlight");

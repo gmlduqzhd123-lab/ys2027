@@ -329,8 +329,8 @@ test("보안 정책(CSP): 인라인 스크립트가 없고, 탭·버튼을 써�
   await page.selectOption("#lintSampleSelect", "1");
   assert.ok((await page.inputValue("#lintBodyInput")).includes("에듀테크"), "예문 고르기(data-on-change + $value) 동작");
   await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
-  await page.click('[data-on-click="loadBuilderPreset"][data-args=\'["instructor"]\']');
-  assert.match(await page.inputValue("#bTitle"), /외부강사/, "HTML의 data-args 버튼 동작");
+  await page.selectOption("#builderPresetSelect", "instructor");
+  assert.match(await page.inputValue("#bTitle"), /외부강사/, "기안문 예시 드롭다운(data-on-change) 동작");
   await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
   const rowsBefore = await page.$$eval("#settlementTableBody tr", (r) => r.length);
   await page.click('[data-on-click="addSettlementRow"]');
@@ -469,6 +469,7 @@ test("금액 입력칸 아래에 쉼표와 만 원 단위가 보인다", async (
   await page.fill("#settleReceived", "1234500");
   assert.equal(await page.textContent("#settleReceived-hint"), "1,234,500원 (123만 4,500원)");
   await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-tools"));
+  await page.click('[data-tool-pane="budgetToolsContractPane"]');
   await page.fill("#contractAmountInput", "150000000");
   assert.equal(await page.textContent("#contractAmountInput-hint"), "150,000,000원 (1억 5,000만 원)");
   assert.equal(await page.getAttribute("#contractAmountInput", "aria-describedby"), "contractAmountInput-hint");
@@ -590,7 +591,7 @@ test("린터 예문 7개: 오류 예문은 찾고 일괄 교정하면 0건, 모�
   }
   await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
   for (const key of await page.evaluate(() => Object.keys(window.EDU_DATA.builderPresets))) {
-    await page.click(`[data-on-click="loadBuilderPreset"][data-args='["${key}"]']`);
+    await page.selectOption("#builderPresetSelect", key);
     const title = await page.inputValue("#bTitle");
     assert.ok(title.length > 5 && (await page.textContent("#builderPreviewCard")).includes(title), `${key} 미리보기`);
   }
@@ -735,6 +736,7 @@ test("v3.6 UI/UX: 시뮬레이터 체크박스 단회 토글, 실습 2 오답 �
 
   // 1. 시뮬레이터 체크박스 직접 클릭 시 이중 토글 없이 정상 체크
   await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  await page.click('[data-tool-pane="budgetGuideSimPane"]');
   await page.click('#edufineRecallSim .sim-row input[type="checkbox"]');
   assert.equal(await page.isChecked('#edufineRecallSim .sim-row input[type="checkbox"]'), true, "체크박스 직접 클릭 1회로 선택됨");
 
@@ -773,7 +775,7 @@ test("v3.6 UI/UX: 시뮬레이터 체크박스 단회 토글, 실습 2 오답 �
   await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
   await page.fill("#bTitle", "나만의 소중한 초안 제목");
   await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
-  await page.click('[data-on-click="loadBuilderPreset"][data-args=\'["eco"]\']');
+  await page.selectOption("#builderPresetSelect", "eco");
   assert.match(await page.inputValue("#bTitle"), /생태환경교육/);
   await page.click("#toastContainer .toast-action");
   assert.equal(await page.inputValue("#bTitle"), "나만의 소중한 초안 제목", "프리셋 덮어쓰기 되돌리기 성공");
@@ -797,6 +799,7 @@ test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복�
   assert.match(await page.textContent("#instCalcResultBox"), /소액부징수/);
 
   // 2. 품의 CSV 여러 줄 복붙 일괄 추가 + 되돌리기
+  await page.click('[data-tool-pane="budgetCalcPumuiPane"]');
   const pumuiBefore = await page.evaluate(() => appState.pumuiItems.length);
   await page.click("#budget-sub-calc .bulk-paste-box summary");
   await page.fill("#pumuiBulkInput", "품명\t규격\t단위\t수량\t단가\n도화지\t8절\t묶음\t10\t4500\n목공풀\t205g\t개\t20\t1800");
@@ -826,6 +829,7 @@ test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복�
   await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-assist"));
   await page.check("#assistPiiCheck");
   assert.match(await page.textContent("#docAssistResultBox"), /부분공개 \(비공개 6호/);
+  await page.click('[data-tool-pane="docAssistPane2"]');
   await page.selectOption("#privacyPresetSelect", "fieldtrip");
   assert.match(await page.inputValue("#privacyNoticeOutput"), /개인정보 보호법.*민감정보 별도 동의/s);
   await page.click('[data-on-click="addPrivacyToBuilder"]');
@@ -899,6 +903,41 @@ test("v3.9 초단순 홈(선택지 1): 1줄 슬림 헤더, 단축키·실습 참
   assert.equal(await page.isVisible("#settingsModalBackdrop.open"), false, "설정 모달 자동 닫힘");
   assert.ok(await page.isVisible("#qrModalBackdrop.open"), "QR 모달 열림");
   await page.keyboard.press("Escape");
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("v4.0 전 탭 1화면 1도구 단순화: 프리셋 드롭다운, 회계·결재 도구 전환, 퀴즈 부가옵션 접힘", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 기안문 빌더: 9개 버튼 대신 1개 드롭다운
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  assert.equal(await page.locator("#builderFormCol [data-on-click='loadBuilderPreset']").count(), 0, "개별 프리셋 버튼 제거");
+  assert.equal(await page.locator("#builderPresetSelect option").count(), 10, "placeholder + 9개 프리셋");
+
+  // 2. 회계 > 강사료·예산: 한 번에 1개 도구만 표시
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-calc"));
+  assert.equal(await page.isVisible("#budgetCalcInstPane"), true);
+  assert.equal(await page.isVisible("#budgetCalcPrePane"), false);
+  assert.equal(await page.isVisible("#budgetCalcPumuiPane"), false);
+  await page.click('[data-tool-pane="budgetCalcPrePane"]');
+  assert.equal(await page.isVisible("#budgetCalcInstPane"), false);
+  assert.equal(await page.isVisible("#budgetCalcPrePane"), true);
+
+  // 3. 회계 > 정산·에듀파인: 7개 카드 스택 -> 1개 도구씩 전환
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  assert.equal(await page.isVisible("#budgetGuideSettlePane"), true);
+  assert.equal(await page.isVisible("#budgetGuideSimPane"), false);
+  assert.equal(await page.isVisible("#budgetGuideLimitPane"), false);
+  assert.equal(await page.isVisible("#budgetGuideFlowPane"), false);
+
+  // 4. 퀴즈: 부가 옵션·이수 리포트는 기본 접힘
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  assert.equal(await page.evaluate(() => document.getElementById("quizMoreDetails").open), false);
+  assert.equal(await page.evaluate(() => document.getElementById("certDetails").open), false);
+  await page.click("#quizMoreDetails > summary");
+  assert.ok(await page.isVisible("#quizPresenterToggleBtn"), "풀이 옵션 펼치면 정답 가리기 표시");
 
   assert.deepEqual(errors, []);
   await ctx.close();
