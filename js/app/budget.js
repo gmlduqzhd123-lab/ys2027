@@ -15,8 +15,12 @@
     const instSelect = document.getElementById("instGradeSelect");
     instSelect.innerHTML = window.EDU_DATA.instructorRates.map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join("");
     instSelect.value = "general2";
-    ["instGradeSelect", "instHoursPerDay", "instCount", "instVisits"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", calculateInstructorFee);
+    ["instGradeSelect", "instHoursPerDay", "instCount", "instVisits", "instTaxCalcCheck"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", calculateInstructorFee);
+        el.addEventListener("change", calculateInstructorFee);
+      }
     });
     calculateInstructorFee();
 
@@ -191,17 +195,50 @@
     return { rateObj, hours, count, visits, perVisitPerPerson, total, formula };
   }
 
+  function calcOtherIncomeTax(gross) {
+    if (gross <= 125000) return { exempt: true, incomeTax: 0, localTax: 0, totalTax: 0, net: gross };
+    const incomeTax = Math.floor((gross * 0.08) / 10) * 10;
+    const localTax = Math.floor((incomeTax * 0.1) / 10) * 10;
+    const totalTax = incomeTax + localTax;
+    return { exempt: false, incomeTax, localTax, totalTax, net: gross - totalTax };
+  }
+
   function calculateInstructorFee() {
     const d = getInstructorCalcData();
+    const withTax = Boolean(document.getElementById("instTaxCalcCheck")?.checked);
     document.getElementById("instTargetDesc").textContent = `지급 대상: ${d.rateObj.target} (${d.rateObj.note})`;
     const breakdownText = d.rateObj.isHourlyFlat
       ? `시간당 정액 ${formatNumber(d.rateObj.baseRate)}원 × ${d.hours}시간 = 1회당 ${formatNumber(d.perVisitPerPerson)}원`
       : `기본(1시간) ${formatNumber(d.rateObj.baseRate)}원 + 초과(${d.hours - 1}시간 × ${formatNumber(d.rateObj.extraRate)}원) = 1회당 ${formatNumber(d.perVisitPerPerson)}원`;
 
+    let taxHtml = "";
+    if (withTax) {
+      const perPersonGross = d.perVisitPerPerson * d.visits;
+      const t = calcOtherIncomeTax(perPersonGross);
+      const totalTaxAll = t.totalTax * d.count;
+      const totalNetAll = t.net * d.count;
+      const perVisitTax = d.visits > 1 ? calcOtherIncomeTax(d.perVisitPerPerson) : null;
+      const splitHint =
+        perVisitTax && perVisitTax.exempt && !t.exempt
+          ? `<div class="text-xs text-secondary" style="margin-top:0.25rem;">※ 1회별(${formatNumber(d.perVisitPerPerson)}원) 분리 지급 시 125,000원 이하 과세최저한(0원) 적용 · 일괄 지급 시 8.8% 원천징수(행정실 지급 기준 확인)</div>`
+          : "";
+      taxHtml = t.exempt
+        ? `<div class="surface-box mt-1 text-xs">
+            <div><strong>원천징수(기타소득 8.8%):</strong> <span class="badge badge-green">0원 (125,000원 이하 소액부징수 · 과세최저한)</span></div>
+            <div style="margin-top:0.25rem;"><strong>강사 실수령 예상액:</strong> <strong class="text-brand">${formatNumber(totalNetAll)}원</strong>${d.count > 1 ? ` (1인당 ${formatNumber(t.net)}원)` : ""}</div>
+          </div>`
+        : `<div class="surface-box mt-1 text-xs">
+            <div><strong>예상 원천징수(기타소득 8.8%):</strong> <strong style="color:var(--danger);">${formatNumber(totalTaxAll)}원</strong> <span class="text-muted">(소득세 ${formatNumber(t.incomeTax * d.count)}원 + 지방소득세 ${formatNumber(t.localTax * d.count)}원 · 10원 미만 절사)</span></div>
+            <div style="margin-top:0.25rem;"><strong>강사 실수령 예상액:</strong> <strong class="text-brand">${formatNumber(totalNetAll)}원</strong>${d.count > 1 ? ` (1인당 ${formatNumber(t.net)}원)` : ""}</div>
+            ${splitHint}
+          </div>`;
+    }
+
     document.getElementById("instCalcResultBox").innerHTML = `
       <div class="text-xs text-secondary mb-1">${escapeHtml(breakdownText)}</div>
       <div class="fw-800 text-brand" style="font-size:1.25rem; margin-bottom:0.35rem;">총 강사수당: ${formatNumber(d.total)}원 <span class="badge badge-blue">운영수당</span></div>
       <div class="font-mono text-xs formula-box">에듀파인 산출식: <strong>${escapeHtml(d.formula)}</strong></div>
+      ${taxHtml}
       ${basisNote("instructor")}
     `;
   }
@@ -248,7 +285,7 @@
 
   window.loadSamplePreBudget = function () {
     appState.preBudgetDraft = {
-      projectName: "2026년 공생의 길(물길, 숲길) 프로젝트 운영",
+      projectName: localizeExampleText("2026년 공생의 길(물길, 숲길) 프로젝트 운영"),
       totalGrant: 1200000,
       rows: clone(defaultPreBudgetRows)
     };
@@ -316,7 +353,8 @@
     const proj = document.getElementById("preProjectName").value.trim();
     const grant = parseInt(document.getElementById("preTotalGrant").value, 10) || 0;
     const rowsText = (appState.preBudgetDraft.rows || []).map((r, i) => `    ${i + 1}) [${r.bimok.replace(/\(.*\)/, "")}] ${r.desc}: ${r.formula}`).join("\n");
-    const text = `제목: ${proj} 성립전 예산 요구\n\n1. 관련: 교육지원과-6788(2026. 4. 13.)\n2. ${proj} 운영비가 교부되었으나, 추가경정예산에 편성하기에는 시간적 여유가 없어 다음과 같이 성립전 예산편성을 요구합니다.\n  가. 사업명: ${proj}\n  나. 교부금액: 금${formatNumber(grant)}원(금${numberToKoreanWords(grant)}원)\n  다. 예산편성 요구 내용\n    [세입예산] 교육비특별회계전입금(목적사업비전입금): ${formatNumber(grant)}원\n    [세출예산]\n${rowsText}\n    - 합계: ${formatNumber(grant)}원.  끝.`;
+    const refDoc = localizeExampleText("교육지원과-6788(2026. 4. 13.)");
+    const text = `제목: ${proj} 성립전 예산 요구\n\n1. 관련: ${refDoc}\n2. ${proj} 운영비가 교부되었으나, 추가경정예산에 편성하기에는 시간적 여유가 없어 다음과 같이 성립전 예산편성을 요구합니다.\n  가. 사업명: ${proj}\n  나. 교부금액: 금${formatNumber(grant)}원(금${numberToKoreanWords(grant)}원)\n  다. 예산편성 요구 내용\n    [세입예산] 교육비특별회계전입금(목적사업비전입금): ${formatNumber(grant)}원\n    [세출예산]\n${rowsText}\n    - 합계: ${formatNumber(grant)}원.  끝.`;
     window.copyText(text, "성립전 예산 요구 기안문이 복사되었습니다.");
   };
 
@@ -373,6 +411,77 @@
       .join("");
     updatePumuiGrandTotalOnly();
   }
+
+  function parseBulkLines(raw) {
+    return String(raw || "")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((line) => (line.includes("\t") ? line.split("\t") : line.split(",")).map((c) => c.trim().replace(/^"|"$/g, "")));
+  }
+
+  function parseBulkInt(str, fallback = 0) {
+    const n = parseInt(String(str || "").replace(/[^\d]/g, ""), 10);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function normalizeBulkDate(str) {
+    const m = /^(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})\.?$/.exec(String(str || "").trim());
+    if (!m) return localDateStr();
+    return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  }
+
+  function normalizeBulkProof(str) {
+    const s = String(str || "");
+    if (s.includes("현금")) return "현금영수증";
+    if (s.includes("간이") || s.includes("기타")) return "간이영수증";
+    return "전산자료";
+  }
+
+  window.importPumuiBulk = function () {
+    const ta = document.getElementById("pumuiBulkInput");
+    const lines = parseBulkLines(ta && ta.value);
+    const added = [];
+    for (const cols of lines) {
+      if (!cols[0] || /^(품명|품목|품목명|순번|번호)$/.test(cols[0])) continue;
+      let name = cols[0];
+      let spec = "";
+      let unit = "개";
+      let qty = 1;
+      let price = 0;
+      if (cols.length >= 5) {
+        spec = cols[1];
+        unit = cols[2] || "개";
+        qty = Math.max(1, parseBulkInt(cols[3], 1));
+        price = parseBulkInt(cols[4], 0);
+      } else if (cols.length === 4) {
+        spec = cols[1];
+        qty = Math.max(1, parseBulkInt(cols[2], 1));
+        price = parseBulkInt(cols[3], 0);
+      } else if (cols.length === 3) {
+        qty = Math.max(1, parseBulkInt(cols[1], 1));
+        price = parseBulkInt(cols[2], 0);
+      } else if (cols.length === 2) {
+        price = parseBulkInt(cols[1], 0);
+      }
+      added.push({ id: freshId(), name: name.slice(0, 120), spec: spec.slice(0, 120), unit: unit.slice(0, 20), qty, price });
+    }
+    if (added.length === 0) return window.showToast("붙여넣을 품목 줄을 입력해 주세요. (예: 품명[탭]규격[탭]단위[탭]수량[탭]단가)");
+    const prev = clone(appState.pumuiItems || []);
+    appState.pumuiItems = [...prev, ...added];
+    if (ta) ta.value = "";
+    saveState();
+    renderPumuiCsvTable();
+    window.showToast(`품목 ${added.length}건을 일괄 추가했습니다.`, {
+      actionLabel: "되돌리기",
+      onAction: () => {
+        appState.pumuiItems = prev;
+        saveState();
+        renderPumuiCsvTable();
+        window.showToast("일괄 추가를 되돌렸습니다.");
+      }
+    });
+  };
 
   window.exportPumuiCsv = function () {
     const header = ["품명", "규격", "단위", "수량", "예상단가", "예상금액"];
@@ -467,6 +576,57 @@
       .join("");
   }
 
+  window.importSettlementBulk = function () {
+    const ta = document.getElementById("settleBulkInput");
+    const lines = parseBulkLines(ta && ta.value);
+    const added = [];
+    for (const cols of lines) {
+      if (!cols[0] || /^(사용일자|일자|날짜|순번|번호)$/.test(cols[0])) continue;
+      let date = localDateStr();
+      let vendor = "";
+      let proof = "전산자료";
+      let desc = "";
+      let amount = 0;
+      if (cols.length >= 5) {
+        date = normalizeBulkDate(cols[0]);
+        vendor = cols[1];
+        proof = normalizeBulkProof(cols[2]);
+        desc = cols[3];
+        amount = parseBulkInt(cols[4], 0);
+      } else if (cols.length === 4) {
+        date = normalizeBulkDate(cols[0]);
+        vendor = cols[1];
+        desc = cols[2];
+        amount = parseBulkInt(cols[3], 0);
+      } else if (cols.length === 3) {
+        vendor = cols[0];
+        desc = cols[1];
+        amount = parseBulkInt(cols[2], 0);
+      } else if (cols.length === 2) {
+        vendor = cols[0];
+        amount = parseBulkInt(cols[1], 0);
+      } else {
+        continue;
+      }
+      added.push({ id: freshId(), date, vendor: vendor.slice(0, 120), proof, desc: desc.slice(0, 200), amount });
+    }
+    if (added.length === 0) return window.showToast("붙여넣을 영수증 내역을 입력해 주세요. (예: 사용일자[탭]업체명[탭]증빙구분[탭]사용내역[탭]금액)");
+    const prev = clone(appState.settlement.rows || []);
+    appState.settlement.rows = [...prev, ...added];
+    if (ta) ta.value = "";
+    saveState();
+    renderSettlementTable();
+    window.showToast(`영수증 ${added.length}건을 일괄 추가했습니다.`, {
+      actionLabel: "되돌리기",
+      onAction: () => {
+        appState.settlement.rows = prev;
+        saveState();
+        renderSettlementTable();
+        window.showToast("일괄 추가를 되돌렸습니다.");
+      }
+    });
+  };
+
   window.printSettlementOfficial = function () {
     const received = appState.settlement.received || 0;
     const rows = appState.settlement.rows || [];
@@ -498,7 +658,7 @@
           <tr class="fw-800" style="background:#f1f5f9;"><td colspan="5">합 계</td><td class="text-right">${formatNumber(spent)}</td></tr>
         </tbody>
       </table>
-      <div class="text-center" style="margin-top:2rem; font-size:0.95rem;">
+      <div class="text-center print-keep-together" style="margin-top:2rem; font-size:0.95rem;">
         <p style="margin-bottom:1.5rem;">위와 같이 학급운영비 개산급을 정산하고 증빙서류를 첨부하여 제출합니다.</p>
         <p style="margin-bottom:1.5rem;">${escapeHtml(todayStr)}</p>
         <div class="fw-700" style="display:flex; justify-content:space-around;">
@@ -536,7 +696,20 @@
     }
 
     const days = Math.max(1, parseInt(document.getElementById("travelDays")?.value, 10) || 1);
-    const nights = Math.max(0, Math.min(days - 1, parseInt(document.getElementById("travelNights")?.value, 10) || 0));
+    const maxNights = Math.max(0, days - 1);
+    const nightsEl = document.getElementById("travelNights");
+    let nights = Math.max(0, parseInt(nightsEl?.value, 10) || 0);
+    if (nightsEl) {
+      nightsEl.max = String(maxNights);
+      if (nights > maxNights) {
+        nights = maxNights;
+        nightsEl.value = String(maxNights);
+      }
+    }
+    const hintEl = document.getElementById("travelNightsHint");
+    if (hintEl) {
+      hintEl.textContent = maxNights === 0 ? "당일(1일) 출장은 숙박 0박" : `${days}일 출장 시 최대 ${maxNights}박 가능`;
+    }
     const regionKey = document.getElementById("travelRegion")?.value || "other";
     const regionInfo = r.lodgingCaps[regionKey] || r.lodgingCaps.other;
     const fare = Math.max(0, parseInt(document.getElementById("travelFare")?.value, 10) || 0);

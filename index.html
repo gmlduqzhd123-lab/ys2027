@@ -24,9 +24,9 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=3.6.0" />
-  <link rel="stylesheet" href="css/styles.css?v=3.6.0" />
-  <script defer src="./ys-install.js?v=3.6.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=3.7.0" />
+  <link rel="stylesheet" href="css/styles.css?v=3.7.0" />
+  <script defer src="./ys-install.js?v=3.7.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -41,7 +41,7 @@
         <div>
           <div class="brand-title">
             <span class="lbl-full">슬기로운 교직실무 포털</span><span class="lbl-short" aria-hidden="true">교직실무</span>
-            <span class="brand-badge">2027 초등 1정 연수 v3.6</span>
+            <span class="brand-badge">2027 초등 1정 연수 v3.7</span>
           </div>
           <div class="brand-subtitle">
             <span>성찰하는 교사 성장하는 교실 2 · 에듀파인 · 공문서 · 학교회계 · 보직교사 · AI 협업</span>
@@ -306,7 +306,11 @@
               주소: <code>https://bit.ly/26교직실무실습자료</code><br/>
               비밀번호: <strong>123456</strong> (학교회계 FAQ, 공공언어 바로 쓰기 등)
             </div>
-            <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습자료", "실습자료 URL이 복사되었습니다."]'>URL 복사</button>
+            <div class="row-wrap">
+              <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습자료" target="_blank" rel="noopener">바로 열기</a>
+              <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습자료", "실습자료 URL이 복사되었습니다."]'>URL 복사</button>
+              <button type="button" class="btn btn-sm btn-outline" data-on-click="copyText" data-args='["123456", "공통 비밀번호(123456)가 복사되었습니다."]'>비밀번호 복사</button>
+            </div>
           </div>
           <div class="surface-box">
             <div class="mb-1 fw-700">구글 스프레드시트 협업 실습</div>
@@ -314,7 +318,10 @@
               주소: <code>https://bit.ly/26교직실무실습</code><br/>
               팁: 접속 후 반드시 <strong>[파일]-[사본 만들기]</strong>로 원본 보호!
             </div>
-            <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습", "스프레드시트 실습 URL이 복사되었습니다."]'>URL 복사</button>
+            <div class="row-wrap">
+              <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습" target="_blank" rel="noopener">바로 열기</a>
+              <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습", "스프레드시트 실습 URL이 복사되었습니다."]'>URL 복사</button>
+            </div>
           </div>
           <div class="surface-box">
             <div class="mb-1 fw-700">구글 폼 만족도 설문지 실습</div>
@@ -322,7 +329,10 @@
               주소: <code>https://bit.ly/26교직실무실습구글폼</code><br/>
               팁: 사본 생성 후 26학년도 만족도 설문 작성 및 게시 비교
             </div>
-            <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습구글폼", "구글폼 실습 URL이 복사되었습니다."]'>URL 복사</button>
+            <div class="row-wrap">
+              <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습구글폼" target="_blank" rel="noopener">바로 열기</a>
+              <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습구글폼", "구글폼 실습 URL이 복사되었습니다."]'>URL 복사</button>
+            </div>
           </div>
         </div>
       </div>
@@ -337,6 +347,7 @@
         <button type="button" class="sub-tab active" role="tab" aria-selected="true" data-sub="doc-sub-linter"><span class="lbl-full">공문서 바른말 린터</span><span class="lbl-short" aria-hidden="true">린터</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-builder"><span class="lbl-full">기안문·표 빌더 (A4 인쇄)</span><span class="lbl-short" aria-hidden="true">기안문 빌더</span></button>
         <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-dict"><span class="lbl-full">공공언어·행정용어 순화 사전</span><span class="lbl-short" aria-hidden="true">순화 사전</span></button>
+        <button type="button" class="sub-tab" role="tab" aria-selected="false" data-sub="doc-sub-assist"><span class="lbl-full">결재선·공개구분 · 개인정보 고지문</span><span class="lbl-short" aria-hidden="true">결재·동의서</span></button>
       </div>
 
       <!-- Sub 2-1: 실시간 공문서 린터 v3 (24시간제 자동변환 + 오프셋 정확 치환 + 문서성격 어조 검증) -->
@@ -591,6 +602,100 @@
           </div>
         </div>
       </div>
+
+      <!-- Sub 2-4 (NEW v3.7): 공문서 결재선·공개구분 판별 도우미 & 개인정보 수집·이용 고지문 생성기 -->
+      <div id="doc-sub-assist" class="sub-panel">
+        <div class="grid-2">
+          <!-- 좌측: 결재선·협조자·공개구분 3초 판별 도우미 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">공문서 결재선 · 협조자 · 공개구분 3초 판별 도우미</h2>
+                <div class="card-subtitle">문서 성격과 포함 항목을 체크하면 K-에듀파인 결재선, 필수 협조자, 정보공개 구분(비공개 호수)을 즉시 안내합니다.</div>
+              </div>
+              <span class="badge badge-blue">기안 실무</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="assistLevelSelect">문서 · 안건 성격</label>
+              <select id="assistLevelSelect" class="form-select">
+                <option value="routine">단순·반복 내부 업무 (일상 안내, 학년·학급 운영)</option>
+                <option value="plan" selected>교육활동 · 행사 계획 수립 (체험학습·동아리·공개수업 등)</option>
+                <option value="external">교육지원청 · 타 기관 대외 발송 및 공식 보고</option>
+                <option value="policy">학교 규정 · 예산 심의 · 학운위 · 대외 협약 등 중요 사안</option>
+              </select>
+            </div>
+
+            <div class="stack-sm mb-2">
+              <label class="check-item"><input type="checkbox" id="assistBudgetCheck" checked /><span class="text-sm"><strong>예산 수반</strong> (강사료·물품·버스·체험비 등 학교회계 지출 포함)</span></label>
+              <label class="check-item"><input type="checkbox" id="assistPiiCheck" /><span class="text-sm"><strong>개인정보 포함</strong> (학생·학부모 성명, 연락처, 계좌번호, 주소 등)</span></label>
+              <label class="check-item"><input type="checkbox" id="assistSensitiveCheck" /><span class="text-sm"><strong>민감·비공개 사안</strong> (시험문항·평가·징계·인사·민원·감사 등)</span></label>
+              <label class="check-item"><input type="checkbox" id="assistSafetyCheck" /><span class="text-sm"><strong>안전 · 시설 · 보건 연계</strong> (차량 임차, 시설 개방, 급식·응급 대응 등)</span></label>
+            </div>
+
+            <div id="docAssistResultBox" class="stack-sm"></div>
+
+            <div class="row-wrap mt-2">
+              <button type="button" class="btn btn-primary btn-sm" data-on-click="copyDocAssistSummary">판별 결과 메모 복사</button>
+              <button type="button" class="btn btn-outline btn-sm" data-on-click="switchMainTab" data-args='["tab-doc", "doc-sub-builder"]'>기안문 빌더로 이동 →</button>
+            </div>
+          </div>
+
+          <!-- 우측: 가정통신문·동의서 개인정보 수집·이용 고지문 생성기 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">가정통신문 · 동의서 개인정보 수집·이용 고지문 생성기</h2>
+                <div class="card-subtitle">「개인정보 보호법」 제15조 법정 필수 고지 4요소(목적·항목·보유기간·거부권)를 실무 유형별로 자동 생성합니다.</div>
+              </div>
+              <span class="badge badge-green">법정 고지 4요소</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="privacyPresetSelect">동의서 유형 프리셋</label>
+                <select id="privacyPresetSelect" class="form-select">
+                  <option value="fieldtrip">현장체험학습 · 수련활동 신청</option>
+                  <option value="afterschool">방과후학교 · 늘봄 · 동아리 신청</option>
+                  <option value="survey">학부모 상담 · 교육활동 설문</option>
+                  <option value="photo">교육활동 사진·영상 촬영 및 게시</option>
+                  <option value="refund">환불 · 스쿨뱅킹 · 이체 계좌 수집</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="privacyRetentionSelect">보유 · 이용 기간</label>
+                <select id="privacyRetentionSelect" class="form-select">
+                  <option value="해당 교육활동 종료 후 즉시 파기 (최대 당해 학년도 말까지)">활동 종료 후 즉시 파기 (최대 학년도 말)</option>
+                  <option value="당해 학년도 종료 시(익년 2월 말)까지 보관 후 지체 없이 파기">당해 학년도 말(익년 2월 말) 파기</option>
+                  <option value="학교 기록물 보존기간(1년) 만료 후 파기">기록물 보존기간 1년 후 파기</option>
+                  <option value="학교회계 증빙 법정 보존기간(5년) 보관 후 파기">회계 증빙 5년 보관 후 파기</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="surface-box mb-1">
+              <div class="text-xs fw-700 mb-1">수집할 개인정보 항목 선택</div>
+              <div class="grid-2" style="gap:0.4rem;">
+                <label class="check-item" style="margin:0;"><input type="checkbox" id="privItemStudent" checked /><span class="text-xs">학생 인적사항 (학년·반·번호·성명)</span></label>
+                <label class="check-item" style="margin:0;"><input type="checkbox" id="privItemParent" checked /><span class="text-xs">보호자 성명 · 비상연락처</span></label>
+                <label class="check-item" style="margin:0;"><input type="checkbox" id="privItemHealth" /><span class="text-xs">건강·알레르기 등 민감정보</span></label>
+                <label class="check-item" style="margin:0;"><input type="checkbox" id="privItemPhoto" /><span class="text-xs">활동 사진 · 영상 (초상권)</span></label>
+                <label class="check-item" style="margin:0;"><input type="checkbox" id="privItemBank" /><span class="text-xs">은행명·계좌번호·예금주명</span></label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="privacyNoticeOutput">자동 생성된 개인정보 수집·이용 동의 고지문</label>
+              <textarea id="privacyNoticeOutput" class="form-textarea" style="min-height:190px;" readonly></textarea>
+            </div>
+
+            <div class="row-wrap">
+              <button type="button" class="btn btn-primary flex-1" data-on-click="copyPrivacyNotice">고지문 복사하기</button>
+              <button type="button" class="btn btn-outline" data-on-click="addPrivacyToBuilder">기안문 붙임에 추가 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==========================================
@@ -692,6 +797,11 @@
               </div>
             </div>
 
+            <label class="check-item mb-1">
+              <input type="checkbox" id="instTaxCalcCheck" checked />
+              <span class="text-sm"><strong>원천징수(기타소득 8.8% · 125,000원 이하 소액부징수)</strong> 및 강사 실수령 예상액 함께 계산</span>
+            </label>
+
             <div id="instCalcResultBox" class="callout callout-info mb-1"></div>
 
             <div class="row-wrap">
@@ -776,6 +886,15 @@
             </div>
           </div>
 
+          <details class="bulk-paste-box mb-1">
+            <summary>엑셀 · 장바구니 여러 줄 한 번에 붙여넣기 (탭·쉼표 자동 인식) ▾</summary>
+            <p class="text-xs text-secondary mt-1 mb-1">엑셀이나 한글 표에서 <code>품명 · 규격 · 단위 · 수량 · 예상단가</code> 순으로 여러 줄을 복사해 붙여넣으면 한 번에 행이 추가됩니다. (3열이면 <code>품명 · 수량 · 단가</code>로 자동 인식)</p>
+            <textarea id="pumuiBulkInput" aria-label="품의 품목 여러 줄 붙여넣기" class="form-textarea" style="min-height:84px;" placeholder="예:&#10;도화지(8절)&#9;100매/묶음&#9;묶음&#9;10&#9;4500&#10;목공풀&#9;205g&#9;개&#9;25&#9;1800"></textarea>
+            <div class="row-wrap mt-1">
+              <button type="button" class="btn btn-sm btn-primary" data-on-click="importPumuiBulk">품목 일괄 추가</button>
+            </div>
+          </details>
+
           <div class="table-wrap mb-1">
             <table class="data-table responsive-stack-table">
               <thead>
@@ -853,7 +972,8 @@
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="travelNights">숙박 박수 (박)</label>
-                  <input type="number" id="travelNights" class="form-input" value="0" min="0" max="29" />
+                  <input type="number" id="travelNights" class="form-input" value="0" min="0" max="0" />
+                  <div id="travelNightsHint" class="text-xs text-muted" style="margin-top:0.2rem;"></div>
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="travelRegion">숙박 지역 상한</label>
@@ -969,6 +1089,15 @@
             </div>
 
             <div id="settleSummaryBanner" class="callout callout-info mb-1"></div>
+
+            <details class="bulk-paste-box mb-1 no-print">
+              <summary>카드 내역 · 엑셀 여러 줄 한 번에 붙여넣기 (영수증 일괄 입력) ▾</summary>
+              <p class="text-xs text-secondary mt-1 mb-1">카드 사용내역이나 엑셀에서 <code>사용일자 · 업체명 · 증빙구분 · 사용내역 · 금액</code>(또는 <code>사용일자 · 업체명 · 사용내역 · 금액</code>) 순으로 붙여넣으세요.</p>
+              <textarea id="settleBulkInput" aria-label="개산급 영수증 내역 여러 줄 붙여넣기" class="form-textarea" style="min-height:84px;" placeholder="예:&#10;2027-04-12&#9;행복문구&#9;전산자료&#9;학급 게시판 꾸미기 용품&#9;38000&#10;2027.04.18&#9;우리마트&#9;현금영수증&#9;학급 다모임 간식&#9;42000"></textarea>
+              <div class="row-wrap mt-1">
+                <button type="button" class="btn btn-sm btn-primary" data-on-click="importSettlementBulk">영수증 일괄 추가</button>
+              </div>
+            </details>
 
             <div class="table-wrap">
               <table class="data-table responsive-stack-table">
@@ -1645,6 +1774,7 @@
             <h2 class="fw-800" style="font-size:1.45rem; margin-bottom:0.4rem;">「교직실무」 자기주도 학습 · 실습 이수 리포트</h2>
             <p class="text-secondary mb-2" id="certSubtitle">연수생 교사</p>
             <div class="grid-3 mb-2" id="certSummaryGrid"></div>
+            <div class="cert-detail-grid mb-2" id="certDetailGrid"></div>
             <div class="text-xs text-muted" id="certTimestamp"></div>
           </div>
         </div>
@@ -1762,7 +1892,7 @@
 
   <!-- 현재 화면 QR 코드 공유 모달 -->
   <div id="qrModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
-    <div class="modal-card modal-card-sm">
+    <div id="qrModalCard" class="modal-card modal-card-sm">
       <div class="modal-header">
         <h2 class="card-title" id="qrModalTitle">현재 화면 QR 코드 공유 (오프라인 생성)</h2>
         <button type="button" class="btn btn-sm btn-secondary" data-on-click="closeQrModal">닫기</button>
@@ -1773,6 +1903,7 @@
         <div id="qrUrlPreview" class="surface-box font-mono text-xs mb-2" style="word-break:break-all;"></div>
         <div class="row-wrap" style="justify-content:center;">
           <button type="button" class="btn btn-primary btn-sm" data-on-click="copyCurrentShareUrl">현재 화면 링크 복사</button>
+          <button type="button" id="qrLargeToggleBtn" class="btn btn-outline btn-sm" data-on-click="toggleQrLargeMode">크게 보기</button>
           <button type="button" class="btn btn-secondary btn-sm" data-on-click="closeQrModal">닫기</button>
         </div>
       </div>
@@ -1792,17 +1923,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script src="js/data.js?v=3.6.0"></script>
-  <script src="js/qr.js?v=3.6.0"></script>
-  <script src="js/app/core.js?v=3.6.0"></script>
-  <script src="js/app/shell.js?v=3.6.0"></script>
-  <script src="js/app/home.js?v=3.6.0"></script>
-  <script src="js/app/doc.js?v=3.6.0"></script>
-  <script src="js/app/budget.js?v=3.6.0"></script>
-  <script src="js/app/role.js?v=3.6.0"></script>
-  <script src="js/app/lab.js?v=3.6.0"></script>
-  <script src="js/app/quiz.js?v=3.6.0"></script>
-  <script src="js/app/search.js?v=3.6.0"></script>
-  <script src="js/app.js?v=3.6.0"></script>
+  <script defer src="js/data.js?v=3.7.0"></script>
+  <script defer src="js/qr.js?v=3.7.0"></script>
+  <script defer src="js/app/core.js?v=3.7.0"></script>
+  <script defer src="js/app/shell.js?v=3.7.0"></script>
+  <script defer src="js/app/home.js?v=3.7.0"></script>
+  <script defer src="js/app/doc.js?v=3.7.0"></script>
+  <script defer src="js/app/budget.js?v=3.7.0"></script>
+  <script defer src="js/app/role.js?v=3.7.0"></script>
+  <script defer src="js/app/lab.js?v=3.7.0"></script>
+  <script defer src="js/app/quiz.js?v=3.7.0"></script>
+  <script defer src="js/app/search.js?v=3.7.0"></script>
+  <script defer src="js/app.js?v=3.7.0"></script>
 </body>
 </html>

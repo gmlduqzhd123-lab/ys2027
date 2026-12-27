@@ -15,7 +15,11 @@
     { id: "cmd-backup", keywords: "백업 json 내보내기 저장 동기화", title: "내 데이터 백업 파일(.json) 다운로드", desc: "체크리스트·기안함·실습·퀴즈 기록 전체 백업", run: () => window.exportBackupJson() },
     { id: "cmd-rate-basis", keywords: "금액 기준표 한도 단가 강사수당 여비 수의계약 학급운영비 업무추진비 기준 연도", title: "금액 · 한도 기준표 보기", desc: "계산기에 쓰인 강사수당·여비·계약·학급운영비·업무추진비 기준을 한 표로 봅니다", run: () => window.openRateBasisTable() },
     { id: "cmd-ics", keywords: "캘린더 ics 구글 네이버 일정 내보내기 보직 한해살이", title: "보직 업무 캘린더(.ics) 내보내기", desc: "선택한 부서의 미완료 업무를 구글·네이버 캘린더용 파일로 받습니다", run: () => { window.switchMainTab("tab-role", "role-sub-dept"); window.exportRoleIcs(); } },
-    { id: "cmd-qr", keywords: "qr 큐알 공유 링크 스캔", title: "현재 화면 QR 코드 공유 열기", desc: "오프라인 QR 코드로 현재 페이지를 즉시 공유합니다", run: () => window.openQrModal() }
+    { id: "cmd-qr", keywords: "qr 큐알 공유 링크 스캔", title: "현재 화면 QR 코드 공유 열기", desc: "오프라인 QR 코드로 현재 페이지를 즉시 공유합니다", run: () => window.openQrModal() },
+    { id: "cmd-present", keywords: "화면 확대 프로젝터 발표 1.4배 고대비 연수", title: "화면 확대(프로젝터) 모드 켜기", desc: "글씨 1.4배·고대비·부가 UI 정리로 강의 화면에 최적화합니다", run: () => document.getElementById("presentModeBtn").click() },
+    { id: "cmd-random-quiz", keywords: "10문항 랜덤 퀴즈 모의 테스트 복습 평가", title: "실전 10문항 랜덤 퀴즈 시작", desc: "미응시·오답 우선으로 10문항을 뽑아 바로 풀어봅니다", run: () => { window.switchMainTab("tab-quiz", "quiz-sub-play"); window.startRandomQuiz(10); } },
+    { id: "cmd-review", keywords: "검토용 인쇄본 검수 pdf 출력 동료 확인", title: "검토용 인쇄본 열기 (새 창)", desc: "퀴즈 50문항·단골 주제·보강 항목·금액 기준을 인쇄용으로 봅니다", run: () => window.open("review.html", "_blank", "noopener") },
+    { id: "cmd-report", keywords: "틀린 내용 알리기 오류 제보 수정 신고 이슈", title: "틀린 내용 알리기 (GitHub 이슈)", desc: "잘못된 금액·규정·해설을 GitHub 이슈로 제보합니다", run: () => window.reportContentIssue("빠른 실행 검색") }
   ];
 
   function openSearchModal() {
@@ -256,6 +260,11 @@
     (appState.customTasks || []).forEach((ct) => {
       if (match(ct.title, (ct.detail || ""))) {
         results.push({ badge: `내 추가 업무 (${ct.month}월)`, title: ct.title, desc: ct.detail || "사용자 추가 업무", tab: "tab-role", sub: "role-sub-dept", deptId: ct.deptId });
+      }
+    });
+    ((window.EDU_DATA.policyTopics && window.EDU_DATA.policyTopics.items) || []).forEach((t) => {
+      if (match(t.title, (t.points || []).join(" "), (t.check || []).join(" "), t.sources)) {
+        results.push({ badge: "연수 단골 주제", title: t.title, desc: (t.points && t.points[0]) || t.sources, tab: "tab-role", sub: "role-sub-tools", cardId: t.id });
       }
     });
     window.EDU_DATA.shortcuts.forEach((s) => {

@@ -707,14 +707,32 @@
   window.saveCurrentDraft = function () {
     captureBuilderDraft();
     const title = (document.getElementById("bTitle").value || "제목 없는 기안문").trim();
+    const name = title.slice(0, 26);
+    const savedAt = new Date().toLocaleDateString("ko-KR");
+    const list = appState.savedDrafts || [];
+    const existingIdx = list.findIndex((d) => (activeDraftId && d.id === activeDraftId && d.name === name) || d.name === name);
+    if (existingIdx >= 0) {
+      const existing = list[existingIdx];
+      existing.savedAt = savedAt;
+      existing.payload = clone(appState.builderDraft);
+      list.splice(existingIdx, 1);
+      list.unshift(existing);
+      activeDraftId = existing.id;
+      saveState();
+      renderBuilderDraftsBar();
+      window.showToast(`'${existing.name}' 기안문을 최신 내용으로 업데이트했습니다.`);
+      return;
+    }
     const draft = {
       id: "draft-" + Date.now(),
-      name: title.slice(0, 26),
-      savedAt: new Date().toLocaleDateString("ko-KR"),
+      name,
+      savedAt,
       payload: clone(appState.builderDraft)
     };
-    appState.savedDrafts.unshift(draft);
-    if (appState.savedDrafts.length > 20) appState.savedDrafts.pop();
+    list.unshift(draft);
+    if (list.length > 20) list.pop();
+    appState.savedDrafts = list;
+    activeDraftId = draft.id;
     saveState();
     renderBuilderDraftsBar();
     window.showToast(`'${draft.name}'이(가) 내 기안함에 저장되었습니다.`);
@@ -723,6 +741,7 @@
   window.loadSavedDraft = function (draftId) {
     const found = (appState.savedDrafts || []).find((d) => d.id === draftId);
     if (!found) return;
+    activeDraftId = found.id;
     appState.builderDraft = clone(found.payload);
     restoreBuilderDraftToForm();
     renderBuilderTableEditor();
@@ -731,7 +750,21 @@
     window.showToast(`'${found.name}' 기안문을 불러왔습니다.`);
   };
 
+  window.renameSavedDraft = function (draftId) {
+    const found = (appState.savedDrafts || []).find((d) => d.id === draftId);
+    if (!found) return;
+    const nextName = prompt("기안함 저장 이름을 입력하세요:", found.name);
+    if (nextName === null) return;
+    const clean = nextName.trim().slice(0, 30);
+    if (!clean) return window.showToast("비어 있지 않은 이름을 입력해 주세요.");
+    found.name = clean;
+    saveState();
+    renderBuilderDraftsBar();
+    window.showToast(`기안문 이름이 '${clean}'(으)로 변경되었습니다.`);
+  };
+
   window.deleteSavedDraft = function (draftId) {
+    if (activeDraftId === draftId) activeDraftId = null;
     removeWithUndo({
       get: () => appState.savedDrafts,
       set: (drafts) => { appState.savedDrafts = drafts; },
@@ -754,6 +787,7 @@
         (d) => `
       <span class="draft-chip">
         <button type="button" data-id="${escapeHtml(d.id)}" ${bindAction("click", "loadSavedDraft", "$data.id")} title="${escapeHtml(d.savedAt)} 저장">${escapeHtml(d.name)}</button>
+        <button type="button" class="text-muted-color" data-id="${escapeHtml(d.id)}" ${bindAction("click", "renameSavedDraft", "$data.id")} title="이름 변경" aria-label="${escapeHtml(d.name || '기안문')} 이름 변경">✎</button>
         <button type="button" class="text-muted-color" data-id="${escapeHtml(d.id)}" ${bindAction("click", "deleteSavedDraft", "$data.id")} title="삭제" aria-label="${escapeHtml(d.name || '기안문')} 삭제">✕</button>
       </span>
     `
@@ -998,3 +1032,193 @@
       .join("");
     applyMobileCollapse(document.getElementById("dictTableBody"), Boolean(q) || cat !== "ALL");
   }
+
+  // ==========================================
+  // Sub 2-4 (v3.7): 공문서 결재선·협조자·공개구분 3초 판별 & 개인정보 수집·이용 고지문 생성기
+  // ==========================================
+  let lastDocAssistText = "";
+
+  const PRIVACY_PRESETS = {
+    fieldtrip: {
+      purpose: "현장체험학습(또는 수련활동) 참가 신청, 안전 관리, 여행자보험 가입 및 비상 연락",
+      items: { student: true, parent: true, health: true, photo: false, bank: false },
+      retentionIdx: 0
+    },
+    afterschool: {
+      purpose: "방과후학교·늘봄·동아리 수강 신청 접수, 반 편성, 출결 관리 및 학부모 안내",
+      items: { student: true, parent: true, health: false, photo: false, bank: false },
+      retentionIdx: 1
+    },
+    survey: {
+      purpose: "학부모 상담 일정 조율 및 학교 교육활동 의견 수렴·회신",
+      items: { student: true, parent: true, health: false, photo: false, bank: false },
+      retentionIdx: 0
+    },
+    photo: {
+      purpose: "학교 교육활동 기록 보존 및 학교 누리집·소식지·홍보물 게시",
+      items: { student: true, parent: false, health: false, photo: true, bank: false },
+      retentionIdx: 2
+    },
+    refund: {
+      purpose: "교육활동비 환불·스쿨뱅킹 출금·강사료 등 학교회계 이체 처리",
+      items: { student: true, parent: true, health: false, photo: false, bank: true },
+      retentionIdx: 3
+    }
+  };
+
+  function initDocAssistModule() {
+    ["assistLevelSelect", "assistBudgetCheck", "assistPiiCheck", "assistSensitiveCheck", "assistSafetyCheck"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", evaluateDocAssist);
+    });
+    evaluateDocAssist();
+
+    const presetEl = document.getElementById("privacyPresetSelect");
+    if (presetEl) {
+      presetEl.addEventListener("change", () => {
+        applyPrivacyPreset(presetEl.value);
+        generatePrivacyNotice();
+      });
+      applyPrivacyPreset(presetEl.value);
+    }
+    ["privacyRetentionSelect", "privItemStudent", "privItemParent", "privItemHealth", "privItemPhoto", "privItemBank"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", generatePrivacyNotice);
+    });
+    generatePrivacyNotice();
+  }
+
+  function evaluateDocAssist() {
+    const box = document.getElementById("docAssistResultBox");
+    if (!box) return;
+    const level = document.getElementById("assistLevelSelect")?.value || "plan";
+    const hasBudget = Boolean(document.getElementById("assistBudgetCheck")?.checked);
+    const hasPii = Boolean(document.getElementById("assistPiiCheck")?.checked);
+    const hasSensitive = Boolean(document.getElementById("assistSensitiveCheck")?.checked);
+    const hasSafety = Boolean(document.getElementById("assistSafetyCheck")?.checked);
+
+    let approvalLine = "기안자 → 담당 부장 → 교감 → 학교장 (최종 결재)";
+    let approvalNote = "학교 위임전결규정 확인 필요 (예산 수반·행사 계획은 통상 학교장 결재)";
+    if (level === "routine" && !hasBudget && !hasSensitive) {
+      approvalLine = "기안자 → 담당 부장 → 교감 (위임전결 범위 내 전결 가능)";
+      approvalNote = "예산 수반이 없는 단순·반복 내부 업무는 학교 위임전결규정에 따라 교감 전결이 가능합니다.";
+    } else if (level === "external" || level === "policy" || hasSensitive) {
+      approvalLine = "기안자 → 담당 부장 → 교감 → 학교장 (학교장 필수 결재)";
+      approvalNote = "대외 발송 공문, 규정·예산 심의, 민감 사안은 반드시 학교장 최종 결재를 받아야 합니다.";
+    }
+
+    const cooperators = [];
+    if (hasBudget) cooperators.push("행정실장 (또는 회계·계약 담당자) — 예산 집행·품의 사전 협조 필수");
+    if (hasSafety) cooperators.push("안전부장 · 보건교사 (차량·시설·급식·응급 연계 시 해당 담당)");
+    if (cooperators.length === 0) cooperators.push("해당 없음 (타 부서·학년 협업 사항이 있을 때만 관련 부장 협조 추가)");
+
+    let disclosureBadge = "badge-green";
+    let disclosureCallout = "callout-success";
+    let disclosureTitle = "공개 (원문 공개 원칙)";
+    let disclosureNote = "개인정보나 비공개 사유가 없으므로 정보공개법상 '공개'로 설정합니다.";
+
+    if (hasSensitive) {
+      disclosureBadge = "badge-red";
+      disclosureCallout = "callout-danger";
+      disclosureTitle = hasPii ? "비공개 (5호·6호: 시험·인사·민원 + 개인정보)" : "비공개 (제9조 제1항 제5호: 시험·평가·인사·감사·민원)";
+      disclosureNote = "결재 완료 후 문서함 열람제한(결재권자·관련자 지정)을 함께 설정해 외부 유출을 차단하세요.";
+    } else if (hasPii) {
+      disclosureBadge = "badge-amber";
+      disclosureCallout = "callout-warn";
+      disclosureTitle = "부분공개 (비공개 6호: 성명·연락처·계좌 등 개인정보)";
+      disclosureNote = "본문은 공개 가능하더라도 학생·학부모 개인정보가 담긴 붙임(명단·동의서 등)이 있다면 '부분공개(6호)'로 설정하고 본문에는 개인식별정보를 쓰지 마세요.";
+    }
+
+    lastDocAssistText = `[공문서 결재선·공개구분 판별 메모]\n• 추천 결재선: ${approvalLine}\n• 필수 협조자: ${cooperators.join(" / ")}\n• 정보공개 구분: ${disclosureTitle}\n• 실무 유의: ${disclosureNote}`;
+
+    box.innerHTML = `
+      <div class="callout ${disclosureCallout}">
+        <div class="row-between mb-1">
+          <span class="fw-700 text-sm">정보공개 구분</span>
+          <span class="badge ${disclosureBadge}">${escapeHtml(disclosureTitle)}</span>
+        </div>
+        <div class="text-xs text-secondary">${escapeHtml(disclosureNote)}</div>
+      </div>
+      <div class="surface-box">
+        <div class="text-xs fw-700 text-brand" style="margin-bottom:0.25rem;">추천 결재선 (학교 위임전결규정 기준 확인)</div>
+        <div class="fw-700 text-sm mb-1">${escapeHtml(approvalLine)}</div>
+        <div class="text-xs text-secondary">${escapeHtml(approvalNote)}</div>
+      </div>
+      <div class="surface-box">
+        <div class="text-xs fw-700 text-brand" style="margin-bottom:0.25rem;">필수 협조자 체크</div>
+        <ul class="text-xs text-secondary" style="padding-left:1.1rem;">${cooperators.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
+      </div>
+    `;
+  }
+
+  window.copyDocAssistSummary = function () {
+    if (!lastDocAssistText) evaluateDocAssist();
+    window.copyText(lastDocAssistText, "결재선·협조자·공개구분 판별 메모가 복사되었습니다.");
+  };
+
+  function applyPrivacyPreset(key) {
+    const p = PRIVACY_PRESETS[key] || PRIVACY_PRESETS.fieldtrip;
+    const setChk = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.checked = Boolean(v);
+    };
+    setChk("privItemStudent", p.items.student);
+    setChk("privItemParent", p.items.parent);
+    setChk("privItemHealth", p.items.health);
+    setChk("privItemPhoto", p.items.photo);
+    setChk("privItemBank", p.items.bank);
+    const ret = document.getElementById("privacyRetentionSelect");
+    if (ret && ret.options[p.retentionIdx]) ret.selectedIndex = p.retentionIdx;
+  }
+
+  function generatePrivacyNotice() {
+    const out = document.getElementById("privacyNoticeOutput");
+    if (!out) return;
+    const key = document.getElementById("privacyPresetSelect")?.value || "fieldtrip";
+    const preset = PRIVACY_PRESETS[key] || PRIVACY_PRESETS.fieldtrip;
+    const retention = document.getElementById("privacyRetentionSelect")?.value || "해당 교육활동 종료 후 즉시 파기 (최대 당해 학년도 말까지)";
+
+    const normalItems = [];
+    if (document.getElementById("privItemStudent")?.checked) normalItems.push("학생 인적사항(학년, 반, 번호, 성명)");
+    if (document.getElementById("privItemParent")?.checked) normalItems.push("보호자 성명 및 비상연락처(휴대전화번호)");
+    if (document.getElementById("privItemBank")?.checked) normalItems.push("계좌정보(은행명, 계좌번호, 예금주명)");
+    const hasHealth = Boolean(document.getElementById("privItemHealth")?.checked);
+    const hasPhoto = Boolean(document.getElementById("privItemPhoto")?.checked);
+
+    const itemSummary = normalItems.length ? normalItems.join(", ") : "학생 성명(최소 수집 항목)";
+    const extraConsentLines = [];
+    if (hasHealth) extraConsentLines.push("※ [민감정보 별도 동의] 학생 건강·알레르기·복용약 등 안전 관리 정보 수집·이용에 동의합니다. (□ 동의  □ 미동의)");
+    if (hasPhoto) extraConsentLines.push("※ [초상권·게시 별도 동의] 교육활동 사진·영상의 학교 누리집·소식지 게시에 동의합니다. (□ 동의  □ 미동의)");
+
+    const text = `[개인정보 수집·이용 동의 안내]
+「개인정보 보호법」 제15조 및 제22조에 따라 아래와 같이 개인정보를 수집·이용하고자 합니다.
+
+1. 수집·이용 목적: ${preset.purpose}
+2. 수집 항목: ${itemSummary}${hasHealth ? " / [민감정보] 건강·알레르기·특이사항" : ""}${hasPhoto ? " / [선택] 활동 사진·영상" : ""}
+3. 보유 및 이용 기간: ${retention}
+4. 동의 거부 권리 및 불이익 안내: 귀하는 개인정보 수집·이용에 동의를 거부할 권리가 있습니다. 다만, 필수 항목 동의를 거부하실 경우 해당 교육활동 신청·참여 및 안내에 제한이 있을 수 있습니다.
+
+□ 위 개인정보 수집·이용에 동의합니다.    □ 동의하지 않습니다.${extraConsentLines.length ? "\n" + extraConsentLines.join("\n") : ""}`;
+
+    out.value = text;
+  }
+
+  window.copyPrivacyNotice = function () {
+    const out = document.getElementById("privacyNoticeOutput");
+    if (!out) return;
+    window.copyText(out.value, "개인정보 수집·이용 법정 고지문이 복사되었습니다.");
+  };
+
+  window.addPrivacyToBuilder = function () {
+    const attEl = document.getElementById("bAttachments");
+    if (!attEl) return;
+    const line = "개인정보 수집·이용 동의서 1부.";
+    const cur = attEl.value.trim();
+    if (!cur.includes("개인정보 수집·이용 동의서")) {
+      attEl.value = cur ? `${cur}\n${line}` : line;
+    }
+    captureBuilderDraft();
+    renderBuilderPreview();
+    window.switchMainTab("tab-doc", "doc-sub-builder");
+    window.showToast("기안문 빌더 붙임 목록에 '개인정보 수집·이용 동의서 1부.'를 추가했습니다.");
+  };

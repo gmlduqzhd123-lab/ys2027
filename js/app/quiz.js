@@ -283,13 +283,52 @@
   function renderCertificate() {
     const sub = document.getElementById("certSubtitle");
     const grid = document.getElementById("certSummaryGrid");
+    const detailGrid = document.getElementById("certDetailGrid");
     const ts = document.getElementById("certTimestamp");
     if (!sub || !grid || !ts) return;
-    const labsDone = Object.values(appState.labsCompleted || {}).filter(Boolean).length;
+    const labs = appState.labsCompleted || {};
+    const labsDone = Object.values(labs).filter(Boolean).length;
     const score = appState.quizBestPct !== null ? appState.quizBestPct : 0;
     const myDepts = window.EDU_DATA.departments.filter((d) => (appState.selectedDepts || []).includes(d.id)).map((d) => d.name.split(" ")[0]).join(", ");
     sub.textContent = `${appState.profile.teacherName} (관심 보직: ${myDepts || "교무부장"})`;
     grid.innerHTML = `<div class="surface-box"><div class="text-xs text-muted">연수 실습 워크북</div><div class="fw-800 text-brand" style="font-size:1.3rem;">${labsDone} / 3 완료</div></div><div class="surface-box"><div class="text-xs text-muted">종합 능력평가 최고점</div><div style="font-size:1.3rem; font-weight:800; color:${score >= 80 ? "var(--success)" : "var(--brand-primary)"};">${score}점 / 100점</div></div><div class="surface-box"><div class="text-xs text-muted">공문서 린터 점검 누적</div><div class="fw-800 text-brand" style="font-size:1.3rem;">${appState.lintCount || 0}회</div></div>`;
+
+    if (detailGrid) {
+      const labLabels = [
+        ["실습 1 · 성립전 예산 수립", Boolean(labs.lab1)],
+        ["실습 2 · 사전답사 공문 기안", Boolean(labs.lab2)],
+        ["실습 3 · 업무 추진계획 초안", Boolean(labs.lab3)]
+      ];
+      const domains = {
+        공문서: { label: "공문서 · 공공언어", total: 0, correct: 0 },
+        회계: { label: "학교회계 · 비목 · 품의", total: 0, correct: 0 },
+        보직: { label: "보직교사 · 협업 · AI", total: 0, correct: 0 }
+      };
+      window.EDU_DATA.quizQuestions.forEach((q) => {
+        const d = domains[mapQuizDomain(q.category)];
+        if (!d) return;
+        d.total++;
+        if (appState.quizAnswers[q.id] === q.answer) d.correct++;
+      });
+      detailGrid.innerHTML = `
+        <div class="surface-box">
+          <div class="text-xs fw-700 text-muted mb-1">실습 3종 개별 이수 현황</div>
+          <div class="stack-sm text-xs">
+            ${labLabels.map(([name, ok]) => `<div class="row-between"><span>${escapeHtml(name)}</span><span class="badge ${ok ? "badge-green" : "badge-gray"}">${ok ? "완료" : "미완료"}</span></div>`).join("")}
+          </div>
+        </div>
+        <div class="surface-box">
+          <div class="text-xs fw-700 text-muted mb-1">퀴즈 영역별 정답 현황</div>
+          <div class="stack-sm text-xs">
+            ${Object.values(domains).map((d) => {
+              const pct = d.total ? Math.round((d.correct / d.total) * 100) : 0;
+              return `<div class="row-between"><span>${escapeHtml(d.label)}</span><strong>${d.correct}/${d.total} (${pct}%)</strong></div>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
     ts.textContent = `발급 일시: ${new Date().toLocaleDateString("ko-KR")} · 2027 초등 1급 정교사 자격연수 「슬기로운 교직실무 포털」`;
   }
 

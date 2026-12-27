@@ -780,3 +780,91 @@ test("v3.6 UI/UX: 시뮬레이터 체크박스 단회 토글, 실습 2 오답 �
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복붙, 출장 박수 동기화, 결재·개인정보 도우미, QR 크게 보기, 단골 주제 검색, 검토본 필터", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 강사료 원천징수 8.8% vs 125,000원 소액부징수
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-calc"));
+  await page.fill("#instHoursPerDay", "2");
+  await page.fill("#instCount", "1");
+  await page.fill("#instVisits", "3");
+  assert.match(await page.textContent("#instCalcResultBox"), /39,600원/);
+  assert.match(await page.textContent("#instCalcResultBox"), /410,400원/);
+  await page.fill("#instHoursPerDay", "1");
+  await page.fill("#instVisits", "1");
+  assert.match(await page.textContent("#instCalcResultBox"), /소액부징수/);
+
+  // 2. 품의 CSV 여러 줄 복붙 일괄 추가 + 되돌리기
+  const pumuiBefore = await page.evaluate(() => appState.pumuiItems.length);
+  await page.click("#budget-sub-calc .bulk-paste-box summary");
+  await page.fill("#pumuiBulkInput", "품명\t규격\t단위\t수량\t단가\n도화지\t8절\t묶음\t10\t4500\n목공풀\t205g\t개\t20\t1800");
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.click('[data-on-click="importPumuiBulk"]');
+  assert.equal(await page.evaluate(() => appState.pumuiItems.length), pumuiBefore + 2, "품목 2건 일괄 추가");
+  await page.click("#toastContainer .toast-action");
+  assert.equal(await page.evaluate(() => appState.pumuiItems.length), pumuiBefore, "품목 일괄 추가 되돌리기");
+
+  // 3. 출장 일수 <-> 박수 상한 동기화
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-tools"));
+  await page.selectOption("#travelScopeSelect", "out");
+  await page.fill("#travelDays", "2");
+  await page.fill("#travelNights", "5");
+  assert.equal(await page.inputValue("#travelNights"), "1", "2일 출장 시 숙박 1박으로 자동 제한");
+  assert.equal(await page.getAttribute("#travelNights", "max"), "1");
+
+  // 4. 개산급 영수증 일괄 복붙 추가
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
+  const settleBefore = await page.evaluate(() => appState.settlement.rows.length);
+  await page.click("#budget-sub-guide .bulk-paste-box summary");
+  await page.fill("#settleBulkInput", "2027-04-12\t행복문구\t전산자료\t게시판 용품\t38000");
+  await page.click('[data-on-click="importSettlementBulk"]');
+  assert.equal(await page.evaluate(() => appState.settlement.rows.length), settleBefore + 1);
+
+  // 5. 공문서 결재선·공개구분 판별 & 개인정보 고지문 생성기
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-assist"));
+  await page.check("#assistPiiCheck");
+  assert.match(await page.textContent("#docAssistResultBox"), /부분공개 \(비공개 6호/);
+  await page.selectOption("#privacyPresetSelect", "fieldtrip");
+  assert.match(await page.inputValue("#privacyNoticeOutput"), /개인정보 보호법.*민감정보 별도 동의/s);
+  await page.click('[data-on-click="addPrivacyToBuilder"]');
+  assert.ok(await page.isVisible("#doc-sub-builder"));
+  assert.match(await page.inputValue("#bAttachments"), /개인정보 수집·이용 동의서/);
+
+  // 6. 내 기안함 같은 이름 중복 저장 방지 (업데이트)
+  await page.fill("#bTitle", "중복 방지 테스트 기안");
+  await page.evaluate(() => window.saveCurrentDraft());
+  const draftCount1 = await page.evaluate(() => appState.savedDrafts.length);
+  await page.evaluate(() => window.saveCurrentDraft());
+  assert.equal(await page.evaluate(() => appState.savedDrafts.length), draftCount1, "같은 제목 재저장 시 업데이트");
+
+  // 7. QR 크게 보기 토글
+  await page.evaluate(() => window.openQrModal());
+  await page.click("#qrLargeToggleBtn");
+  assert.ok(await page.evaluate(() => document.getElementById("qrModalCard").classList.contains("qr-large")));
+  await page.evaluate(() => window.closeQrModal());
+
+  // 8. 통합 검색(Ctrl+K) 연수 단골 주제 개별 인덱싱
+  await page.keyboard.press("Control+k");
+  await page.fill("#globalSearchModalInput", "아동학대");
+  assert.ok((await page.locator("#globalSearchResults [role=option]", { hasText: "연수 단골 주제" }).count()) >= 1);
+  await page.keyboard.press("Escape");
+
+  // 9. 이수 리포트 상세 그리드 확인
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  assert.match(await page.textContent("#certDetailGrid"), /실습 1.*퀴즈 영역별 정답 현황/s);
+
+  // 10. 검토용 인쇄본 섹션 선택 필터
+  const review = await ctx.newPage();
+  await review.goto(app.BASE.replace("index.html", "review.html"));
+  await review.waitForFunction(() => document.documentElement.dataset.reviewReady === "1");
+  await review.click("#reviewSelectCoreBtn");
+  assert.equal(await review.isVisible("#r-quiz"), false, "금액·보강만 선택 시 퀴즈 섹션 숨김");
+  assert.equal(await review.isVisible("#r-rates"), true, "금액 기준 섹션 유지");
+  await review.click("#reviewSelectAllBtn");
+  assert.equal(await review.isVisible("#r-quiz"), true, "전체 선택 시 복원");
+  await review.close();
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -61,7 +61,43 @@ function renderReview() {
   document.documentElement.dataset.reviewReady = "1";
 }
 
+function applyReviewSectionFilter() {
+  const checks = [...document.querySelectorAll(".r-sec-chk")];
+  let selectedCount = 0;
+  checks.forEach((chk) => {
+    const id = chk.dataset.section;
+    const on = chk.checked;
+    if (on) selectedCount++;
+    const sec = document.getElementById(id);
+    if (sec) sec.classList.toggle("r-hidden", !on);
+    const tocLink = document.querySelector(`.toc a[href="#${id}"]`);
+    if (tocLink) tocLink.classList.toggle("r-hidden", !on);
+  });
+  const status = document.getElementById("reviewFilterStatus");
+  if (status) status.textContent = `${selectedCount} / ${checks.length}개 영역 선택`;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   renderReview();
   document.getElementById("printBtn").addEventListener("click", () => window.print());
+  document.querySelectorAll(".r-sec-chk").forEach((chk) => {
+    chk.addEventListener("change", applyReviewSectionFilter);
+  });
+  const selectAllBtn = document.getElementById("reviewSelectAllBtn");
+  if (selectAllBtn) {
+    selectAllBtn.addEventListener("click", () => {
+      document.querySelectorAll(".r-sec-chk").forEach((chk) => { chk.checked = true; });
+      applyReviewSectionFilter();
+    });
+  }
+  const selectCoreBtn = document.getElementById("reviewSelectCoreBtn");
+  if (selectCoreBtn) {
+    selectCoreBtn.addEventListener("click", () => {
+      document.querySelectorAll(".r-sec-chk").forEach((chk) => {
+        chk.checked = chk.dataset.section !== "r-quiz";
+      });
+      applyReviewSectionFilter();
+    });
+  }
+  applyReviewSectionFilter();
 });

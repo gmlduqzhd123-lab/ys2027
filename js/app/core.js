@@ -114,6 +114,8 @@
     { id: 3, time: "16:00~17:00", content: "우천 시 실내 대체 코스 확인 및 복귀", owner: "" }
   ];
 
+  const defaultSchoolYear = currentSchoolYear();
+
   const defaultState = {
     theme: "light",
     fontScale: "normal",
@@ -128,7 +130,7 @@
     recentSearches: [],
     builderDraft: null,
     preBudgetDraft: {
-      projectName: "2026년 공생의 길(물길, 숲길) 프로젝트 운영",
+      projectName: localizeExampleText("2026년 공생의 길(물길, 숲길) 프로젝트 운영"),
       totalGrant: 1200000,
       rows: defaultPreBudgetRows
     },
@@ -143,8 +145,8 @@
       teacher: "",
       className: "3학년 1반",
       rows: [
-        { id: 1, date: "2026-04-06", vendor: "오늘 문구사", proof: "전산자료", desc: "4월 생일 파티 및 학급 게시판 용품", amount: 75000 },
-        { id: 2, date: "2026-05-15", vendor: "바른 문구", proof: "전산자료", desc: "학급 다모임 프로젝트 활동지·색연필", amount: 112000 }
+        { id: 1, date: `${defaultSchoolYear}-04-06`, vendor: "오늘 문구사", proof: "전산자료", desc: "4월 생일 파티 및 학급 게시판 용품", amount: 75000 },
+        { id: 2, date: `${defaultSchoolYear}-05-15`, vendor: "바른 문구", proof: "전산자료", desc: "학급 다모임 프로젝트 활동지·색연필", amount: 112000 }
       ]
     }
   };
@@ -306,6 +308,8 @@
   let waitingWorker = null;
   let activeModalReturnFocus = null;
   let activeEdufineSimTab = "recall";
+  let activeDraftId = null;
+  let qrLargeMode = false;
   let lastClickedButton = null;
   let lastClickedButtonAt = 0;
 

@@ -53,6 +53,11 @@
       "url": "./index.html#tab-budget/budget-sub-finder"
     },
     {
+      "name": "출장 여비 · 수의계약",
+      "short_name": "여비·계약",
+      "url": "./index.html#tab-budget/budget-sub-tools"
+    },
+    {
       "name": "8대 보직 한해살이",
       "short_name": "보직 업무",
       "url": "./index.html#tab-role/role-sub-dept"

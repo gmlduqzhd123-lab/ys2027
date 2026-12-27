@@ -138,7 +138,7 @@
 
     // 홈을 먼저 그리고, 나머지 탭은 순서대로 잘게 나누어 준비한다(저사양 휴대폰에서 첫 화면이 멈추지 않게).
     // 다른 탭으로 가거나 검색·초기화를 하면 남은 준비를 그 자리에서 마저 끝낸다.
-    scheduleInits([initLinterModule, initBuilderModule, initPurifiedDictModule, initBudgetModule, initRoleModule, initLabModule, initQuizAndFaqModule, updateDashboardStats, renderCertificate]);
+    scheduleInits([initLinterModule, initBuilderModule, initPurifiedDictModule, initDocAssistModule, initBudgetModule, initRoleModule, initLabModule, initQuizAndFaqModule, updateDashboardStats, renderCertificate]);
 
     window.addEventListener("hashchange", applyHashRoute);
     applyHashRoute();
@@ -382,16 +382,36 @@
     return `${GITHUB_PAGES_BASE}${hash}`;
   }
 
+  function renderQrModalSize() {
+    const url = getShareableCurrentUrl();
+    const card = document.getElementById("qrModalCard");
+    const wrap = document.getElementById("qrSvgWrap");
+    const btn = document.getElementById("qrLargeToggleBtn");
+    if (card) card.classList.toggle("qr-large", qrLargeMode);
+    if (wrap) {
+      wrap.classList.toggle("qr-large", qrLargeMode);
+      if (window.EduQr && window.EduQr.generateQrSvg) {
+        wrap.innerHTML = window.EduQr.generateQrSvg(url, qrLargeMode ? 360 : 220);
+      }
+    }
+    if (btn) btn.textContent = qrLargeMode ? "기본 크기" : "크게 보기";
+  }
+
   window.openQrModal = function () {
+    qrLargeMode = false;
     const url = getShareableCurrentUrl();
     document.getElementById("qrUrlPreview").textContent = url;
-    if (window.EduQr && window.EduQr.generateQrSvg) {
-      document.getElementById("qrSvgWrap").innerHTML = window.EduQr.generateQrSvg(url, 220);
-    }
+    renderQrModalSize();
     openModalAccessible("qrModalBackdrop");
   };
 
+  window.toggleQrLargeMode = function () {
+    qrLargeMode = !qrLargeMode;
+    renderQrModalSize();
+  };
+
   window.closeQrModal = function () {
+    qrLargeMode = false;
     closeModalAccessible("qrModalBackdrop");
   };
 

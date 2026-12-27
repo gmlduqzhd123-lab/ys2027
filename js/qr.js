@@ -228,27 +228,101 @@
       upward = !upward;
     }
 
-    // Apply Mask 0 ((r + c) % 2 === 0) and write format info
-    const mask = 0;
-    for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n; c++) {
-        if (!isFunc[r][c] && (r + c) % 2 === 0) {
-          mat[r][c] = -mat[r][c];
+    // Evaluate all 8 ISO/IEC 18004 mask patterns (0..7) and select the lowest-penalty optimal mask
+    const maskCond = [
+      (r, c) => (r + c) % 2 === 0,
+      (r) => r % 2 === 0,
+      (_r, c) => c % 3 === 0,
+      (r, c) => (r + c) % 3 === 0,
+      (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+      (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+      (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+      (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+    ];
+
+    const writeFormat = (grid, maskIdx) => {
+      const fb = formatBits(maskIdx);
+      const put = (r, c, dark) => { grid[r][c] = dark ? 1 : -1; };
+      for (let i = 0; i <= 5; i++) put(8, i, ((fb >>> (14 - i)) & 1) === 1);
+      put(8, 7, ((fb >>> 8) & 1) === 1);
+      put(8, 8, ((fb >>> 7) & 1) === 1);
+      put(7, 8, ((fb >>> 6) & 1) === 1);
+      for (let i = 9; i < 15; i++) put(14 - i, 8, ((fb >>> (14 - i)) & 1) === 1);
+      for (let i = 0; i < 8; i++) put(8, n - 1 - i, ((fb >>> i) & 1) === 1);
+      for (let i = 8; i < 15; i++) put(n - 15 + i, 8, ((fb >>> i) & 1) === 1);
+    };
+
+    const scorePenalty = (grid) => {
+      let penalty = 0;
+      // Rule 1: 5+ consecutive same-color modules in rows/cols
+      for (let r = 0; r < n; r++) {
+        let runR = 1;
+        let runC = 1;
+        for (let c = 1; c < n; c++) {
+          if (grid[r][c] === grid[r][c - 1]) {
+            runR++;
+            if (runR === 5) penalty += 3;
+            else if (runR > 5) penalty += 1;
+          } else runR = 1;
+          if (grid[c][r] === grid[c - 1][r]) {
+            runC++;
+            if (runC === 5) penalty += 3;
+            else if (runC > 5) penalty += 1;
+          } else runC = 1;
         }
+      }
+      // Rule 2: 2x2 same-color blocks
+      for (let r = 0; r < n - 1; r++) {
+        for (let c = 0; c < n - 1; c++) {
+          const v = grid[r][c];
+          if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) penalty += 3;
+        }
+      }
+      // Rule 3: Finder-like 1:1:3:1:1 with 4-module light quiet zone
+      const patA = [1, -1, 1, 1, 1, -1, 1, -1, -1, -1, -1];
+      const patB = [-1, -1, -1, -1, 1, -1, 1, 1, 1, -1, 1];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c <= n - 11; c++) {
+          let rA = true, rB = true, cA = true, cB = true;
+          for (let k = 0; k < 11; k++) {
+            if (grid[r][c + k] !== patA[k]) rA = false;
+            if (grid[r][c + k] !== patB[k]) rB = false;
+            if (grid[c + k][r] !== patA[k]) cA = false;
+            if (grid[c + k][r] !== patB[k]) cB = false;
+          }
+          if (rA || rB) penalty += 40;
+          if (cA || cB) penalty += 40;
+        }
+      }
+      // Rule 4: Dark/light ratio balance around 50%
+      let darkCount = 0;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) if (grid[r][c] === 1) darkCount++;
+      }
+      const pct = (darkCount * 100) / (n * n);
+      penalty += Math.floor(Math.abs(pct - 50) / 5) * 10;
+      return penalty;
+    };
+
+    let bestMat = null;
+    let bestScore = Infinity;
+    for (let m = 0; m < 8; m++) {
+      const candidate = mat.map((row) => Int8Array.from(row));
+      const fn = maskCond[m];
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (!isFunc[r][c] && fn(r, c)) candidate[r][c] = -candidate[r][c];
+        }
+      }
+      writeFormat(candidate, m);
+      const sc = scorePenalty(candidate);
+      if (sc < bestScore) {
+        bestScore = sc;
+        bestMat = candidate;
       }
     }
 
-    const fb = formatBits(mask);
-    for (let i = 0; i <= 5; i++) setFunc(8, i, ((fb >>> (14 - i)) & 1) === 1);
-    setFunc(8, 7, ((fb >>> 8) & 1) === 1);
-    setFunc(8, 8, ((fb >>> 7) & 1) === 1);
-    setFunc(7, 8, ((fb >>> 6) & 1) === 1);
-    for (let i = 9; i < 15; i++) setFunc(14 - i, 8, ((fb >>> (14 - i)) & 1) === 1);
-
-    for (let i = 0; i < 8; i++) setFunc(8, n - 1 - i, ((fb >>> i) & 1) === 1);
-    for (let i = 8; i < 15; i++) setFunc(n - 15 + i, 8, ((fb >>> i) & 1) === 1);
-
-    return mat;
+    return bestMat;
   }
 
   function generateQrSvg(text, pxSize) {

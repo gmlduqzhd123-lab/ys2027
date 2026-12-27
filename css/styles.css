@@ -1849,6 +1849,18 @@ code {
   .sticky-preview-col {
     position: static !important;
   }
+
+  /* 다페이지 A4 인쇄 시 표 머리글 반복 및 행·날인란 잘림 방지 */
+  thead { display: table-header-group; }
+  tfoot { display: table-footer-group; }
+  tr, .print-keep-together, .certificate-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  h2, h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
 }
 
 /* 엽쌤 공통: 하단 문구, 휴대폰에서 "앱 " 숨김 */
@@ -2355,4 +2367,46 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
 
 @media (max-width: 768px) {
   .lint-filter-chip { min-height: 40px; padding: 0.3rem 0.75rem; font-size: 0.82rem; }
+}
+
+/* QR 모달 연수장 크게 보기 */
+.modal-card.qr-large {
+  max-width: 580px;
+}
+.qr-frame.qr-large svg {
+  width: min(74vw, 56vh, 400px);
+  height: min(74vw, 56vh, 400px);
+}
+
+/* 엑셀·표 여러 줄 복붙 일괄 입력 박스 */
+.bulk-paste-box {
+  margin-bottom: 0.85rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  padding: 0.6rem 0.85rem;
+}
+.bulk-paste-box summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.bulk-paste-box summary::-webkit-details-marker { display: none; }
+
+/* 이수 리포트 영역별 성취도 & 실습 뱃지 */
+.cert-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  text-align: left;
+  margin-bottom: 1rem;
+}
+@media (max-width: 768px) {
+  .cert-detail-grid { grid-template-columns: 1fr; }
 }
