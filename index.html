@@ -24,9 +24,9 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=4.2.0" />
-  <link rel="stylesheet" href="css/styles.css?v=4.2.0" />
-  <script defer src="./ys-install.js?v=4.2.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=4.3.0" />
+  <link rel="stylesheet" href="css/styles.css?v=4.3.0" />
+  <script defer src="./ys-install.js?v=4.3.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -185,30 +185,67 @@
       <div class="tab-hub">
         <div class="tab-hub-head">
           <h1>공문서</h1>
-          <p>필요한 도구를 고르면 그 화면 하나만 집중해서 열립니다.</p>
+          <p>기안 작성부터 교정·결재·동의서까지, 업무 흐름 순서대로 눌러 바로 작업하세요.</p>
         </div>
-        <div class="tab-hub-grid">
-          <button type="button" class="tab-hub-card" data-sub="doc-sub-linter" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-linter", null, null, "바른말 자동 교정"]'>
-            <span class="tab-hub-title">바른말 자동 교정</span>
-            <span class="tab-hub-desc">날짜·24시간제·어조·순화어 실시간 교정</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="doc-sub-builder" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-builder", null, null, "기안문 · 표 빌더"]'>
+
+        <div class="tab-hub-section-label">공문서 작성 · 발송 4단계 흐름</div>
+        <div class="hub-flow-4 mb-2">
+          <button type="button" class="tab-hub-card hub-flow-card tone-blue" data-sub="doc-sub-builder" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-builder", null, null, "기안문 · 표 빌더"]'>
+            <span class="hub-card-top">
+              <span class="hub-step-badge">01</span>
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+            </span>
             <span class="tab-hub-title">기안문 · 표 빌더</span>
-            <span class="tab-hub-desc">9종 예시 양식 · 에듀파인 서식 복사 · A4 인쇄</span>
+            <span class="tab-hub-desc">9종 예시 · 에듀파인 서식 복사 · A4 인쇄</span>
+            <span class="hub-mini-chips"><span class="hub-chip">초안 작성</span><span class="hub-chip">9종 양식</span></span>
           </button>
-          <button type="button" class="tab-hub-card" data-sub="doc-sub-assist" data-tool-pane="docAssistPane1" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-assist", "doc-assist", "docAssistPane1", "결재선 · 공개구분 판별"]'>
+
+          <span class="hub-flow-arrow" aria-hidden="true">→</span>
+
+          <button type="button" class="tab-hub-card hub-flow-card tone-indigo" data-sub="doc-sub-linter" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-linter", null, null, "바른말 자동 교정"]'>
+            <span class="hub-card-top">
+              <span class="hub-step-badge">02</span>
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            </span>
+            <span class="tab-hub-title">바른말 자동 교정</span>
+            <span class="tab-hub-desc">날짜·24시간제·어조·순화어 실시간 점검</span>
+            <span class="hub-mini-chips"><span class="hub-chip">1초 교정</span><span class="hub-chip">한글 병기</span></span>
+          </button>
+
+          <span class="hub-flow-arrow" aria-hidden="true">→</span>
+
+          <button type="button" class="tab-hub-card hub-flow-card tone-violet" data-sub="doc-sub-assist" data-tool-pane="docAssistPane1" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-assist", "doc-assist", "docAssistPane1", "결재선 · 공개구분 판별"]'>
+            <span class="hub-card-top">
+              <span class="hub-step-badge">03</span>
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/></svg></span>
+            </span>
             <span class="tab-hub-title">결재선 · 공개구분 판별</span>
-            <span class="tab-hub-desc">결재선 · 행정실 협조 · 비공개 5·6호 확인</span>
+            <span class="tab-hub-desc">행정실 협조 · 부분공개 5·6호 자동 확인</span>
+            <span class="hub-mini-chips"><span class="hub-chip">결재 확인</span><span class="hub-chip">비공개 6호</span></span>
           </button>
-          <button type="button" class="tab-hub-card" data-sub="doc-sub-assist" data-tool-pane="docAssistPane2" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-assist", "doc-assist", "docAssistPane2", "개인정보 수집·이용 고지문"]'>
+
+          <span class="hub-flow-arrow" aria-hidden="true">→</span>
+
+          <button type="button" class="tab-hub-card hub-flow-card tone-teal" data-sub="doc-sub-assist" data-tool-pane="docAssistPane2" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-assist", "doc-assist", "docAssistPane2", "개인정보 수집·이용 고지문"]'>
+            <span class="hub-card-top">
+              <span class="hub-step-badge">04</span>
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            </span>
             <span class="tab-hub-title">개인정보 수집·이용 고지문</span>
-            <span class="tab-hub-desc">가정통신문 · 동의서 법정 필수 4요소 자동 생성</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="doc-sub-dict" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-dict", null, null, "공공언어 순화 사전"]'>
-            <span class="tab-hub-title">공공언어 순화 사전</span>
-            <span class="tab-hub-desc">어려운 한자어 · 일본어 투 · 외래어 바로 쓰기</span>
+            <span class="tab-hub-desc">가정통신문·동의서 법정 4요소 자동 생성</span>
+            <span class="hub-mini-chips"><span class="hub-chip">동의서 첨부</span><span class="hub-chip">민감정보</span></span>
           </button>
         </div>
+
+        <div class="tab-hub-section-label">상시 참고 사전</div>
+        <button type="button" class="tab-hub-card hub-aux-card tone-amber" data-sub="doc-sub-dict" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-dict", null, null, "공공언어 순화 사전"]'>
+          <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+          <span class="hub-aux-body">
+            <span class="tab-hub-title">공공언어 순화 사전</span>
+            <span class="tab-hub-desc">어려운 한자어 · 일본어 투 · 외래어를 쉬운 우리말 표현으로 바로 찾아봅니다</span>
+          </span>
+          <span class="hub-aux-pill">사전 열기 →</span>
+        </button>
       </div>
 
       <div class="tool-back-bar no-print">
@@ -622,57 +659,138 @@
       <div class="tab-hub">
         <div class="tab-hub-head">
           <h1>학교회계</h1>
-          <p>자주 쓰는 계산기와 정산 도구를 고르면 바로 1도구 화면으로 열립니다.</p>
+          <p>비목 확인부터 계약·집행·개산급 정산까지, 4단계 회계 흐름대로 골라 보세요.</p>
         </div>
 
         <div class="callout callout-warn basis-banner mb-2" id="rateBasisBanner"></div>
 
-        <div class="tab-hub-section-label">자주 쓰는 계산 · 판별</div>
-        <div class="tab-hub-grid mb-2">
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-finder" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-finder", "budget-finder", "budgetFinderWizardPane", "원가통계비목 찾기"]'>
-            <span class="tab-hub-title">원가통계비목 찾기</span>
-            <span class="tab-hub-desc">3초 마법사 · 키워드 16사례 · 8대 비교</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-calc" data-tool-pane="budgetCalcInstPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-calc", "budget-calc", "budgetCalcInstPane", "교육강사수당 계산기"]'>
-            <span class="tab-hub-title">교육강사수당 계산기</span>
-            <span class="tab-hub-desc">등급별 단가 · 기타소득 8.8% · 소액부징수</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-tools" data-tool-pane="budgetToolsTravelPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-tools", "budget-tools", "budgetToolsTravelPane", "출장 여비 계산기"]'>
-            <span class="tab-hub-title">출장 여비 계산기</span>
-            <span class="tab-hub-desc">관내·관외 일비·식비·숙박 · 공용차량 감액</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-tools" data-tool-pane="budgetToolsContractPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-tools", "budget-tools", "budgetToolsContractPane", "수의계약 방법 판별"]'>
-            <span class="tab-hub-title">수의계약 방법 판별</span>
-            <span class="tab-hub-desc">추정가격 자동 환산 · 1인 수의·S2B·서류</span>
-          </button>
+        <div class="hub-cycle-strip mb-2" aria-hidden="true">
+          <span class="hub-cycle-node tone-emerald"><span class="hub-cycle-dot">1</span>비목 · 예산</span>
+          <span class="hub-cycle-sep">›</span>
+          <span class="hub-cycle-node tone-blue"><span class="hub-cycle-dot">2</span>계약 · 품의</span>
+          <span class="hub-cycle-sep">›</span>
+          <span class="hub-cycle-node tone-violet"><span class="hub-cycle-dot">3</span>수당 · 여비</span>
+          <span class="hub-cycle-sep">›</span>
+          <span class="hub-cycle-node tone-amber"><span class="hub-cycle-dot">4</span>정산 · 회수</span>
         </div>
 
-        <div class="tab-hub-section-label">예산 · 정산 · 에듀파인</div>
-        <div class="tab-hub-grid">
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-guide" data-tool-pane="budgetGuideSettlePane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideSettlePane", "개산급 영수증 정산서"]'>
-            <span class="tab-hub-title">개산급 영수증 정산서</span>
-            <span class="tab-hub-desc">학급운영비 잔액 · 5일 마감 · A4 공식 인쇄</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-calc" data-tool-pane="budgetCalcPrePane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-calc", "budget-calc", "budgetCalcPrePane", "성립전 예산 요구서"]'>
-            <span class="tab-hub-title">성립전 예산 요구서</span>
-            <span class="tab-hub-desc">교부금 차액 검증 · 간식비 30% 미만 확인</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-calc" data-tool-pane="budgetCalcPumuiPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-calc", "budget-calc", "budgetCalcPumuiPane", "품의 엑셀(CSV) 생성"]'>
-            <span class="tab-hub-title">품의 엑셀(CSV) 생성</span>
-            <span class="tab-hub-desc">엑셀 여러 줄 복붙 · 에듀파인 업로드용 CSV</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-guide" data-tool-pane="budgetGuideSimPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideSimPane", "에듀파인 모의 체험"]'>
-            <span class="tab-hub-title">에듀파인 모의 체험</span>
-            <span class="tab-hub-desc">품의 회수·연계반송 · 개산급 정산 9단계</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-guide" data-tool-pane="budgetGuideLimitPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideLimitPane", "학급비 · 업무추진비 한도"]'>
-            <span class="tab-hub-title">학급비 · 업무추진비 한도</span>
-            <span class="tab-hub-desc">최저 편성 기준 · 간담회 4만 · 경조사비</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="budget-sub-guide" data-tool-pane="budgetGuideFlowPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideFlowPane", "지출 · 회수 · 정산 절차"]'>
-            <span class="tab-hub-title">지출 · 회수 · 정산 절차</span>
-            <span class="tab-hub-desc">지출 4단계 · 품의 회수 · 정산등록 요약</span>
-          </button>
+        <div class="hub-lanes-grid">
+          <!-- Stage 1: 비목 · 예산 편성 -->
+          <div class="hub-lane tone-emerald">
+            <div class="hub-lane-head">
+              <span class="hub-step-badge">01</span>
+              <span class="hub-lane-title">비목 · 예산 편성</span>
+              <span class="hub-lane-count">3개 도구</span>
+            </div>
+            <div class="hub-lane-list">
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-finder" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-finder", "budget-finder", "budgetFinderWizardPane", "원가통계비목 찾기"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">원가통계비목 찾기</span>
+                  <span class="tab-hub-desc">3초 마법사 · 키워드 16사례 · 8대 비교</span>
+                </span>
+              </button>
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-calc" data-tool-pane="budgetCalcPrePane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-calc", "budget-calc", "budgetCalcPrePane", "성립전 예산 요구서"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">성립전 예산 요구서</span>
+                  <span class="tab-hub-desc">교부금 차액 검증 · 간식비 30% 미만 확인</span>
+                </span>
+              </button>
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-guide" data-tool-pane="budgetGuideLimitPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideLimitPane", "학급비 · 업무추진비 한도"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="21" y2="21"/><line x1="4" x2="20" y1="14" y2="14"/><line x1="4" x2="20" y1="7" y2="7"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="14" r="2"/><circle cx="11" cy="21" r="2"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">학급비 · 업무추진비 한도</span>
+                  <span class="tab-hub-desc">최저 편성 기준 · 간담회 4만 · 경조사비</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage 2: 계약 · 품의 작성 -->
+          <div class="hub-lane tone-blue">
+            <div class="hub-lane-head">
+              <span class="hub-step-badge">02</span>
+              <span class="hub-lane-title">계약 · 품의 작성</span>
+              <span class="hub-lane-count">2개 도구</span>
+            </div>
+            <div class="hub-lane-list">
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-tools" data-tool-pane="budgetToolsContractPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-tools", "budget-tools", "budgetToolsContractPane", "수의계약 방법 판별"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">수의계약 방법 판별</span>
+                  <span class="tab-hub-desc">추정가격 자동 환산 · 1인 수의·S2B·서류</span>
+                </span>
+              </button>
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-calc" data-tool-pane="budgetCalcPumuiPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-calc", "budget-calc", "budgetCalcPumuiPane", "품의 엑셀(CSV) 생성"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">품의 엑셀(CSV) 생성</span>
+                  <span class="tab-hub-desc">엑셀 여러 줄 복붙 · 에듀파인 업로드용 CSV</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage 3: 강사 · 출장 집행 -->
+          <div class="hub-lane tone-violet">
+            <div class="hub-lane-head">
+              <span class="hub-step-badge">03</span>
+              <span class="hub-lane-title">강사 · 출장 집행</span>
+              <span class="hub-lane-count">2개 도구</span>
+            </div>
+            <div class="hub-lane-list">
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-calc" data-tool-pane="budgetCalcInstPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-calc", "budget-calc", "budgetCalcInstPane", "교육강사수당 계산기"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="10" y1="11" y2="11"/><line x1="14" x2="16" y1="11" y2="11"/><line x1="8" x2="10" y1="15" y2="15"/><line x1="14" x2="16" y1="15" y2="15"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">교육강사수당 계산기</span>
+                  <span class="tab-hub-desc">등급별 단가 · 기타소득 8.8% · 소액부징수</span>
+                </span>
+              </button>
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-tools" data-tool-pane="budgetToolsTravelPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-tools", "budget-tools", "budgetToolsTravelPane", "출장 여비 계산기"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">출장 여비 계산기</span>
+                  <span class="tab-hub-desc">관내·관외 일비·식비·숙박 · 공용차량 감액</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage 4: 개산급 정산 · 회수 -->
+          <div class="hub-lane tone-amber">
+            <div class="hub-lane-head">
+              <span class="hub-step-badge">04</span>
+              <span class="hub-lane-title">개산급 정산 · 회수</span>
+              <span class="hub-lane-count">3개 도구</span>
+            </div>
+            <div class="hub-lane-list">
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-guide" data-tool-pane="budgetGuideSettlePane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideSettlePane", "개산급 영수증 정산서"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="hub-lane-title-row">
+                    <span class="tab-hub-title">개산급 영수증 정산서</span>
+                    <span id="hubSettleBadge" class="hub-live-pill">5일 마감</span>
+                  </span>
+                  <span class="tab-hub-desc">학급운영비 잔액 · A4 공식 정산서 인쇄</span>
+                </span>
+              </button>
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-guide" data-tool-pane="budgetGuideSimPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideSimPane", "에듀파인 모의 체험"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/><polygon points="10 7 15 10 10 13 10 7"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">에듀파인 모의 체험</span>
+                  <span class="tab-hub-desc">품의 회수·연계반송 · 개산급 정산 9단계</span>
+                </span>
+              </button>
+              <button type="button" class="tab-hub-card hub-lane-card" data-sub="budget-sub-guide" data-tool-pane="budgetGuideFlowPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideFlowPane", "지출 · 회수 · 정산 절차"]'>
+                <span class="hub-icon hub-icon-sm" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="6" height="6" x="3" y="3" rx="1"/><rect width="6" height="6" x="15" y="15" rx="1"/><path d="M9 6h6a2 2 0 0 1 2 2v7"/><path d="m14 12 3 3 3-3"/></svg></span>
+                <span class="hub-lane-body">
+                  <span class="tab-hub-title">지출 · 회수 · 정산 절차</span>
+                  <span class="tab-hub-desc">지출 4단계 · 품의 회수 · 정산등록 요약</span>
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1214,24 +1332,58 @@
       <div class="tab-hub">
         <div class="tab-hub-head">
           <h1>보직 · AI 협업</h1>
-          <p>부서별 한해살이 체크리스트와 AI 업무 도구를 선택하세요.</p>
+          <p>부서별 한해살이 일정과 안전한 AI·협업 도구를 한눈에 확인하세요.</p>
         </div>
-        <div class="tab-hub-grid">
-          <button type="button" class="tab-hub-card" data-sub="role-sub-dept" data-on-click="openTabTool" data-args='["tab-role", "role-sub-dept", null, null, "보직 한해살이 · 월별 할 일"]'>
+        <div class="hub-visual-grid">
+          <button type="button" class="tab-hub-card hub-visual-card tone-violet" data-sub="role-sub-dept" data-on-click="openTabTool" data-args='["tab-role", "role-sub-dept", null, null, "보직 한해살이 · 월별 할 일"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg></span>
+              <span id="hubRoleMonthPill" class="hub-live-pill">연간 일정</span>
+            </span>
             <span class="tab-hub-title">보직 한해살이 · 월별 할 일</span>
             <span class="tab-hub-desc">8대 보직 · 학년부장 체크리스트 · 캘린더(.ics)</span>
+            <span class="hub-meter-wrap">
+              <span class="hub-meter-track"><span id="hubRoleBarFill" class="hub-meter-fill"></span></span>
+              <span id="hubRoleCount" class="hub-meter-label">완료 0건</span>
+            </span>
           </button>
-          <button type="button" class="tab-hub-card" data-sub="role-sub-ai" data-on-click="openTabTool" data-args='["tab-role", "role-sub-ai", null, null, "JneGPT 안전 프롬프트"]'>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-blue" data-sub="role-sub-ai" data-on-click="openTabTool" data-args='["tab-role", "role-sub-ai", null, null, "JneGPT 안전 프롬프트"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span>
+              <span class="hub-live-pill">보안 점검</span>
+            </span>
             <span class="tab-hub-title">JneGPT 안전 프롬프트</span>
             <span class="tab-hub-desc">개인정보 자동 감지 · 계획서·가정통신문 초안</span>
+            <span class="hub-mini-flow" aria-hidden="true">
+              <span class="hub-mini-node">개인정보 차단</span>
+              <span class="hub-mini-arrow">→</span>
+              <span class="hub-mini-node">맞춤 초안 완성</span>
+            </span>
           </button>
-          <button type="button" class="tab-hub-card" data-sub="role-sub-tools" data-tool-pane="roleToolsPolicyPane" data-on-click="openTabTool" data-args='["tab-role", "role-sub-tools", "role-tools", "roleToolsPolicyPane", "연수 단골 주제 (6)"]'>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-rose" data-sub="role-sub-tools" data-tool-pane="roleToolsPolicyPane" data-on-click="openTabTool" data-args='["tab-role", "role-sub-tools", "role-tools", "roleToolsPolicyPane", "연수 단골 주제 (6)"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></span>
+              <span class="hub-live-pill">6대 주제</span>
+            </span>
             <span class="tab-hub-title">연수 단골 주제 (6)</span>
-            <span class="tab-hub-desc">교권·학폭·체험학습 안전·아동학대·생기부·복무</span>
+            <span class="tab-hub-desc">최근 바뀐 핵심 제도와 공식 확인 포인트</span>
+            <span class="hub-mini-chips">
+              <span class="hub-chip">교권</span><span class="hub-chip">학폭</span><span class="hub-chip">체험안전</span><span class="hub-chip">아동학대</span><span class="hub-chip">생기부</span><span class="hub-chip">복무</span>
+            </span>
           </button>
-          <button type="button" class="tab-hub-card" data-sub="role-sub-tools" data-tool-pane="roleToolsGuidePane" data-on-click="openTabTool" data-args='["tab-role", "role-sub-tools", "role-tools", "roleToolsGuidePane", "업무DB · 문서대장 · 협업 도구"]'>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-teal" data-sub="role-sub-tools" data-tool-pane="roleToolsGuidePane" data-on-click="openTabTool" data-args='["tab-role", "role-sub-tools", "role-tools", "roleToolsGuidePane", "업무DB · 문서대장 · 협업 도구"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span>
+              <span class="hub-live-pill">실무 팁 4종</span>
+            </span>
             <span class="tab-hub-title">업무DB · 문서대장 · 협업 도구</span>
-            <span class="tab-hub-desc">T-닥터 · 보안공유 · JNE 메신저 · 구글·네이버 폼</span>
+            <span class="tab-hub-desc">전임자 업무 파악과 스마트 협업 실무 가이드</span>
+            <span class="hub-mini-chips">
+              <span class="hub-chip">T-닥터</span><span class="hub-chip">보안공유</span><span class="hub-chip">JNE 메신저</span><span class="hub-chip">구글·네이버 폼</span>
+            </span>
           </button>
         </div>
       </div>
@@ -1474,20 +1626,46 @@
       <div class="tab-hub">
         <div class="tab-hub-head">
           <h1>연수 실습</h1>
-          <p>강의안 실습 3종을 순서대로 직접 작성하고 바로 채점해 보세요.</p>
+          <p>강의안 실습 3단계를 순서대로 따라 하며 바로 채점해 보세요.</p>
         </div>
-        <div class="tab-hub-grid mb-2">
-          <button type="button" class="tab-hub-card" data-sub="lab-sub-1" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-1", null, null, "실습 1 · 성립전 예산 수립"]'>
+
+        <div class="hub-roadmap-summary mb-2">
+          <div class="hub-roadmap-summary-row">
+            <span class="fw-700 text-sm">실습 완주 로드맵</span>
+            <span id="hubLabSummaryText" class="text-xs fw-700 text-brand">0 / 3 완료</span>
+          </div>
+          <div class="hub-meter-track"><div id="hubLabProgressFill" class="hub-meter-fill"></div></div>
+        </div>
+
+        <div class="hub-roadmap-3 mb-2">
+          <button type="button" id="hubLabCard1" class="tab-hub-card hub-roadmap-card tone-emerald is-next" data-sub="lab-sub-1" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-1", null, null, "실습 1 · 성립전 예산 수립"]'>
+            <span class="hub-roadmap-head">
+              <span id="hubLabNode1" class="hub-roadmap-node">1</span>
+              <span id="hubLabStatus1" class="hub-live-pill">다음 실습</span>
+            </span>
             <span class="tab-hub-title">실습 1 · 성립전 예산 수립 (p.52)</span>
             <span class="tab-hub-desc">공생의 길 120만 원 예산 편성 및 자동 채점</span>
+            <span class="hub-mini-chips"><span class="hub-chip">120만 원</span><span class="hub-chip">간식 &lt;30%</span><span class="hub-chip">강사Ⅱ</span></span>
           </button>
-          <button type="button" class="tab-hub-card" data-sub="lab-sub-2" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-2", null, null, "실습 2 · 사전답사 기안문"]'>
+
+          <button type="button" id="hubLabCard2" class="tab-hub-card hub-roadmap-card tone-blue" data-sub="lab-sub-2" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-2", null, null, "실습 2 · 사전답사 기안문"]'>
+            <span class="hub-roadmap-head">
+              <span id="hubLabNode2" class="hub-roadmap-node">2</span>
+              <span id="hubLabStatus2" class="hub-live-pill">대기 중</span>
+            </span>
             <span class="tab-hub-title">실습 2 · 사전답사 기안문 (p.40)</span>
             <span class="tab-hub-desc">근거·예산·붙임 1·2 및 끝. 표기 자동 점검</span>
+            <span class="hub-mini-chips"><span class="hub-chip">근거·예산</span><span class="hub-chip">붙임 1·2</span><span class="hub-chip">끝. 표기</span></span>
           </button>
-          <button type="button" class="tab-hub-card" data-sub="lab-sub-3" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-3", null, null, "실습 3 · 업무 추진계획 초안"]'>
+
+          <button type="button" id="hubLabCard3" class="tab-hub-card hub-roadmap-card tone-violet" data-sub="lab-sub-3" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-3", null, null, "실습 3 · 업무 추진계획 초안"]'>
+            <span class="hub-roadmap-head">
+              <span id="hubLabNode3" class="hub-roadmap-node">3</span>
+              <span id="hubLabStatus3" class="hub-live-pill">대기 중</span>
+            </span>
             <span class="tab-hub-title">실습 3 · 업무 추진계획 초안</span>
             <span class="tab-hub-desc">생태 스케치 예시 · Plan B · A4 단독 인쇄</span>
+            <span class="hub-mini-chips"><span class="hub-chip">생태 스케치</span><span class="hub-chip">Plan B</span><span class="hub-chip">A4 인쇄</span></span>
           </button>
         </div>
 
@@ -1804,18 +1982,44 @@
           <h1>퀴즈 · 회계 FAQ</h1>
           <p>가벼운 O/X 워밍업, 50문항 종합 퀴즈, 학교회계 FAQ 중 골라 시작하세요.</p>
         </div>
-        <div class="tab-hub-grid">
-          <button type="button" class="tab-hub-card" data-sub="quiz-sub-play" data-on-click="openTabTool" data-args='["tab-quiz", "quiz-sub-play", null, null, "교직실무 종합 퀴즈 (50문항)"]'>
-            <span class="tab-hub-title">교직실무 종합 퀴즈 (50문항)</span>
-            <span class="tab-hub-desc">순서대로 · 10문항 랜덤 · 오답 노트 · 이수 리포트</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-sub="quiz-sub-faq" data-on-click="openTabTool" data-args='["tab-quiz", "quiz-sub-faq", null, null, "학교회계 FAQ 20문 20답"]'>
-            <span class="tab-hub-title">학교회계 FAQ 20문 20답</span>
-            <span class="tab-hub-desc">예산편성 · 세출집행 · 업무추진비 · 관리자 역할</span>
-          </button>
-          <button type="button" class="tab-hub-card" data-on-click="openNewbieModal" data-args='["newbiePaneOx"]'>
+        <div class="hub-visual-grid-3">
+          <button type="button" class="tab-hub-card hub-visual-card tone-amber" data-on-click="openNewbieModal" data-args='["newbiePaneOx"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+              <span class="hub-live-pill">워밍업</span>
+            </span>
             <span class="tab-hub-title">신규 교사 1분 O/X · 용어 카드</span>
             <span class="tab-hub-desc">부담 없이 푸는 O/X 15문항 · 행정 용어 18선</span>
+            <span class="hub-stamp-row">
+              <span id="hubNewbieDots" class="hub-stamp-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+              <span id="hubNewbieStampText" class="hub-meter-label">스탬프 0/5</span>
+            </span>
+          </button>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-blue" data-sub="quiz-sub-play" data-on-click="openTabTool" data-args='["tab-quiz", "quiz-sub-play", null, null, "교직실무 종합 퀴즈 (50문항)"]'>
+            <span class="hub-card-top">
+              <span class="hub-ring-box" aria-hidden="true">
+                <svg class="hub-ring-svg" viewBox="0 0 44 44">
+                  <circle class="hub-ring-bg" cx="22" cy="22" r="18"></circle>
+                  <circle id="hubQuizRingArc" class="hub-ring-arc" cx="22" cy="22" r="18"></circle>
+                </svg>
+                <span id="hubQuizRingText" class="hub-ring-num">0%</span>
+              </span>
+              <span id="hubQuizStatText" class="hub-live-pill">0/50 응시</span>
+            </span>
+            <span class="tab-hub-title">교직실무 종합 퀴즈 (50문항)</span>
+            <span class="tab-hub-desc">순서대로 · 10문항 랜덤 · 오답 노트 · 이수 리포트</span>
+            <span class="hub-mini-chips"><span class="hub-chip">10문항 랜덤</span><span class="hub-chip">오답 노트</span><span class="hub-chip">리포트</span></span>
+          </button>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-emerald" data-sub="quiz-sub-faq" data-on-click="openTabTool" data-args='["tab-quiz", "quiz-sub-faq", null, null, "학교회계 FAQ 20문 20답"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg></span>
+              <span class="hub-live-pill">20문 20답</span>
+            </span>
+            <span class="tab-hub-title">학교회계 FAQ 20문 20답</span>
+            <span class="tab-hub-desc">현장에서 가장 자주 묻는 학교회계 핵심 문답</span>
+            <span class="hub-mini-chips"><span class="hub-chip">예산편성</span><span class="hub-chip">세출집행</span><span class="hub-chip">업무추진비</span><span class="hub-chip">관리자</span></span>
           </button>
         </div>
       </div>
@@ -2006,7 +2210,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
-          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.2</div>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.3</div>
         </div>
       </div>
     </div>
@@ -2071,17 +2275,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=4.2.0"></script>
-  <script defer src="js/qr.js?v=4.2.0"></script>
-  <script defer src="js/app/core.js?v=4.2.0"></script>
-  <script defer src="js/app/shell.js?v=4.2.0"></script>
-  <script defer src="js/app/home.js?v=4.2.0"></script>
-  <script defer src="js/app/doc.js?v=4.2.0"></script>
-  <script defer src="js/app/budget.js?v=4.2.0"></script>
-  <script defer src="js/app/role.js?v=4.2.0"></script>
-  <script defer src="js/app/lab.js?v=4.2.0"></script>
-  <script defer src="js/app/quiz.js?v=4.2.0"></script>
-  <script defer src="js/app/search.js?v=4.2.0"></script>
-  <script defer src="js/app.js?v=4.2.0"></script>
+  <script defer src="js/data.js?v=4.3.0"></script>
+  <script defer src="js/qr.js?v=4.3.0"></script>
+  <script defer src="js/app/core.js?v=4.3.0"></script>
+  <script defer src="js/app/shell.js?v=4.3.0"></script>
+  <script defer src="js/app/home.js?v=4.3.0"></script>
+  <script defer src="js/app/doc.js?v=4.3.0"></script>
+  <script defer src="js/app/budget.js?v=4.3.0"></script>
+  <script defer src="js/app/role.js?v=4.3.0"></script>
+  <script defer src="js/app/lab.js?v=4.3.0"></script>
+  <script defer src="js/app/quiz.js?v=4.3.0"></script>
+  <script defer src="js/app/search.js?v=4.3.0"></script>
+  <script defer src="js/app.js?v=4.3.0"></script>
 </body>
 </html>

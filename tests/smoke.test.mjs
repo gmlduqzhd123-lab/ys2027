@@ -1036,3 +1036,40 @@ test("v4.2 전략 A: 3층 탭 철거 -> 평평한 도구 목록(Hub) · 1도구 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("v4.3 1안 도식화: 공문 4단계 흐름도, 회계 4단계 보드, 실습 연결 로드맵, 퀴즈 SVG 진도 링 실시간 연동", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 공문서 4단계 파이프라인 + 하단 보조 사전
+  await page.evaluate(() => window.switchMainTab("tab-doc"));
+  assert.equal(await page.locator("#tab-doc .hub-flow-4 .hub-flow-card").count(), 4, "공문 4단계 노드");
+  assert.equal(await page.locator("#tab-doc .hub-aux-card").count(), 1, "공문 보조 사전 바");
+
+  // 2. 학교회계 4단계 생애주기 보드 (4레인 · 10도구)
+  await page.evaluate(() => window.switchMainTab("tab-budget"));
+  assert.equal(await page.locator("#tab-budget .hub-cycle-node").count(), 4, "회계 4단계 표시");
+  assert.equal(await page.locator("#tab-budget .hub-lanes-grid .hub-lane").count(), 4, "회계 4개 레인");
+  assert.equal(await page.locator("#tab-budget .hub-lane-card").count(), 10, "회계 10개 도구 카드");
+
+  // 3. 연수 실습 3단계 로드맵: 실습 1 완료 -> 체크 노드 & 실습 2 다음 강조로 실시간 전환
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-1"));
+  await page.evaluate(() => window.fillLab1Answer());
+  await page.click("#tab-lab .tool-back-btn");
+  assert.equal((await page.textContent("#hubLabSummaryText")).trim(), "1 / 3 완료");
+  assert.equal((await page.textContent("#hubLabNode1")).trim(), "✔");
+  assert.equal((await page.textContent("#hubLabStatus1")).trim(), "통과 완료");
+  assert.equal((await page.textContent("#hubLabStatus2")).trim(), "다음 실습");
+  assert.ok(await page.evaluate(() => document.getElementById("hubLabCard1").classList.contains("is-done")));
+  assert.ok(await page.evaluate(() => document.getElementById("hubLabCard2").classList.contains("is-next")));
+
+  // 4. 퀴즈·FAQ 3열 학습 보드: 1문항 응시 -> SVG 진도 링 & 응시 수 실시간 갱신
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  await page.click("#quizListContainer .quiz-option:not([disabled])");
+  await page.click("#tab-quiz .tool-back-btn");
+  assert.equal((await page.textContent("#hubQuizRingText")).trim(), "2%");
+  assert.equal((await page.textContent("#hubQuizStatText")).trim(), "1/50 응시");
+  assert.equal(await page.locator("#hubNewbieDots > span").count(), 5, "스탬프 점 5개");
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

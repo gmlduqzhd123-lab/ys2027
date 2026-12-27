@@ -3122,3 +3122,649 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
   .tool-back-btn { min-height: 40px; }
   body.header-hidden .tool-back-bar { top: 0.35rem; }
 }
+
+/* ==========================================
+   v4.3 1안: 탭별 업무 흐름도(Workflow Map) · 인포그래픽 도식화
+========================================== */
+.tone-blue    { --tone-fg: #1d4ed8; --tone-bg: #eff6ff; --tone-border: #bfdbfe; }
+.tone-indigo  { --tone-fg: #4338ca; --tone-bg: #eef2ff; --tone-border: #c7d2fe; }
+.tone-violet  { --tone-fg: #6d28d9; --tone-bg: #f5f3ff; --tone-border: #ddd6fe; }
+.tone-emerald { --tone-fg: #047857; --tone-bg: #ecfdf5; --tone-border: #a7f3d0; }
+.tone-teal    { --tone-fg: #0f766e; --tone-bg: #f0fdfa; --tone-border: #99f6e4; }
+.tone-amber   { --tone-fg: #b45309; --tone-bg: #fffbeb; --tone-border: #fde68a; }
+.tone-rose    { --tone-fg: #be123c; --tone-bg: #fff1f2; --tone-border: #fecdd3; }
+
+[data-theme="dark"] .tone-blue    { --tone-fg: #60a5fa; --tone-bg: rgba(59, 130, 246, 0.16); --tone-border: rgba(96, 165, 250, 0.34); }
+[data-theme="dark"] .tone-indigo  { --tone-fg: #818cf8; --tone-bg: rgba(99, 102, 241, 0.16); --tone-border: rgba(129, 140, 248, 0.34); }
+[data-theme="dark"] .tone-violet  { --tone-fg: #a78bfa; --tone-bg: rgba(139, 92, 246, 0.16); --tone-border: rgba(167, 139, 250, 0.34); }
+[data-theme="dark"] .tone-emerald { --tone-fg: #34d399; --tone-bg: rgba(16, 185, 129, 0.16); --tone-border: rgba(52, 211, 153, 0.34); }
+[data-theme="dark"] .tone-teal    { --tone-fg: #2dd4bf; --tone-bg: rgba(20, 184, 166, 0.16); --tone-border: rgba(45, 212, 191, 0.34); }
+[data-theme="dark"] .tone-amber   { --tone-fg: #fbbf24; --tone-bg: rgba(245, 158, 11, 0.16); --tone-border: rgba(251, 191, 36, 0.34); }
+[data-theme="dark"] .tone-rose    { --tone-fg: #fb7185; --tone-bg: rgba(244, 63, 94, 0.16); --tone-border: rgba(251, 113, 133, 0.34); }
+
+/* 도식 카드에서는 기본 오른쪽 화살표 대신 전용 시각 요소를 사용 */
+.hub-flow-card::after,
+.hub-aux-card::after,
+.hub-visual-card::after,
+.hub-roadmap-card::after {
+  content: none;
+}
+
+.hub-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--tone-bg, var(--brand-soft));
+  color: var(--tone-fg, var(--brand-primary));
+  border: 1px solid var(--tone-border, transparent);
+  flex-shrink: 0;
+}
+
+.hub-icon-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+.hub-icon .svg-icon {
+  width: 19px;
+  height: 19px;
+}
+
+.hub-icon-sm .svg-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.hub-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.hub-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 0.48rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--tone-fg, var(--brand-primary));
+  background: var(--tone-bg, var(--brand-soft));
+  border: 1px solid var(--tone-border, transparent);
+}
+
+.hub-live-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.56rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--tone-fg, var(--text-secondary));
+  background: var(--tone-bg, var(--bg-tertiary));
+  white-space: nowrap;
+}
+
+.hub-live-pill.urgent {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.hub-mini-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+  width: 100%;
+}
+
+.hub-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+}
+
+/* 공문서 4단계 파이프라인 흐름도 */
+.hub-flow-4 {
+  display: grid;
+  grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.hub-flow-arrow {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.hub-flow-card {
+  padding: 1.05rem 1rem;
+  border-radius: 14px;
+  border-top: 3px solid var(--tone-fg);
+  justify-content: flex-start;
+  gap: 0.25rem;
+}
+
+.hub-flow-card .tab-hub-title,
+.hub-flow-card .tab-hub-desc,
+.hub-visual-card .tab-hub-title,
+.hub-visual-card .tab-hub-desc,
+.hub-roadmap-card .tab-hub-title,
+.hub-roadmap-card .tab-hub-desc,
+.hub-aux-card .tab-hub-title,
+.hub-aux-card .tab-hub-desc {
+  padding-right: 0;
+}
+
+.hub-flow-card:hover,
+.hub-aux-card:hover,
+.hub-visual-card:hover,
+.hub-roadmap-card:hover {
+  border-color: var(--tone-fg, var(--brand-primary));
+}
+
+.hub-aux-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 14px;
+  border-left: 4px solid var(--tone-fg);
+}
+
+.hub-aux-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.hub-aux-pill {
+  flex-shrink: 0;
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--tone-fg);
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-border);
+  white-space: nowrap;
+}
+
+/* 학교회계: 슬림 기준 배너 + 4단계 생애주기 보드 */
+.tab-hub .basis-banner {
+  padding: 0.65rem 0.95rem;
+  font-size: 0.81rem;
+  border-radius: 12px;
+}
+
+.tab-hub .basis-banner > .row-between {
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 0.75rem !important;
+}
+
+.tab-hub .basis-banner > .row-between > div {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.tab-hub .basis-banner button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.hub-cycle-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.62rem 1rem;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-xs);
+  flex-wrap: wrap;
+}
+
+.hub-cycle-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hub-cycle-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--tone-fg);
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-border);
+}
+
+.hub-cycle-sep {
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.hub-lanes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.95rem;
+}
+
+.hub-lane {
+  display: flex;
+  flex-direction: column;
+  padding: 0.95rem;
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--tone-fg);
+  box-shadow: var(--shadow-xs);
+}
+
+.hub-lane-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.7rem;
+}
+
+.hub-lane-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.hub-lane-count {
+  margin-left: auto;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.hub-lane-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.hub-lane-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.72rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 11px;
+  background: var(--bg-primary);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.hub-lane-card::after {
+  content: "›";
+  right: 0.85rem;
+  font-size: 1.05rem;
+}
+
+.hub-lane-card:hover {
+  transform: translateX(2px);
+  background: var(--tone-bg);
+  border-color: var(--tone-border);
+  box-shadow: none;
+}
+
+.hub-lane-card:hover::after {
+  color: var(--tone-fg);
+}
+
+.hub-lane-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  flex: 1;
+  min-width: 0;
+  padding-right: 1rem;
+}
+
+.hub-lane-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.hub-lane-card .tab-hub-title {
+  font-size: 0.9rem;
+  padding-right: 0;
+}
+
+.hub-lane-card .tab-hub-desc {
+  font-size: 0.77rem;
+  padding-right: 0;
+}
+
+/* 보직·AI 2x2 & 퀴즈·FAQ 3열 비주얼 대시보드 카드 */
+.hub-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.95rem;
+}
+
+.hub-visual-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.95rem;
+}
+
+.hub-visual-card {
+  padding: 1.15rem 1.2rem;
+  border-radius: 15px;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  border-top: 3px solid var(--tone-fg);
+}
+
+.hub-meter-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
+}
+
+.hub-meter-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.hub-meter-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--tone-fg, var(--brand-primary));
+  transition: width 0.35s ease;
+}
+
+.hub-meter-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.hub-mini-flow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.hub-mini-node {
+  padding: 0.22rem 0.56rem;
+  border-radius: 7px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--tone-fg);
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-border);
+}
+
+.hub-mini-arrow {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* 연수 실습 3단계 연결 로드맵 */
+.hub-roadmap-summary {
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-xs);
+}
+
+.hub-roadmap-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.hub-roadmap-summary .hub-meter-fill {
+  background: var(--success-fill);
+}
+
+.hub-roadmap-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+}
+
+.hub-roadmap-card {
+  padding: 1.15rem 1.1rem;
+  border-radius: 15px;
+  justify-content: flex-start;
+  gap: 0.28rem;
+  border-top: 3px solid var(--tone-fg);
+}
+
+.hub-roadmap-card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 2.05rem;
+  right: -1.15rem;
+  width: 1.1rem;
+  height: 2px;
+  background: var(--border-strong);
+  transform: none;
+  pointer-events: none;
+}
+
+.hub-roadmap-card.is-done:not(:last-child)::after {
+  background: var(--success-fill);
+}
+
+.hub-roadmap-card:hover::after {
+  transform: none;
+}
+
+.hub-roadmap-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.hub-roadmap-node {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--tone-fg);
+  background: var(--tone-bg);
+  border: 2px solid var(--tone-border);
+}
+
+.hub-roadmap-card.is-next {
+  border-color: var(--tone-fg);
+  box-shadow: 0 0 0 3px var(--tone-bg), var(--shadow-sm);
+}
+
+.hub-roadmap-card.is-done .hub-roadmap-node {
+  background: var(--success-fill);
+  border-color: var(--success-fill);
+  color: #ffffff;
+}
+
+.hub-roadmap-card.is-done .hub-live-pill {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+/* 퀴즈 SVG 원형 진도 링 & 신규 스탬프 점 */
+.hub-ring-box {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.hub-ring-svg {
+  width: 44px;
+  height: 44px;
+}
+
+.hub-ring-bg {
+  fill: none;
+  stroke: var(--bg-tertiary);
+  stroke-width: 4;
+}
+
+.hub-ring-arc {
+  fill: none;
+  stroke: var(--tone-fg, var(--brand-primary));
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 113.1;
+  stroke-dashoffset: 113.1;
+  transform: rotate(-90deg);
+  transform-origin: 22px 22px;
+  transition: stroke-dashoffset 0.35s ease;
+}
+
+.hub-ring-num {
+  position: absolute;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--tone-fg, var(--brand-primary));
+}
+
+.hub-stamp-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
+}
+
+.hub-stamp-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.hub-stamp-dots > span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  border: 1.5px solid var(--border-strong);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.hub-stamp-dots > span.on {
+  background: var(--tone-fg);
+  border-color: var(--tone-fg);
+}
+
+@media (max-width: 960px) {
+  .hub-flow-4 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+  .hub-flow-arrow { display: none; }
+}
+
+@media (max-width: 820px) {
+  .hub-visual-grid-3,
+  .hub-roadmap-3 {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .hub-roadmap-card:not(:last-child)::after {
+    content: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .hub-flow-4,
+  .hub-lanes-grid,
+  .hub-visual-grid {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .hub-flow-card {
+    border-top: 1px solid var(--border-color);
+    border-left: 4px solid var(--tone-fg);
+  }
+  .hub-aux-card {
+    flex-wrap: wrap;
+    padding: 0.9rem 1rem;
+  }
+  .hub-aux-pill {
+    margin-left: auto;
+  }
+  .hub-cycle-strip {
+    justify-content: flex-start;
+    gap: 0.35rem 0.55rem;
+    padding: 0.55rem 0.75rem;
+  }
+  .tab-hub .basis-banner > .row-between {
+    flex-wrap: wrap !important;
+  }
+}

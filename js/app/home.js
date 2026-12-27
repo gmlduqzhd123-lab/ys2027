@@ -168,6 +168,84 @@
     if (mobileBadge) mobileBadge.textContent = `${labsDone}/3`;
     const tileDesc = document.getElementById("homeTileLabDesc");
     if (tileDesc) tileDesc.textContent = `실습 ${labsDone}/3 · 50문항 · FAQ`;
+    updateHubVisualStats();
+  }
+
+  function updateHubVisualStats() {
+    // 1. 학교회계 개산급 정산 마감 뱃지
+    const settleBadge = document.getElementById("hubSettleBadge");
+    if (settleBadge) {
+      const dl = settlementDeadline(appState.settlement?.endDate);
+      if (dl) {
+        const tag = dl.diff < 0 ? `마감 D+${Math.abs(dl.diff)}` : dl.diff === 0 ? "오늘 마감" : `정산 D-${dl.diff}`;
+        settleBadge.textContent = tag;
+        settleBadge.classList.toggle("urgent", dl.diff <= 2);
+      } else {
+        settleBadge.textContent = "5일 마감";
+        settleBadge.classList.remove("urgent");
+      }
+    }
+
+    // 2. 보직 한해살이 월별 기준 & 체크 진행률
+    const monthPill = document.getElementById("hubRoleMonthPill");
+    if (monthPill) monthPill.textContent = `${new Date().getMonth() + 1}월 기준`;
+    const roleFill = document.getElementById("hubRoleBarFill");
+    const roleCount = document.getElementById("hubRoleCount");
+    if (roleFill || roleCount) {
+      const selected = new Set(appState.selectedDepts || ["dept-academic"]);
+      const depts = (window.EDU_DATA?.departments || []).filter((d) => selected.has(d.id));
+      const allIds = [];
+      depts.forEach((d) => d.periods.forEach((p) => p.tasks.forEach((t) => allIds.push(t.id))));
+      (appState.customTasks || []).forEach((ct) => { if (selected.has(ct.deptId)) allIds.push(ct.id); });
+      const checkedMap = appState.checkedTasks || {};
+      const doneInSelected = allIds.filter((id) => checkedMap[id]).length;
+      const total = allIds.length;
+      const pct = total > 0 ? Math.round((doneInSelected / total) * 100) : 0;
+      if (roleFill) roleFill.style.width = `${pct}%`;
+      if (roleCount) roleCount.textContent = total > 0 ? `담당 완료 ${doneInSelected}/${total}` : `완료 ${Object.values(checkedMap).filter(Boolean).length}건`;
+    }
+
+    // 3. 연수 실습 3단계 연결 로드맵 상태
+    const labs = appState.labsCompleted || {};
+    const labFlags = [Boolean(labs.lab1), Boolean(labs.lab2), Boolean(labs.lab3)];
+    const labsDone = labFlags.filter(Boolean).length;
+    const firstUndone = labFlags.indexOf(false);
+    const labSummary = document.getElementById("hubLabSummaryText");
+    const labFill = document.getElementById("hubLabProgressFill");
+    if (labSummary) labSummary.textContent = labsDone === 3 ? "3 / 3 모두 완주!" : `${labsDone} / 3 완료`;
+    if (labFill) labFill.style.width = `${Math.round((labsDone / 3) * 100)}%`;
+    labFlags.forEach((done, idx) => {
+      const n = idx + 1;
+      const card = document.getElementById(`hubLabCard${n}`);
+      const node = document.getElementById(`hubLabNode${n}`);
+      const status = document.getElementById(`hubLabStatus${n}`);
+      const isNext = !done && firstUndone === idx;
+      if (card) {
+        card.classList.toggle("is-done", done);
+        card.classList.toggle("is-next", isNext);
+      }
+      if (node) node.textContent = done ? "✔" : String(n);
+      if (status) status.textContent = done ? "통과 완료" : isNext ? "다음 실습" : "대기 중";
+    });
+
+    // 4. 퀴즈 SVG 원형 진도 링 & 신규 교사 5스탬프 점
+    const totalQuiz = (window.EDU_DATA?.quizQuestions || []).length || 50;
+    const answeredQuiz = Object.keys(appState.quizAnswers || {}).length;
+    const quizPct = Math.min(100, Math.round((answeredQuiz / totalQuiz) * 100));
+    const ringArc = document.getElementById("hubQuizRingArc");
+    const ringText = document.getElementById("hubQuizRingText");
+    const quizStat = document.getElementById("hubQuizStatText");
+    if (ringArc) ringArc.style.strokeDashoffset = (113.1 * (1 - quizPct / 100)).toFixed(1);
+    if (ringText) ringText.textContent = `${quizPct}%`;
+    if (quizStat) quizStat.textContent = `${answeredQuiz}/${totalQuiz} 응시`;
+
+    const stats = getNewbieStampStats();
+    const stampText = document.getElementById("hubNewbieStampText");
+    if (stampText) stampText.textContent = `스탬프 ${stats.earned}/5`;
+    const dotsWrap = document.getElementById("hubNewbieDots");
+    if (dotsWrap) {
+      [...dotsWrap.children].forEach((dot, i) => dot.classList.toggle("on", i < stats.earned));
+    }
   }
 
   // ==========================================
@@ -189,6 +267,7 @@
     nb[key] = true;
     persistState();
     renderHomeWorkspaceHub();
+    updateHubVisualStats();
     if (document.getElementById("newbieModalBackdrop")?.classList.contains("open")) {
       renderAllNewbiePanes();
     }
