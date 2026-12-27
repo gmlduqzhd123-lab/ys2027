@@ -271,7 +271,7 @@
     });
     window.EDU_DATA.shortcuts.forEach((s) => {
       if (match(s.key, s.desc, "단축키")) {
-        results.push({ badge: "에듀파인 단축키", title: s.key, desc: s.desc, tab: "tab-home", cardId: "homeShortcutsCard" });
+        results.push({ badge: "에듀파인 단축키", title: s.key, desc: s.desc, tab: "tab-doc", sub: "doc-sub-builder", cardId: "homeShortcutsCard" });
       }
     });
     window.EDU_DATA.quizQuestions.forEach((qz, idx) => {

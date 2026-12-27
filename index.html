@@ -24,43 +24,36 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=3.8.0" />
-  <link rel="stylesheet" href="css/styles.css?v=3.8.0" />
-  <script defer src="./ys-install.js?v=3.8.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=3.9.0" />
+  <link rel="stylesheet" href="css/styles.css?v=3.9.0" />
+  <script defer src="./ys-install.js?v=3.9.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
 
-  <!-- 상단 고정 헤더 -->
+  <!-- 상단 고정 1줄 슬림 헤더 -->
   <header class="app-header">
     <div class="header-top">
       <div class="brand-wrap" data-on-click="switchMainTab" data-args='["tab-home"]' role="button" tabindex="0">
         <div class="brand-logo" aria-hidden="true">
-          <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m9 9.5 2 2 4-4"/></svg>
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m9 9.5 2 2 4-4"/></svg>
         </div>
-        <div>
-          <div class="brand-title">
-            <span class="lbl-full">슬기로운 교직실무 포털</span><span class="lbl-short" aria-hidden="true">교직실무</span>
-            <span class="brand-badge">2027 초등 1정 연수 v3.8</span>
-          </div>
+        <div class="brand-title">
+          <span class="lbl-full">교직실무</span><span class="lbl-short" aria-hidden="true">교직실무</span>
         </div>
       </div>
 
-      <div class="header-actions">
-        <div class="global-search-wrap">
-          <span class="search-icon" aria-hidden="true">
-            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          </span>
-          <input
-            type="text"
-            id="globalSearchTrigger" aria-label="통합 검색 열기"
-            class="global-search-input"
-            placeholder="표기·비목·강사료·FAQ 검색"
-            readonly
-          />
-          <span class="search-kbd">Ctrl+K</span>
-        </div>
+      <!-- 데스크톱 메인 6대 탭 내비게이션 (1줄 통합) -->
+      <nav class="main-nav" role="tablist" aria-label="주요 메뉴">
+        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-tab="tab-home">홈</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-doc">공문서</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-budget">회계</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-role">보직·AI</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-lab">실습 <span class="tab-count" id="navLabBadge">0/3</span></button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-quiz">퀴즈·FAQ</button>
+      </nav>
 
+      <div class="header-actions">
         <button type="button" data-ys-install class="icon-btn icon-btn-accent mobile-only ys-m" aria-label="앱 설치">📲 설치</button>
         <button type="button" id="ysMobileQrBtn" class="icon-btn mobile-only ys-m" aria-label="QR 코드로 접속">📱 QR</button>
         <button type="button" id="mobileSearchBtn" class="icon-btn mobile-only" aria-label="통합 검색 열기">
@@ -71,55 +64,21 @@
         </button>
 
         <div class="header-tools" id="headerTools">
+          <button type="button" id="globalSearchTrigger" class="icon-btn desktop-only-btn" aria-label="통합 검색 열기" title="통합 검색 (Ctrl+K)">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+
           <button type="button" data-ys-install class="icon-btn icon-btn-accent" title="홈 화면에 앱으로 설치">
             <span>📲 <span class="ys-wide">앱 </span>설치</span>
           </button>
 
-          <button type="button" id="openQrShareBtn" class="icon-btn" title="현재 화면 QR 코드로 연수생과 공유">
-            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
-            <span>QR</span><span class="menu-only">코드 공유</span>
-          </button>
-
-          <button type="button" id="themeToggleBtn" class="icon-btn" title="다크/라이트 모드 전환">
-            <span id="themeIcon">🌙</span>
-            <span id="themeLabel">다크</span><span class="menu-only"> 모드</span>
-          </button>
-
-          <button type="button" id="openSettingsBtn" class="icon-btn" title="화면 확대 · 큰 글씨 · 설정 · 백업">
+          <button type="button" id="openSettingsBtn" class="icon-btn" title="화면 설정 · QR · 다크 모드 · 백업">
             <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span>설정</span>
           </button>
         </div>
       </div>
     </div>
-
-    <!-- 데스크톱 메인 6대 탭 내비게이션 -->
-    <nav class="main-nav" role="tablist" aria-label="주요 메뉴">
-      <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-tab="tab-home">
-        <svg class="svg-icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        홈
-      </button>
-      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-doc">
-        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-        공문서
-      </button>
-      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-budget">
-        <svg class="svg-icon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-        회계
-      </button>
-      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-role">
-        <svg class="svg-icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-        보직·AI
-      </button>
-      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-lab">
-        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        연수 실습 <span class="tab-count" id="navLabBadge">0/3</span>
-      </button>
-      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-quiz">
-        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-        퀴즈·FAQ
-      </button>
-    </nav>
   </header>
 
   <!-- 모바일 하단 고정 내비게이션 -->
@@ -157,236 +116,66 @@
   <main class="main-container" id="mainContent" tabindex="-1">
 
     <!-- ==========================================
-         TAB 1: 홈 (3초 만에 할 일을 고르는 간결한 시작 화면)
+         TAB 1: 홈 (구글·네이버형 초단순 검색 + 4타일)
     =========================================== -->
     <section id="tab-home" class="tab-panel active">
       <div id="homeStorageNotice" hidden></div>
 
-      <!-- 1단: 한 줄 안내 + 대형 검색 + 상황 스위치 -->
-      <div class="home-start-hero">
-        <div class="home-start-top">
-          <div>
-            <div class="home-eyebrow">2027 초등 1급 정교사 자격연수 · 오프라인 지원</div>
-            <h1>무엇을 하시겠어요?</h1>
-            <p class="home-start-sub">아래에서 필요한 작업을 고르거나 검색창으로 바로 이동하세요.</p>
-          </div>
-          <div class="home-mode-switch" role="tablist" aria-label="홈 화면 모드 선택">
-            <button type="button" id="homeModeWorkBtn" class="home-mode-btn active" role="tab" aria-selected="true" data-on-click="setHomeMode" data-args='["work"]'>학교 실무</button>
-            <button type="button" id="homeModeTrainBtn" class="home-mode-btn" role="tab" aria-selected="false" data-on-click="setHomeMode" data-args='["train"]'>1정 연수 진행</button>
-          </div>
-        </div>
+      <div class="home-zen-wrap">
+        <h1 class="home-zen-title">슬기로운 교직실무</h1>
+        <p class="home-zen-sub">2027 초등 1급 정교사 자격연수</p>
 
         <button type="button" id="homeSearchBtn" class="home-search-bar" aria-label="통합 검색 열기">
           <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span class="home-search-placeholder">공문 교정, 비목, 강사료, 출장 여비, 개산급, FAQ 검색...</span>
+          <span class="home-search-placeholder">필요한 업무나 계산기 검색...</span>
           <span class="home-search-kbd">Ctrl+K</span>
         </button>
-      </div>
 
-      <!-- 2단 (A): 학교 실무 핵심 4카드 -->
-      <div id="homeWorkPanel" class="home-action-grid mb-2">
-        <button type="button" class="home-action-card" data-on-click="switchMainTab" data-args='["tab-doc", "doc-sub-linter"]'>
-          <div class="home-action-icon home-icon-blue" aria-hidden="true">
-            <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-          </div>
-          <div class="home-action-body">
-            <div class="row-between">
-              <span class="home-action-title">1. 공문서 작성 · 교정</span>
-              <span id="homeCardDocBadge" class="badge badge-blue">바로 시작</span>
-            </div>
-            <div class="home-action-desc">표기·24시간제 교정, 기안문 빌더, 결재선·동의서</div>
-          </div>
-        </button>
+        <div id="homeWorkPanel" class="home-tile-grid">
+          <button type="button" class="home-tile" data-on-click="switchMainTab" data-args='["tab-doc", "doc-sub-linter"]'>
+            <span class="home-action-icon home-icon-blue" aria-hidden="true">
+              <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+            </span>
+            <span class="home-tile-text">
+              <span class="home-tile-title">공문서</span>
+              <span class="home-tile-desc">교정 · 기안 · 동의서</span>
+            </span>
+          </button>
 
-        <button type="button" class="home-action-card" data-on-click="switchMainTab" data-args='["tab-budget", "budget-sub-finder"]'>
-          <div class="home-action-icon home-icon-green" aria-hidden="true">
-            <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-          </div>
-          <div class="home-action-body">
-            <div class="row-between">
-              <span class="home-action-title">2. 예산 · 강사료 · 여비</span>
-              <span class="badge badge-green">바로 시작</span>
-            </div>
-            <div class="home-action-desc">비목 3초 찾기, 강사료(8.8%), 출장 여비, 개산급 정산</div>
-          </div>
-        </button>
+          <button type="button" class="home-tile" data-on-click="switchMainTab" data-args='["tab-budget", "budget-sub-finder"]'>
+            <span class="home-action-icon home-icon-green" aria-hidden="true">
+              <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            </span>
+            <span class="home-tile-text">
+              <span class="home-tile-title">학교회계</span>
+              <span class="home-tile-desc">비목 · 강사료 · 여비 · 정산</span>
+            </span>
+          </button>
 
-        <button type="button" class="home-action-card" data-on-click="switchMainTab" data-args='["tab-role", "role-sub-dept"]'>
-          <div class="home-action-icon home-icon-purple" aria-hidden="true">
-            <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-          </div>
-          <div class="home-action-body">
-            <div class="row-between">
-              <span class="home-action-title">3. 이달의 보직 · AI 협업</span>
-              <span id="homeCardRoleBadge" class="badge badge-purple">이달 할 일</span>
-            </div>
-            <div class="home-action-desc">내 부서 이번 달 체크리스트, JneGPT 안전 프롬프트</div>
-          </div>
-        </button>
+          <button type="button" class="home-tile" data-on-click="switchMainTab" data-args='["tab-role", "role-sub-dept"]'>
+            <span class="home-action-icon home-icon-purple" aria-hidden="true">
+              <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </span>
+            <span class="home-tile-text">
+              <span class="home-tile-title">보직 · AI</span>
+              <span class="home-tile-desc">월별 업무 · 안전 프롬프트</span>
+            </span>
+          </button>
 
-        <button type="button" class="home-action-card" data-on-click="switchMainTab" data-args='["tab-lab", "lab-sub-1"]'>
-          <div class="home-action-icon home-icon-amber" aria-hidden="true">
-            <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div class="home-action-body">
-            <div class="row-between">
-              <span class="home-action-title">4. 연수 실습 · 50문항 퀴즈</span>
-              <span id="homeCardLabBadge" class="badge badge-amber">실습 0/3</span>
-            </div>
-            <div class="home-action-desc">실습 1·2·3 자동 채점, 10문항 실전 퀴즈, 회계 FAQ</div>
-          </div>
-        </button>
-      </div>
-
-      <!-- 2단 (B): 1정 연수 진행 모드 (순서대로 따라하는 4단계 로드맵) -->
-      <div id="homeTrainPanel" class="card mb-2" hidden></div>
-
-      <!-- 3단 (1): 내 작업 이어하기 · 이달의 보직 할 일 (첫 방문은 접힘, 재방문·기록 생성 시 자동 펼침) -->
-      <details id="homeMyWorkDetails" class="home-accordion mb-2">
-        <summary>
-          <span class="home-accordion-title">내 작업 이어하기 · 이달의 보직 할 일</span>
-          <span id="homeMyWorkSummaryMeta" class="home-accordion-meta">펼쳐 보기</span>
-        </summary>
-        <div class="home-accordion-body">
-          <div class="grid-2" id="homeWorkspaceHub">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title" id="homeMonthTasksTitle">이달의 내 보직 할 일</h2>
-                  <div class="card-subtitle">홈에서 바로 완료 체크하고 전체 월별 타임라인으로 이동하세요.</div>
-                </div>
-                <button type="button" class="btn btn-sm btn-secondary" data-on-click="openRoleMonthView">월별 전체 보기 →</button>
-              </div>
-              <div id="homeMonthTasksWidget"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">최근 작업 이어하기 & 실무 알림</h2>
-                  <div class="card-subtitle">작성 중인 기안문, 개산급 정산 마감 D-Day, 미완료 실습으로 1클릭 복귀합니다.</div>
-                </div>
-                <span class="badge badge-blue">자동 임시저장</span>
-              </div>
-              <div id="homeQuickResumeWidget" class="stack-sm"></div>
-            </div>
-          </div>
+          <button type="button" class="home-tile" data-on-click="switchMainTab" data-args='["tab-lab", "lab-sub-1"]'>
+            <span class="home-action-icon home-icon-amber" aria-hidden="true">
+              <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span class="home-tile-text">
+              <span class="home-tile-title">연수 · 퀴즈</span>
+              <span class="home-tile-desc" id="homeTileLabDesc">실습 0/3 · 50문항 · FAQ</span>
+            </span>
+          </button>
         </div>
-      </details>
 
-      <!-- 3단 (2): 참고자료 · 단축키 · 항목 위계 · 외부 링크 (필요할 때만 펼쳐 보기) -->
-      <details id="homeReferenceDetails" class="home-accordion">
-        <summary>
-          <span class="home-accordion-title">참고자료 · 에듀파인 단축키 · 항목 위계 · 실습 링크</span>
-          <span class="home-accordion-meta">필요할 때 펼쳐 보기</span>
-        </summary>
-        <div class="home-accordion-body stack-md">
-          <!-- 단축키 & 항목 위계 표준 -->
-          <div class="grid-2">
-            <div class="card" id="homeShortcutsCard">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">1분을 아끼는 K-에듀파인 기안문 단축키</h2>
-                  <div class="card-subtitle">강의안 p.16~18 기안문·표 편집 핵심 단축키</div>
-                </div>
-                <span class="badge badge-amber">실무 필수</span>
-              </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>단축키 / 조작</th>
-                      <th>실무 작동 기능 및 팁</th>
-                    </tr>
-                  </thead>
-                  <tbody id="shortcutsTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">공문서 항목 구분 순서 및 들여쓰기 표준</h2>
-                  <div class="card-subtitle">행정업무운영편람 기준 · 단계마다 1타(띄어쓰기 2번) 들여쓰기</div>
-                </div>
-                <span class="badge badge-green">어문규범</span>
-              </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>단계</th>
-                      <th>기호</th>
-                      <th>들여쓰기</th>
-                      <th>작성 예시</th>
-                    </tr>
-                  </thead>
-                  <tbody id="hierarchyTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- 강의안 6개 모듈 바로가기 카드 -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">강의안 6대 모듈 핵심 요약</h2>
-                <div class="card-subtitle">교직실무 연수 강의안(92쪽)과 부속 참고자료 9종 전체를 인터랙티브 도구로 연결했습니다.</div>
-              </div>
-              <span class="badge badge-blue">92쪽 전 슬라이드 반영</span>
-            </div>
-            <div id="modulesOverviewGrid" class="grid-3" data-mobile-collapse="3"></div>
-          </div>
-
-          <!-- 연수 실습 사이트 바로가기 안내 -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">연수 현장 실습 외부 링크 & 참고자료</h2>
-                <div class="card-subtitle">강의안 수록 단축 URL 정보 (공통 비밀번호: 123456)</div>
-              </div>
-            </div>
-            <div class="grid-3">
-              <div class="surface-box">
-                <div class="mb-1 fw-700">연수 실습 참고자료 다운로드</div>
-                <div class="text-secondary mb-1">
-                  주소: <code>https://bit.ly/26교직실무실습자료</code><br/>
-                  비밀번호: <strong>123456</strong> (학교회계 FAQ, 공공언어 바로 쓰기 등)
-                </div>
-                <div class="row-wrap">
-                  <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습자료" target="_blank" rel="noopener">바로 열기</a>
-                  <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습자료", "실습자료 URL이 복사되었습니다."]'>URL 복사</button>
-                  <button type="button" class="btn btn-sm btn-outline" data-on-click="copyText" data-args='["123456", "공통 비밀번호(123456)가 복사되었습니다."]'>비밀번호 복사</button>
-                </div>
-              </div>
-              <div class="surface-box">
-                <div class="mb-1 fw-700">구글 스프레드시트 협업 실습</div>
-                <div class="text-secondary mb-1">
-                  주소: <code>https://bit.ly/26교직실무실습</code><br/>
-                  팁: 접속 후 반드시 <strong>[파일]-[사본 만들기]</strong>로 원본 보호!
-                </div>
-                <div class="row-wrap">
-                  <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습" target="_blank" rel="noopener">바로 열기</a>
-                  <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습", "스프레드시트 실습 URL이 복사되었습니다."]'>URL 복사</button>
-                </div>
-              </div>
-              <div class="surface-box">
-                <div class="mb-1 fw-700">구글 폼 만족도 설문지 실습</div>
-                <div class="text-secondary mb-1">
-                  주소: <code>https://bit.ly/26교직실무실습구글폼</code><br/>
-                  팁: 사본 생성 후 26학년도 만족도 설문 작성 및 게시 비교
-                </div>
-                <div class="row-wrap">
-                  <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습구글폼" target="_blank" rel="noopener">바로 열기</a>
-                  <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습구글폼", "구글폼 실습 URL이 복사되었습니다."]'>URL 복사</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </details>
+        <!-- 맨 아래 1줄 이어하기 링크 (거대 대시보드 없이 필요한 바로가기만) -->
+        <div id="homeQuickResumeWidget" class="home-quick-strip" aria-label="빠른 이어하기"></div>
+      </div>
     </section>
 
     <!-- ==========================================
@@ -615,6 +404,61 @@
             <div id="edufinePreviewBox" class="edufine-preview"></div>
           </div>
         </div>
+
+        <!-- K-에듀파인 단축키 & 항목 위계 표준 (기안 작성 시 필요할 때 펼쳐 보기) -->
+        <details id="docRefDetails" class="home-accordion mt-2 no-print">
+          <summary>
+            <span class="home-accordion-title">K-에듀파인 기안문 단축키 · 공문서 항목 위계 표준</span>
+            <span class="home-accordion-meta">참고표 펼치기</span>
+          </summary>
+          <div class="home-accordion-body">
+            <div class="grid-2">
+              <div class="card" id="homeShortcutsCard">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">1분을 아끼는 K-에듀파인 기안문 단축키</h2>
+                    <div class="card-subtitle">강의안 p.16~18 기안문·표 편집 핵심 단축키</div>
+                  </div>
+                  <span class="badge badge-amber">실무 필수</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>단축키 / 조작</th>
+                        <th>실무 작동 기능 및 팁</th>
+                      </tr>
+                    </thead>
+                    <tbody id="shortcutsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">공문서 항목 구분 순서 및 들여쓰기 표준</h2>
+                    <div class="card-subtitle">행정업무운영편람 기준 · 단계마다 1타(띄어쓰기 2번) 들여쓰기</div>
+                  </div>
+                  <span class="badge badge-green">어문규범</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>단계</th>
+                        <th>기호</th>
+                        <th>들여쓰기</th>
+                        <th>작성 예시</th>
+                      </tr>
+                    </thead>
+                    <tbody id="hierarchyTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
 
       <!-- Sub 2-3: 공공언어·행정용어 순화 사전 -->
@@ -1766,6 +1610,71 @@
           </div>
         </div>
       </div>
+
+      <!-- 연수 외부 실습 링크 & 6대 모듈 참고자료 (실습 탭 하단에 수납) -->
+      <details id="labRefDetails" class="home-accordion mt-2 no-print">
+        <summary>
+          <span class="home-accordion-title">연수 현장 실습 외부 링크 (bit.ly · 비번 123456) · 강의안 6대 모듈 요약</span>
+          <span class="home-accordion-meta">참고자료 펼치기</span>
+        </summary>
+        <div class="home-accordion-body stack-md">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">연수 현장 실습 외부 링크 & 참고자료</h2>
+                <div class="card-subtitle">강의안 수록 단축 URL 정보 (공통 비밀번호: 123456)</div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="surface-box">
+                <div class="mb-1 fw-700">연수 실습 참고자료 다운로드</div>
+                <div class="text-secondary mb-1">
+                  주소: <code>https://bit.ly/26교직실무실습자료</code><br/>
+                  비밀번호: <strong>123456</strong> (학교회계 FAQ, 공공언어 바로 쓰기 등)
+                </div>
+                <div class="row-wrap">
+                  <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습자료" target="_blank" rel="noopener">바로 열기</a>
+                  <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습자료", "실습자료 URL이 복사되었습니다."]'>URL 복사</button>
+                  <button type="button" class="btn btn-sm btn-outline" data-on-click="copyText" data-args='["123456", "공통 비밀번호(123456)가 복사되었습니다."]'>비밀번호 복사</button>
+                </div>
+              </div>
+              <div class="surface-box">
+                <div class="mb-1 fw-700">구글 스프레드시트 협업 실습</div>
+                <div class="text-secondary mb-1">
+                  주소: <code>https://bit.ly/26교직실무실습</code><br/>
+                  팁: 접속 후 반드시 <strong>[파일]-[사본 만들기]</strong>로 원본 보호!
+                </div>
+                <div class="row-wrap">
+                  <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습" target="_blank" rel="noopener">바로 열기</a>
+                  <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습", "스프레드시트 실습 URL이 복사되었습니다."]'>URL 복사</button>
+                </div>
+              </div>
+              <div class="surface-box">
+                <div class="mb-1 fw-700">구글 폼 만족도 설문지 실습</div>
+                <div class="text-secondary mb-1">
+                  주소: <code>https://bit.ly/26교직실무실습구글폼</code><br/>
+                  팁: 사본 생성 후 26학년도 만족도 설문 작성 및 게시 비교
+                </div>
+                <div class="row-wrap">
+                  <a class="btn btn-sm btn-primary" href="https://bit.ly/26교직실무실습구글폼" target="_blank" rel="noopener">바로 열기</a>
+                  <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyText" data-args='["https://bit.ly/26교직실무실습구글폼", "구글폼 실습 URL이 복사되었습니다."]'>URL 복사</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">강의안 6대 모듈 핵심 요약</h2>
+                <div class="card-subtitle">교직실무 연수 강의안(92쪽)과 부속 참고자료 9종 요약</div>
+              </div>
+              <span class="badge badge-blue">92쪽 전 슬라이드 반영</span>
+            </div>
+            <div id="modulesOverviewGrid" class="grid-3" data-mobile-collapse="3"></div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- ==========================================
@@ -1905,9 +1814,11 @@
       </div>
       <div class="modal-body stack-md">
         <div>
-          <div class="mb-1 fw-700" style="font-size:0.9rem;">1. 화면 표시 (프로젝터 · 큰 글씨)</div>
-          <p class="text-xs text-muted mb-1">연수장 발표나 큰 글씨가 필요할 때 바로 전환할 수 있습니다.</p>
+          <div class="mb-1 fw-700" style="font-size:0.9rem;">1. 화면 표시 · 공유</div>
+          <p class="text-xs text-muted mb-1">다크 모드, 프로젝터 화면 확대, 큰 글씨, QR 공유를 한 곳에서 전환합니다.</p>
           <div class="row-wrap">
+            <button type="button" id="themeToggleBtn" class="btn btn-secondary btn-sm"><span id="themeIcon">🌙</span> <span id="themeLabel">다크</span> 모드</button>
+            <button type="button" id="openQrShareBtn" class="btn btn-secondary btn-sm">📱 QR 코드 공유</button>
             <button type="button" id="presentModeBtn" class="btn btn-primary btn-sm" aria-pressed="false">화면 확대 (프로젝터 1.4배)</button>
             <button type="button" id="fontScaleToggleBtn" class="btn btn-secondary btn-sm"><span id="fontScaleLabel">가+</span> 큰 글씨 전환</button>
           </div>
@@ -1945,6 +1856,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v3.9</div>
         </div>
       </div>
     </div>
@@ -1983,17 +1895,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=3.8.0"></script>
-  <script defer src="js/qr.js?v=3.8.0"></script>
-  <script defer src="js/app/core.js?v=3.8.0"></script>
-  <script defer src="js/app/shell.js?v=3.8.0"></script>
-  <script defer src="js/app/home.js?v=3.8.0"></script>
-  <script defer src="js/app/doc.js?v=3.8.0"></script>
-  <script defer src="js/app/budget.js?v=3.8.0"></script>
-  <script defer src="js/app/role.js?v=3.8.0"></script>
-  <script defer src="js/app/lab.js?v=3.8.0"></script>
-  <script defer src="js/app/quiz.js?v=3.8.0"></script>
-  <script defer src="js/app/search.js?v=3.8.0"></script>
-  <script defer src="js/app.js?v=3.8.0"></script>
+  <script defer src="js/data.js?v=3.9.0"></script>
+  <script defer src="js/qr.js?v=3.9.0"></script>
+  <script defer src="js/app/core.js?v=3.9.0"></script>
+  <script defer src="js/app/shell.js?v=3.9.0"></script>
+  <script defer src="js/app/home.js?v=3.9.0"></script>
+  <script defer src="js/app/doc.js?v=3.9.0"></script>
+  <script defer src="js/app/budget.js?v=3.9.0"></script>
+  <script defer src="js/app/role.js?v=3.9.0"></script>
+  <script defer src="js/app/lab.js?v=3.9.0"></script>
+  <script defer src="js/app/quiz.js?v=3.9.0"></script>
+  <script defer src="js/app/search.js?v=3.9.0"></script>
+  <script defer src="js/app.js?v=3.9.0"></script>
 </body>
 </html>

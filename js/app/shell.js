@@ -400,6 +400,7 @@
   }
 
   window.openQrModal = function () {
+    closeAllModals();
     qrLargeMode = false;
     const url = getShareableCurrentUrl();
     document.getElementById("qrUrlPreview").textContent = url;

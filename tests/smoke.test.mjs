@@ -136,14 +136,15 @@ test("휴대폰 헤더가 한 줄로 작고, 아래로 스크롤하면 숨고 �
   await ctx.close();
 });
 
-test("첫 방문은 핵심 4카드만 간결하게 보이고, 다시 방문하면 '내 작업 이어하기'가 자동으로 펼쳐진다", async () => {
+test("홈 화면은 첫 방문과 재방문 모두 1줄 헤더·검색창 1개·핵심 4타일로 간결하게 유지된다", async () => {
   const { ctx, page } = await openPage();
-  assert.equal(await page.locator("#homeWorkPanel .home-action-card").count(), 4, "첫 화면 핵심 4카드");
-  assert.equal(await page.evaluate(() => document.getElementById("homeMyWorkDetails").open), false, "첫 방문은 내 작업 접힘");
-  assert.equal(await page.evaluate(() => document.getElementById("homeReferenceDetails").open), false, "참고자료는 기본 접힘");
+  const headerH = await page.$eval(".app-header", (h) => h.getBoundingClientRect().height);
+  assert.ok(headerH <= 68, `데스크톱 1줄 헤더 높이 ${headerH}px`);
+  assert.equal(await page.locator("#homeWorkPanel .home-tile").count(), 4, "핵심 4타일");
+  assert.equal(await page.locator("#tab-home details").count(), 0, "홈에 아코디언 없음");
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
-  assert.equal(await page.evaluate(() => document.getElementById("homeMyWorkDetails").open), true, "재방문은 내 작업 자동 펼침");
+  assert.equal(await page.locator("#homeWorkPanel .home-tile").count(), 4, "재방문에도 동일한 4타일");
   await ctx.close();
 });
 
@@ -212,7 +213,6 @@ test("한 번 연 뒤에는 인터넷이 끊겨도 앱·글꼴·주요 탭·검�
 test("저장에 실패하면 알리고, 백업하면 홈에 마지막 백업이 표시된다", async () => {
   const { ctx, page } = await openPage();
   await page.evaluate(() => window.switchMainTab("tab-home"));
-  await page.click("#homeMyWorkDetails > summary");
   assert.match(await page.textContent("#homeBackupResume"), /백업/);
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#homeBackupResume")]);
   // (헤드리스 Chromium은 한글 파일명을 'download'로 바꾸므로 내용으로 확인한다)
@@ -870,30 +870,35 @@ test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복�
   await ctx.close();
 });
 
-test("v3.8 홈 단순화(안 A): 헤더 다이어트, 학교 실무/1정 연수 모드 전환, 검색으로 단축키 아코디언 자동 열림", async () => {
+test("v3.9 초단순 홈(선택지 1): 1줄 슬림 헤더, 단축키·실습 참고자료 제자리 이동, 설정 내 QR·다크 통합", async () => {
   const { ctx, page, errors } = await openPage();
 
-  // 1. 헤더 유틸 버튼 4개로 슬림화
-  assert.equal(await page.locator("#headerTools > button").count(), 4, "헤더 유틸 4개");
+  // 1. 데스크톱 1줄 슬림 헤더(유틸 3개: 검색·설치·설정)
+  assert.equal(await page.locator("#headerTools > button").count(), 3, "헤더 우측 버튼 3개");
 
-  // 2. 홈 대형 검색창 클릭 시 통합 검색 열림 + 단축키 검색 시 참고자료 아코디언 자동 펼침
+  // 2. 홈 검색창 클릭 -> '단축키' 검색 -> 공문서 빌더 탭으로 이동하며 참고표 아코디언 자동 펼침
   await page.click("#homeSearchBtn");
   assert.ok(await page.isVisible("#searchModalBackdrop.open"));
   await page.fill("#globalSearchModalInput", "단축키");
   await page.locator("#globalSearchResults [role=option]", { hasText: "에듀파인 단축키" }).first().click();
   await page.waitForTimeout(150);
-  assert.equal(await page.evaluate(() => document.getElementById("homeReferenceDetails").open), true, "단축키 검색 시 참고자료 자동 펼침");
+  assert.ok(await page.isVisible("#doc-sub-builder"), "단축키 검색 시 기안문 빌더로 이동");
+  assert.equal(await page.evaluate(() => document.getElementById("docRefDetails").open), true, "단축키 참고표 자동 펼침");
 
-  // 3. '1정 연수 진행' 모드 전환 -> 4단계 로드맵 표시 및 새로고침 후 유지
-  await page.click("#homeModeTrainBtn");
-  assert.ok(await page.isVisible("#homeTrainPanel"));
-  assert.equal(await page.locator("#homeTrainPanel .home-roadmap-step").count(), 4, "4단계 연수 로드맵");
-  assert.equal(await page.isVisible("#homeWorkPanel"), false);
-  await page.reload();
-  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
-  assert.ok(await page.isVisible("#homeTrainPanel"), "연수 모드 유지");
-  await page.click("#homeModeWorkBtn");
-  assert.ok(await page.isVisible("#homeWorkPanel"), "학교 실무 모드 복귀");
+  // 3. 홈 1줄 이어하기 '실습 참고자료' 클릭 -> 실습 탭 하단 참고자료 자동 펼침
+  await page.evaluate(() => window.switchMainTab("tab-home"));
+  await page.click('[data-on-click="openLabReferences"]');
+  await page.waitForTimeout(150);
+  assert.ok(await page.isVisible("#tab-lab"));
+  assert.equal(await page.evaluate(() => document.getElementById("labRefDetails").open), true, "실습 참고자료 자동 펼침");
+
+  // 4. 설정 모달 내 QR 공유 클릭 시 설정 모달 닫히고 QR 모달 열림
+  await page.click("#openSettingsBtn");
+  assert.ok(await page.isVisible("#settingsModalBackdrop.open"));
+  await page.click("#openQrShareBtn");
+  assert.equal(await page.isVisible("#settingsModalBackdrop.open"), false, "설정 모달 자동 닫힘");
+  assert.ok(await page.isVisible("#qrModalBackdrop.open"), "QR 모달 열림");
+  await page.keyboard.press("Escape");
 
   assert.deepEqual(errors, []);
   await ctx.close();
