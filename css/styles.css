@@ -987,6 +987,69 @@ body {
   line-height: 1.82;
 }
 
+.edufine-attach {
+  margin-top: 0.65rem;
+}
+
+.preview-edit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.72rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.preview-edit-bar.is-custom {
+  background: var(--brand-soft);
+  border-color: var(--brand-light);
+  color: var(--brand-on-light);
+}
+
+.preview-edit-hint {
+  font-weight: 600;
+}
+
+.edufine-editable {
+  border-radius: 4px;
+  cursor: text;
+  transition: background 0.14s, outline-color 0.14s;
+}
+
+.edufine-inline-field {
+  flex: 1;
+  min-width: 80px;
+}
+
+.edufine-editable:hover {
+  background: rgba(29, 78, 216, 0.05);
+  outline: 1px dashed rgba(29, 78, 216, 0.35);
+  outline-offset: 2px;
+}
+
+.edufine-editable:focus {
+  background: rgba(29, 78, 216, 0.08);
+  outline: 1.5px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.edufine-editable[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.edufine-table td.edufine-editable:hover,
+.edufine-table td.edufine-editable:focus {
+  outline-offset: -2px;
+}
+
 .edufine-table {
   width: 100%;
   border-collapse: collapse;
@@ -1830,6 +1893,15 @@ code {
     width: 100% !important;
     background: #ffffff !important;
     color: #000000 !important;
+  }
+
+  body[data-print-target="builder"] #edufinePreviewBox .edufine-editable {
+    outline: none !important;
+    background: transparent !important;
+  }
+
+  body[data-print-target="builder"] #edufinePreviewBox .edufine-editable[data-placeholder]:empty::before {
+    content: none !important;
   }
 
   body[data-print-target="builder"] #builderFormCol,

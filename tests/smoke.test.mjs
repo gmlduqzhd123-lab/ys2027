@@ -1073,3 +1073,73 @@ test("v4.3 1안 도식화: 공문 4단계 흐름도, 회계 4단계 보드, 실�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("v4.4 기안문 미리보기 직접 수정: 제목·본문·일정표 편집, 복사·린터·새로고침 유지 및 입력폼 복원", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => {
+    window.__copied = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: (t) => { window.__copied.push(t); return Promise.resolve(); } }
+    });
+    window.switchMainTab("tab-doc", "doc-sub-builder");
+  });
+
+  // 1. 미리보기 제목 직접 수정 -> 좌측 #bTitle 입력칸과 양방향 동기화
+  const titleEl = page.locator('#edufinePreviewBox [data-preview-part="title"]');
+  await titleEl.click();
+  await titleEl.evaluate((el) => {
+    el.textContent = "직접 수정한 현장체험학습 계획";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  assert.equal(await page.inputValue("#bTitle"), "직접 수정한 현장체험학습 계획", "제목 양방향 동기화");
+
+  // 2. 미리보기 일정표 셀 직접 수정 -> 좌측 일정표 입력칸 동기화
+  const cellEl = page.locator('#edufinePreviewBox [data-preview-cell="0:1"]');
+  await cellEl.evaluate((el) => {
+    el.textContent = "현장 도착 및 안전 교육";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  assert.equal(await page.evaluate(() => builderTableRows[0].content), "현장 도착 및 안전 교육", "일정표 셀 동기화");
+
+  // 3. 미리보기 본문·기관명 직접 수정 -> 되돌리기 버튼 표시 & 복사/린터에 반영
+  await page.locator('#edufinePreviewBox [data-preview-part="orgName"]').evaluate((el) => {
+    el.textContent = "푸 른 초 등 학 교";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.locator('#edufinePreviewBox [data-preview-part="body"]').evaluate((el) => {
+    el.textContent = "1. 미리보기에서 직접 다듬은 본문 문장입니다.  끝.";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  assert.ok(await page.isVisible("#resetPreviewEditsBtn"), "직접 수정 시 되돌리기 버튼 표시");
+
+  await page.evaluate(() => window.copyBuilderOutput());
+  const copied = await page.evaluate(() => window.__copied.at(-1));
+  assert.match(copied, /직접 수정한 현장체험학습 계획/);
+  assert.match(copied, /미리보기에서 직접 다듬은 본문 문장입니다/);
+  assert.match(copied, /현장 도착 및 안전 교육/);
+
+  // 4. 새로고침 후에도 직접 수정한 미리보기 내용 유지
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  assert.match(await page.textContent('#edufinePreviewBox [data-preview-part="orgName"]'), /푸 른 초 등 학 교/);
+  assert.match(await page.textContent('#edufinePreviewBox [data-preview-part="body"]'), /미리보기에서 직접 다듬은 본문/);
+
+  // 5. 린터 점검으로 넘기면 직접 수정한 본문이 그대로 전달
+  await page.evaluate(() => window.sendBuilderToLinter());
+  assert.equal(await page.inputValue("#lintTitleInput"), "직접 수정한 현장체험학습 계획");
+  assert.match(await page.inputValue("#lintBodyInput"), /미리보기에서 직접 다듬은 본문/);
+
+  // 6. 입력폼 기준으로 되돌리기 + 토스트 되돌리기로 복원
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.click("#resetPreviewEditsBtn");
+  assert.equal(await page.isVisible("#resetPreviewEditsBtn"), false, "복원 후 버튼 숨김");
+  assert.doesNotMatch(await page.textContent('#edufinePreviewBox [data-preview-part="body"]'), /직접 다듬은 본문/);
+  await page.click("#toastContainer .toast-action");
+  assert.match(await page.textContent('#edufinePreviewBox [data-preview-part="body"]'), /미리보기에서 직접 다듬은 본문/);
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -270,6 +270,7 @@
     const d = getInstructorCalcData();
     const budgetText = `강사수당(운영수당·${d.rateObj.name.split("(")[0].trim()}): 금${formatNumber(d.total)}원(금${numberToKoreanWords(d.total)}원) [${d.formula}]`;
     document.getElementById("bBudget").value = budgetText;
+    delete builderPreviewEdits.body;
     captureBuilderDraft();
     renderBuilderPreview();
     window.switchMainTab("tab-doc", "doc-sub-builder");
@@ -281,6 +282,7 @@
     const totalExp = (appState.preBudgetDraft.rows || []).reduce((acc, r) => acc + (Number(r.amount) || 0), 0);
     const budgetText = `${name} 소요 예산(성립전): 금${formatNumber(totalExp)}원(금${numberToKoreanWords(totalExp)}원)`;
     document.getElementById("bBudget").value = budgetText;
+    delete builderPreviewEdits.body;
     captureBuilderDraft();
     renderBuilderPreview();
     window.switchMainTab("tab-doc", "doc-sub-builder");

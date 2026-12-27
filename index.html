@@ -24,9 +24,9 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=4.3.0" />
-  <link rel="stylesheet" href="css/styles.css?v=4.3.0" />
-  <script defer src="./ys-install.js?v=4.3.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=4.4.0" />
+  <link rel="stylesheet" href="css/styles.css?v=4.4.0" />
+  <script defer src="./ys-install.js?v=4.4.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -449,7 +449,7 @@
             </div>
           </div>
 
-          <!-- 우측 에듀파인 실시간 미리보기 (데스크톱 스크롤 따라옴) -->
+          <!-- 우측 에듀파인 실시간 미리보기 (데스크톱 스크롤 따라옴 · 직접 클릭해 수정 가능) -->
           <div class="card sticky-preview-col pane-preview-col" id="builderPreviewCard">
             <div class="card-header" id="builderPreviewHeader">
               <div>
@@ -461,6 +461,11 @@
                 <button type="button" class="btn btn-sm btn-ghost" data-on-click="sendBuilderToLinter">린터 점검</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-on-click="printIsolatedZone" data-args='["builder"]'>A4 인쇄</button>
               </div>
+            </div>
+
+            <div class="preview-edit-bar no-print" id="builderPreviewEditBar">
+              <span class="preview-edit-hint" id="builderPreviewEditHint">문서 글자나 표 칸을 클릭해 바로 수정할 수 있습니다.</span>
+              <button type="button" class="btn btn-sm btn-ghost" id="resetPreviewEditsBtn" data-on-click="resetBuilderPreviewEdits" hidden>입력폼 기준으로 되돌리기</button>
             </div>
 
             <div id="edufinePreviewBox" class="edufine-preview"></div>
@@ -2210,7 +2215,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
-          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.3</div>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.4</div>
         </div>
       </div>
     </div>
@@ -2275,17 +2280,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=4.3.0"></script>
-  <script defer src="js/qr.js?v=4.3.0"></script>
-  <script defer src="js/app/core.js?v=4.3.0"></script>
-  <script defer src="js/app/shell.js?v=4.3.0"></script>
-  <script defer src="js/app/home.js?v=4.3.0"></script>
-  <script defer src="js/app/doc.js?v=4.3.0"></script>
-  <script defer src="js/app/budget.js?v=4.3.0"></script>
-  <script defer src="js/app/role.js?v=4.3.0"></script>
-  <script defer src="js/app/lab.js?v=4.3.0"></script>
-  <script defer src="js/app/quiz.js?v=4.3.0"></script>
-  <script defer src="js/app/search.js?v=4.3.0"></script>
-  <script defer src="js/app.js?v=4.3.0"></script>
+  <script defer src="js/data.js?v=4.4.0"></script>
+  <script defer src="js/qr.js?v=4.4.0"></script>
+  <script defer src="js/app/core.js?v=4.4.0"></script>
+  <script defer src="js/app/shell.js?v=4.4.0"></script>
+  <script defer src="js/app/home.js?v=4.4.0"></script>
+  <script defer src="js/app/doc.js?v=4.4.0"></script>
+  <script defer src="js/app/budget.js?v=4.4.0"></script>
+  <script defer src="js/app/role.js?v=4.4.0"></script>
+  <script defer src="js/app/lab.js?v=4.4.0"></script>
+  <script defer src="js/app/quiz.js?v=4.4.0"></script>
+  <script defer src="js/app/search.js?v=4.4.0"></script>
+  <script defer src="js/app.js?v=4.4.0"></script>
 </body>
 </html>

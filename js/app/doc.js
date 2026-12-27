@@ -662,16 +662,142 @@
       const el = document.getElementById(id);
       if (!el) return;
       const onChange = () => {
+        clearPreviewOverrideForField(id);
         captureBuilderDraft();
         renderBuilderPreview();
       };
       el.addEventListener("input", onChange);
       el.addEventListener("change", onChange);
     });
+    initPreviewDirectEditing();
     renderBuilderTableEditor();
     renderBuilderDraftsBar();
     renderBuilderPreview();
   }
+
+  function clearPreviewOverrideForField(fieldId) {
+    if (fieldId === "bDocType") {
+      delete builderPreviewEdits.docType;
+    } else if (fieldId === "bAttachments") {
+      delete builderPreviewEdits.attach;
+      delete builderPreviewEdits.body;
+    } else if (fieldId !== "bTitle") {
+      delete builderPreviewEdits.body;
+    }
+  }
+
+  function hasPreviewOverrides() {
+    return Object.keys(builderPreviewEdits || {}).length > 0;
+  }
+
+  function updatePreviewEditBar() {
+    const bar = document.getElementById("builderPreviewEditBar");
+    const hint = document.getElementById("builderPreviewEditHint");
+    const resetBtn = document.getElementById("resetPreviewEditsBtn");
+    const custom = hasPreviewOverrides();
+    if (bar) bar.classList.toggle("is-custom", custom);
+    if (hint) {
+      hint.textContent = custom
+        ? "미리보기에서 직접 수정한 내용이 적용 중입니다. (복사·린터·인쇄·저장 반영)"
+        : "문서 글자나 표 칸을 클릭해 바로 수정할 수 있습니다.";
+    }
+    if (resetBtn) resetBtn.hidden = !custom;
+  }
+
+  function readEditableText(el, multiline) {
+    const raw = String(el.innerText ?? el.textContent ?? "").replace(/\r\n?/g, "\n");
+    return multiline ? raw.replace(/\n$/, "") : raw.replace(/\n+/g, " ").trim();
+  }
+
+  function initPreviewDirectEditing() {
+    const box = document.getElementById("edufinePreviewBox");
+    if (!box || box.dataset.editableBound === "1") return;
+    box.dataset.editableBound = "1";
+
+    box.addEventListener("keydown", (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("[data-preview-part],[data-preview-cell]") : null;
+      if (!target) return;
+      const part = target.dataset.previewPart;
+      const isSingleLine = Boolean(target.dataset.previewCell) || (part && part !== "body" && part !== "attach");
+      if (isSingleLine && e.key === "Enter") {
+        e.preventDefault();
+        target.blur();
+      }
+    });
+
+    box.addEventListener("paste", (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("[contenteditable='true']") : null;
+      if (!target) return;
+      e.preventDefault();
+      const raw = (e.clipboardData || window.clipboardData)?.getData("text/plain") || "";
+      const part = target.dataset.previewPart;
+      const isSingleLine = Boolean(target.dataset.previewCell) || (part && part !== "body" && part !== "attach");
+      const text = isSingleLine ? raw.replace(/\r?\n+/g, " ") : raw.replace(/\r\n?/g, "\n");
+      if (document.queryCommandSupported && document.queryCommandSupported("insertText")) {
+        document.execCommand("insertText", false, text);
+      } else {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount) {
+          sel.deleteFromDocument();
+          sel.getRangeAt(0).insertNode(document.createTextNode(text));
+          sel.collapseToEnd();
+        }
+      }
+    });
+
+    box.addEventListener("input", (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("[data-preview-part],[data-preview-cell]") : null;
+      if (!target) return;
+
+      if (target.dataset.previewCell) {
+        const [rIdxStr, colIdxStr] = target.dataset.previewCell.split(":");
+        const rIdx = Number(rIdxStr);
+        const colIdx = Number(colIdxStr);
+        const fields = ["time", "content", "owner"];
+        const field = fields[colIdx];
+        const row = builderTableRows[rIdx];
+        if (!row || !field) return;
+        const val = readEditableText(target, false);
+        row[field] = val === "이하 빈칸" || val === "-" ? "" : val;
+        target.classList.toggle("blank-cell", !row[field] && val === "이하 빈칸");
+        const editorRow = document.querySelectorAll("#builderTableEditor .builder-table-row")[rIdx];
+        const editorInput = editorRow ? editorRow.querySelectorAll("input")[colIdx] : null;
+        if (editorInput && editorInput.value !== row[field]) editorInput.value = row[field];
+        captureBuilderDraft();
+        return;
+      }
+
+      const part = target.dataset.previewPart;
+      if (part === "title") {
+        const titleInput = document.getElementById("bTitle");
+        const nextTitle = readEditableText(target, false);
+        if (titleInput && titleInput.value !== nextTitle) titleInput.value = nextTitle;
+        captureBuilderDraft();
+        return;
+      }
+
+      const multiline = part === "body" || part === "attach";
+      builderPreviewEdits[part] = readEditableText(target, multiline);
+      captureBuilderDraft();
+      updatePreviewEditBar();
+    });
+  }
+
+  window.resetBuilderPreviewEdits = function () {
+    const prev = clone(builderPreviewEdits);
+    builderPreviewEdits = {};
+    captureBuilderDraft();
+    renderBuilderPreview();
+    window.showToast("미리보기를 좌측 입력폼 기준으로 되돌렸습니다.", {
+      actionLabel: "되돌리기",
+      onAction: () => {
+        builderPreviewEdits = prev;
+        captureBuilderDraft();
+        renderBuilderPreview();
+        window.showToast("직접 수정한 미리보기 내용을 복원했습니다.");
+      }
+    });
+  };
 
   function captureBuilderDraft() {
     const data = {};
@@ -681,6 +807,7 @@
       data[id] = el.type === "checkbox" ? el.checked : el.value;
     });
     data.tableRows = clone(builderTableRows);
+    if (hasPreviewOverrides()) data.previewEdits = clone(builderPreviewEdits);
     appState.builderDraft = data;
     saveState();
   }
@@ -694,6 +821,7 @@
         if (el && el.type !== "checkbox") el.value = localizeExampleText(el.value);
       });
       builderTableRows = localizeExample(builderTableRows);
+      builderPreviewEdits = {};
       return;
     }
     BUILDER_FIELD_IDS.forEach((id) => {
@@ -703,6 +831,7 @@
       else el.value = d[id];
     });
     if (Array.isArray(d.tableRows)) builderTableRows = clone(d.tableRows);
+    builderPreviewEdits = isObj(d.previewEdits) ? clone(d.previewEdits) : {};
   }
 
   window.saveCurrentDraft = function () {
@@ -856,6 +985,7 @@
     document.getElementById("bAttachments").value = p.attachments;
     document.getElementById("bIncludeTable").checked = Boolean(p.includeTable);
     builderTableRows = clone(p.tableRows || localizeExample(defaultBuilderTableRows));
+    builderPreviewEdits = {};
     captureBuilderDraft();
     renderBuilderTableEditor();
     renderBuilderPreview();
@@ -943,9 +1073,27 @@
     return { docType, title, bodyLines, includeTable, tableRowsFormatted, attachLines };
   }
 
-  window.sendBuilderToLinter = function () {
+  function getEffectiveDocModel() {
     const m = buildDocModel();
-    const fullBody = m.attachLines.length ? `${m.bodyLines.join("\n")}\n\n${m.attachLines.join("\n")}` : m.bodyLines.join("\n");
+    const pe = builderPreviewEdits || {};
+    const orgName = typeof pe.orgName === "string" ? pe.orgName : "○ ○ 초 등 학 교";
+    const docType = typeof pe.docType === "string" ? pe.docType : m.docType;
+    const via = typeof pe.via === "string" ? pe.via : "";
+    const bodyText = typeof pe.body === "string" ? pe.body : m.bodyLines.join("\n");
+    const attachText = typeof pe.attach === "string" ? pe.attach : m.attachLines.join("\n");
+    return {
+      ...m,
+      orgName,
+      docType,
+      via,
+      bodyText,
+      attachText
+    };
+  }
+
+  window.sendBuilderToLinter = function () {
+    const m = getEffectiveDocModel();
+    const fullBody = m.attachText.trim() ? `${m.bodyText}\n\n${m.attachText}` : m.bodyText;
     document.getElementById("lintTitleInput").value = m.title;
     document.getElementById("lintBodyInput").value = fullBody;
     const modeSel = document.getElementById("lintDocModeSelect");
@@ -958,45 +1106,57 @@
   };
 
   function renderBuilderPreview() {
-    const m = buildDocModel();
+    const m = getEffectiveDocModel();
     const tableHtml = m.includeTable
       ? `<table class="edufine-table"><thead><tr><th style="width:24%;">시간</th><th>주요 활동 내용</th><th style="width:20%;">담당</th></tr></thead><tbody>${m.tableRowsFormatted
-          .map((cells) => `<tr>${cells.map((c) => `<td class="${c.isBlank ? "blank-cell" : ""}">${escapeHtml(c.text)}</td>`).join("")}</tr>`)
+          .map(
+            (cells, rIdx) =>
+              `<tr>${cells
+                .map(
+                  (c, cIdx) =>
+                    `<td class="${c.isBlank ? "blank-cell " : ""}edufine-editable" contenteditable="true" spellcheck="false" data-preview-cell="${rIdx}:${cIdx}" aria-label="일정표 ${rIdx + 1}행 ${cIdx + 1}열">${escapeHtml(c.text)}</td>`
+                )
+                .join("")}</tr>`
+          )
           .join("")}</tbody></table>`
       : "";
 
     document.getElementById("edufinePreviewBox").innerHTML = `
       <div class="edufine-header">
-        <div class="edufine-org-name">○ ○ 초 등 학 교</div>
+        <div class="edufine-org-name edufine-editable" contenteditable="true" spellcheck="false" data-preview-part="orgName" aria-label="기관명 직접 수정">${escapeHtml(m.orgName)}</div>
       </div>
-      <div class="edufine-meta-row"><span class="edufine-meta-label">수신</span><span>${escapeHtml(m.docType)}</span></div>
-      <div class="edufine-meta-row"><span class="edufine-meta-label">(경유)</span><span></span></div>
-      <div class="edufine-title-row"><span>제목</span><span>${escapeHtml(m.title)}</span></div>
-      <div class="edufine-body">${escapeHtml(m.bodyLines.join("\n"))}</div>
+      <div class="edufine-meta-row"><span class="edufine-meta-label">수신</span><span class="edufine-editable edufine-inline-field" contenteditable="true" spellcheck="false" data-preview-part="docType" aria-label="수신자 직접 수정">${escapeHtml(m.docType)}</span></div>
+      <div class="edufine-meta-row"><span class="edufine-meta-label">(경유)</span><span class="edufine-editable edufine-inline-field" contenteditable="true" spellcheck="false" data-preview-part="via" data-placeholder="경유 기관 (필요 시 입력)" aria-label="경유 직접 수정">${escapeHtml(m.via)}</span></div>
+      <div class="edufine-title-row"><span>제목</span><span class="edufine-editable edufine-inline-field" contenteditable="true" spellcheck="false" data-preview-part="title" aria-label="기안문 제목 직접 수정">${escapeHtml(m.title)}</span></div>
+      <div class="edufine-body edufine-editable" contenteditable="true" spellcheck="false" data-preview-part="body" aria-label="기안문 본문 직접 수정">${escapeHtml(m.bodyText)}</div>
       ${tableHtml}
-      ${m.attachLines.length ? `<div class="edufine-body" style="margin-top:0.65rem;">${escapeHtml(m.attachLines.join("\n"))}</div>` : ""}
+      <div class="edufine-body edufine-attach edufine-editable" contenteditable="true" spellcheck="false" data-preview-part="attach" data-placeholder="붙임 내용 (필요 시 직접 입력)" aria-label="붙임 직접 수정">${escapeHtml(m.attachText)}</div>
     `;
+    updatePreviewEditBar();
   }
 
   window.copyBuilderOutput = function () {
-    const m = buildDocModel();
-    let txt = `제목: ${m.title}\n\n${m.bodyLines.join("\n")}`;
+    const m = getEffectiveDocModel();
+    let txt = `제목: ${m.title}\n\n${m.bodyText}`;
     if (m.includeTable) {
       txt += "\n[세부 일정표]\n" + m.tableRowsFormatted.map((cells) => `  - ${cells.map((c) => c.text).join(" | ")}`).join("\n");
     }
-    if (m.attachLines.length) txt += `\n\n${m.attachLines.join("\n")}`;
+    if (m.attachText.trim()) txt += `\n\n${m.attachText}`;
     window.copyText(txt, "기안문 텍스트가 복사되었습니다.");
   };
 
   window.copyBuilderRichHtml = async function () {
-    const m = buildDocModel();
+    const m = getEffectiveDocModel();
     const inlineTable = m.includeTable
       ? `<table style="border-collapse:collapse;width:100%;font-size:10pt;margin:8px 0;"><thead><tr><th style="border:1px solid #000;background:#f1f5f9;padding:4px 6px;">시간</th><th style="border:1px solid #000;background:#f1f5f9;padding:4px 6px;">주요 활동 내용</th><th style="border:1px solid #000;background:#f1f5f9;padding:4px 6px;">담당</th></tr></thead><tbody>${m.tableRowsFormatted
           .map((cells) => `<tr>${cells.map((c) => `<td class="text-center" style="border:1px solid #000; padding:4px 6px;">${escapeHtml(c.text)}</td>`).join("")}</tr>`)
           .join("")}</tbody></table>`
       : "";
-    const htmlDoc = `<div style="font-family:'맑은 고딕',sans-serif;font-size:10.5pt;line-height:1.7;"><p style="font-weight:bold;">제목: ${escapeHtml(m.title)}</p><pre style="font-family:'맑은 고딕',sans-serif;white-space:pre-wrap;margin:0;">${escapeHtml(m.bodyLines.join("\n"))}</pre>${inlineTable}<pre style="font-family:'맑은 고딕',sans-serif;white-space:pre-wrap;margin-top:8px;">${escapeHtml(m.attachLines.join("\n"))}</pre></div>`;
-    const plainText = `제목: ${m.title}\n\n${m.bodyLines.join("\n")}\n\n${m.attachLines.join("\n")}`;
+    const attachHtml = m.attachText.trim()
+      ? `<pre style="font-family:'맑은 고딕',sans-serif;white-space:pre-wrap;margin-top:8px;">${escapeHtml(m.attachText)}</pre>`
+      : "";
+    const htmlDoc = `<div style="font-family:'맑은 고딕',sans-serif;font-size:10.5pt;line-height:1.7;"><p style="font-weight:bold;">제목: ${escapeHtml(m.title)}</p><pre style="font-family:'맑은 고딕',sans-serif;white-space:pre-wrap;margin:0;">${escapeHtml(m.bodyText)}</pre>${inlineTable}${attachHtml}</div>`;
+    const plainText = m.attachText.trim() ? `제목: ${m.title}\n\n${m.bodyText}\n\n${m.attachText}` : `제목: ${m.title}\n\n${m.bodyText}`;
 
     if (navigator.clipboard && window.ClipboardItem) {
       try {
@@ -1218,6 +1378,8 @@
     if (!cur.includes("개인정보 수집·이용 동의서")) {
       attEl.value = cur ? `${cur}\n${line}` : line;
     }
+    delete builderPreviewEdits.attach;
+    delete builderPreviewEdits.body;
     captureBuilderDraft();
     renderBuilderPreview();
     window.switchMainTab("tab-doc", "doc-sub-builder");

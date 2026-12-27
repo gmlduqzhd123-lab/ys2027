@@ -194,6 +194,13 @@
         owner: toStr(r.owner, 60)
       }));
     }
+    if (isObj(v.previewEdits)) {
+      const pe = {};
+      for (const [k, max] of [["orgName", 80], ["docType", 120], ["via", 120], ["body", 8000], ["attach", 2000]]) {
+        if (typeof v.previewEdits[k] === "string") pe[k] = toStr(v.previewEdits[k], max);
+      }
+      if (Object.keys(pe).length > 0) fields.previewEdits = pe;
+    }
     return fields;
   }
 
@@ -303,6 +310,10 @@
     appState.builderDraft && Array.isArray(appState.builderDraft.tableRows)
       ? clone(appState.builderDraft.tableRows)
       : clone(defaultBuilderTableRows);
+  let builderPreviewEdits =
+    appState.builderDraft && isObj(appState.builderDraft.previewEdits)
+      ? clone(appState.builderDraft.previewEdits)
+      : {};
 
   let lastLintFixes = [];
   let lintUndoStack = [];
