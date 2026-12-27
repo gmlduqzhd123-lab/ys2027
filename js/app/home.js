@@ -5,14 +5,104 @@
   // ==========================================
   // 3. 홈 대시보드 & 통계
   // ==========================================
-  // 다시 찾은 사용자에게는 소개 배너를 줄이고 '이달의 할 일 · 이어하기'를 맨 위에 둔다
+  // 첫 방문자는 깔끔한 핵심 4카드만 보이고, 재방문자·작업 기록이 있는 사용자는 '내 작업 이어하기'가 자동으로 펼쳐진다
+  function hasHomeActivity() {
+    return (
+      hasMeaningfulData() ||
+      Boolean(appState.lastBackupAt) ||
+      Boolean(appState.builderDraft) ||
+      (appState.lintCount || 0) > 0
+    );
+  }
+
   function applyHomeLayout() {
-    const hero = document.querySelector("#tab-home .hero-card");
-    const hub = document.getElementById("homeWorkspaceHub");
-    if (!hero || !hub) return;
-    const returning = appState.visitCount > 1;
-    hero.classList.toggle("hero-compact", returning);
-    if (returning && hub.nextElementSibling !== hero) hero.parentNode.insertBefore(hub, hero);
+    applyHomeModeUi(appState.homeMode === "train" ? "train" : "work");
+    const myWorkDetails = document.getElementById("homeMyWorkDetails");
+    if (myWorkDetails && !myWorkDetails.dataset.userToggled) {
+      myWorkDetails.open = appState.visitCount > 1 || hasHomeActivity();
+    }
+    if (myWorkDetails && !myWorkDetails.dataset.toggleWired) {
+      myWorkDetails.dataset.toggleWired = "1";
+      myWorkDetails.addEventListener("toggle", () => {
+        myWorkDetails.dataset.userToggled = "1";
+      });
+    }
+  }
+
+  function applyHomeModeUi(mode) {
+    const isTrain = mode === "train";
+    const workBtn = document.getElementById("homeModeWorkBtn");
+    const trainBtn = document.getElementById("homeModeTrainBtn");
+    const workPanel = document.getElementById("homeWorkPanel");
+    const trainPanel = document.getElementById("homeTrainPanel");
+    if (workBtn) {
+      workBtn.classList.toggle("active", !isTrain);
+      workBtn.setAttribute("aria-selected", String(!isTrain));
+    }
+    if (trainBtn) {
+      trainBtn.classList.toggle("active", isTrain);
+      trainBtn.setAttribute("aria-selected", String(isTrain));
+    }
+    if (workPanel) workPanel.hidden = isTrain;
+    if (trainPanel) trainPanel.hidden = !isTrain;
+  }
+
+  window.setHomeMode = function (mode) {
+    const next = mode === "train" ? "train" : "work";
+    appState.homeMode = next;
+    applyHomeModeUi(next);
+    persistState();
+  };
+
+  function renderHomeTrainingRoadmap() {
+    const panel = document.getElementById("homeTrainPanel");
+    if (!panel) return;
+    const labs = appState.labsCompleted || {};
+    const labsDone = Object.values(labs).filter(Boolean).length;
+    const quizBest = appState.quizBestPct !== null ? `${appState.quizBestPct}점` : "미응시";
+    const pct = Math.round(((labsDone + (appState.quizBestPct !== null ? 1 : 0)) / 4) * 100);
+    const steps = [
+      { no: 1, title: "실습 1 · 성립전 예산 수립 (p.52)", desc: "공생의 길 120만 원 예산 편성 및 간식비 30% 미만 검증", done: Boolean(labs.lab1), tab: "tab-lab", sub: "lab-sub-1" },
+      { no: 2, title: "실습 2 · 사전답사 공문 기안 (p.40)", desc: "근거·예산·붙임 1·2 및 끝. 표기 자동 채점", done: Boolean(labs.lab2), tab: "tab-lab", sub: "lab-sub-2" },
+      { no: 3, title: "실습 3 · 나만의 업무 추진계획 초안", desc: "사업계획서 초안 작성 및 A4 인쇄 미리보기", done: Boolean(labs.lab3), tab: "tab-lab", sub: "lab-sub-3" },
+      { no: 4, title: "실무 퀴즈 & 이수 리포트 인쇄", desc: "10문항 실전 테스트·50문항 종합 평가 및 이수증 출력", done: appState.quizBestPct !== null, tab: "tab-quiz", sub: "quiz-sub-play" }
+    ];
+
+    panel.innerHTML = `
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">연수 진행 순서대로 따라 하세요</h2>
+          <div class="card-subtitle">실습 1 → 2 → 3 → 퀴즈 순서로 완료하면 이수 리포트가 자동 완성됩니다.</div>
+        </div>
+        <span class="badge ${labsDone === 3 ? "badge-green" : "badge-blue"}">실습 ${labsDone}/3 · 퀴즈 ${escapeHtml(quizBest)}</span>
+      </div>
+      <div class="progress-track mb-2"><div class="progress-fill success" style="width:${pct}%;"></div></div>
+      <div class="home-roadmap-list mb-2">
+        ${steps
+          .map(
+            (s) => `
+          <button type="button" class="home-roadmap-step ${s.done ? "done" : ""}" ${bindAction("click", "switchMainTab", s.tab, s.sub)}>
+            <span class="home-step-num">${s.done ? "✔" : s.no}</span>
+            <span class="flex-1 min-w-0">
+              <span class="home-step-title">${escapeHtml(s.title)}</span>
+              <span class="home-step-desc">${escapeHtml(s.desc)}</span>
+            </span>
+            <span class="badge ${s.done ? "badge-green" : "badge-blue"}">${s.done ? "완료" : "시작 →"}</span>
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+      <div class="surface-box row-between">
+        <span class="text-xs text-secondary"><strong>연수 외부 실습 링크</strong> (공통 비밀번호: <strong>123456</strong>)</span>
+        <div class="row-wrap">
+          <a class="btn btn-sm btn-secondary" href="https://bit.ly/26교직실무실습자료" target="_blank" rel="noopener">참고자료</a>
+          <a class="btn btn-sm btn-secondary" href="https://bit.ly/26교직실무실습" target="_blank" rel="noopener">구글 시트</a>
+          <a class="btn btn-sm btn-secondary" href="https://bit.ly/26교직실무실습구글폼" target="_blank" rel="noopener">구글 폼</a>
+          <button type="button" class="btn btn-sm btn-outline" ${bindAction("click", "copyText", "123456", "공통 비밀번호(123456)가 복사되었습니다.")}>비밀번호 복사</button>
+        </div>
+      </div>
+    `;
   }
 
   // 아이폰·아이패드에서 홈 화면에 추가하지 않고 Safari 탭으로 쓰는 중인지
@@ -91,6 +181,7 @@
       )
       .join("");
 
+    renderHomeTrainingRoadmap();
     renderHomeWorkspaceHub();
   }
 
@@ -218,6 +309,24 @@
         <span class="badge ${labsDone === 3 ? "badge-green" : "badge-amber"}">${labsDone === 3 ? "완료 ✔" : "바로 시작 →"}</span>
       </button>
     `;
+
+    const summaryMeta = document.getElementById("homeMyWorkSummaryMeta");
+    if (summaryMeta) {
+      const parts = [`${curMonth}월 할 일 ${doneCnt}/${monthTasks.length}`];
+      if (dl && dl.diff <= 2) parts.push(dTag);
+      else parts.push(`실습 ${labsDone}/3`);
+      summaryMeta.textContent = parts.join(" · ");
+    }
+
+    const roleBadge = document.getElementById("homeCardRoleBadge");
+    if (roleBadge) roleBadge.textContent = monthTasks.length ? `${curMonth}월 ${doneCnt}/${monthTasks.length}` : `${curMonth}월 확인`;
+    const docBadge = document.getElementById("homeCardDocBadge");
+    if (docBadge) docBadge.textContent = draftCnt > 0 ? `기안함 ${draftCnt}건` : "바로 시작";
+    const labBadge = document.getElementById("homeCardLabBadge");
+    if (labBadge) {
+      labBadge.textContent = labsDone === 3 ? "실습 완료 ✔" : `실습 ${labsDone}/3`;
+      labBadge.className = `badge ${labsDone === 3 ? "badge-green" : "badge-amber"}`;
+    }
   }
 
   // 홈 '이어하기'에 붙는 백업 알림: 기록이 쌓였는데 오래 백업하지 않았으면 눈에 띄게
@@ -310,4 +419,6 @@
 
     const elLint = document.getElementById("statLintCount");
     if (elLint) elLint.textContent = `${appState.lintCount || 0} 회`;
+
+    renderHomeTrainingRoadmap();
   }

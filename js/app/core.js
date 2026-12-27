@@ -119,6 +119,7 @@
   const defaultState = {
     theme: "light",
     fontScale: "normal",
+    homeMode: "work",
     profile: {
       teacherName: "연수생 교사"
     },
@@ -222,6 +223,7 @@
       ...base,
       theme: p.theme === "dark" ? "dark" : "light",
       fontScale: p.fontScale === "large" ? "large" : "normal",
+      homeMode: p.homeMode === "train" ? "train" : "work",
       profile: { teacherName: toStr(isObj(p.profile) ? p.profile.teacherName : "", 40).trim() || base.profile.teacherName },
       lintCount: Math.max(0, Math.floor(toNum(p.lintCount))),
       visitCount: Math.max(0, Math.floor(toNum(p.visitCount))),

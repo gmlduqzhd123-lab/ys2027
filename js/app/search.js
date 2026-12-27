@@ -157,6 +157,8 @@
         document.getElementById("dictSearchInput").value = item.dictWord;
         renderPurifiedDict();
       } else if (item.cardId) {
+        const refDetails = document.getElementById(item.cardId)?.closest("details");
+        if (refDetails) refDetails.open = true;
         focusAndPulse(item.cardId);
       } else if (item.draftId) {
         window.loadSavedDraft(item.draftId);
@@ -268,8 +270,8 @@
       }
     });
     window.EDU_DATA.shortcuts.forEach((s) => {
-      if (match(s.key, s.desc)) {
-        results.push({ badge: "에듀파인 단축키", title: s.key, desc: s.desc, tab: "tab-home" });
+      if (match(s.key, s.desc, "단축키")) {
+        results.push({ badge: "에듀파인 단축키", title: s.key, desc: s.desc, tab: "tab-home", cardId: "homeShortcutsCard" });
       }
     });
     window.EDU_DATA.quizQuestions.forEach((qz, idx) => {

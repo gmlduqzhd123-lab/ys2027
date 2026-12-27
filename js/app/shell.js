@@ -100,6 +100,7 @@
     };
     document.getElementById("globalSearchTrigger").addEventListener("click", openSearchWhenReady);
     document.getElementById("mobileSearchBtn").addEventListener("click", openSearchWhenReady);
+    document.getElementById("homeSearchBtn")?.addEventListener("click", openSearchWhenReady);
     initMobileChrome();
     document.getElementById("searchModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "searchModalBackdrop") window.closeSearchModal();
@@ -357,6 +358,7 @@
 
   // 빔프로젝터 화면 확대 모드: 글씨 1.4배 · 고대비 · 부가 버튼 숨김 (새로고침하면 꺼짐)
   function setPresentMode(on) {
+    if (on) closeAllModals();
     const root = document.documentElement;
     if (on) root.dataset.present = "on";
     else delete root.dataset.present;

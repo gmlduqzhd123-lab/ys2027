@@ -136,16 +136,14 @@ test("휴대폰 헤더가 한 줄로 작고, 아래로 스크롤하면 숨고 �
   await ctx.close();
 });
 
-test("다시 방문하면 홈에서 할 일 · 이어하기 카드가 소개 배너보다 먼저 나온다", async () => {
+test("첫 방문은 핵심 4카드만 간결하게 보이고, 다시 방문하면 '내 작업 이어하기'가 자동으로 펼쳐진다", async () => {
   const { ctx, page } = await openPage();
-  const firstOrder = await page.evaluate(() => document.getElementById("homeWorkspaceHub").compareDocumentPosition(document.querySelector("#tab-home .hero-card")));
-  const PRECEDING = 2;
-  const FOLLOWING = 4;
-  assert.equal(firstOrder & PRECEDING, PRECEDING, "첫 방문은 배너가 먼저");
+  assert.equal(await page.locator("#homeWorkPanel .home-action-card").count(), 4, "첫 화면 핵심 4카드");
+  assert.equal(await page.evaluate(() => document.getElementById("homeMyWorkDetails").open), false, "첫 방문은 내 작업 접힘");
+  assert.equal(await page.evaluate(() => document.getElementById("homeReferenceDetails").open), false, "참고자료는 기본 접힘");
   await page.reload();
-  await page.waitForFunction(() => typeof window.switchMainTab === "function");
-  const order = await page.evaluate(() => document.getElementById("homeWorkspaceHub").compareDocumentPosition(document.querySelector("#tab-home .hero-card")));
-  assert.equal(order & FOLLOWING, FOLLOWING, "재방문은 할 일 카드가 먼저");
+  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
+  assert.equal(await page.evaluate(() => document.getElementById("homeMyWorkDetails").open), true, "재방문은 내 작업 자동 펼침");
   await ctx.close();
 });
 
@@ -214,6 +212,7 @@ test("한 번 연 뒤에는 인터넷이 끊겨도 앱·글꼴·주요 탭·검�
 test("저장에 실패하면 알리고, 백업하면 홈에 마지막 백업이 표시된다", async () => {
   const { ctx, page } = await openPage();
   await page.evaluate(() => window.switchMainTab("tab-home"));
+  await page.click("#homeMyWorkDetails > summary");
   assert.match(await page.textContent("#homeBackupResume"), /백업/);
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#homeBackupResume")]);
   // (헤드리스 Chromium은 한글 파일명을 'download'로 바꾸므로 내용으로 확인한다)
@@ -245,7 +244,9 @@ test("모든 입력칸에 이름(라벨)이 있다", async () => {
 test("발표 모드를 켜면 글씨가 커지고 Esc로 끈다", async () => {
   const { ctx, page } = await openPage();
   const base = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  await page.click("#openSettingsBtn");
   await page.click("#presentModeBtn");
+  assert.equal(await page.isVisible("#settingsModalBackdrop.open"), false, "발표 모드 전환 시 설정 모달 자동 닫힘");
   const big = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
   assert.ok(big >= base * 1.35, `글씨 ${base} → ${big}`);
   assert.ok(await page.isVisible("#presentExitBtn"));
@@ -864,6 +865,35 @@ test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복�
   await review.click("#reviewSelectAllBtn");
   assert.equal(await review.isVisible("#r-quiz"), true, "전체 선택 시 복원");
   await review.close();
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("v3.8 홈 단순화(안 A): 헤더 다이어트, 학교 실무/1정 연수 모드 전환, 검색으로 단축키 아코디언 자동 열림", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 헤더 유틸 버튼 4개로 슬림화
+  assert.equal(await page.locator("#headerTools > button").count(), 4, "헤더 유틸 4개");
+
+  // 2. 홈 대형 검색창 클릭 시 통합 검색 열림 + 단축키 검색 시 참고자료 아코디언 자동 펼침
+  await page.click("#homeSearchBtn");
+  assert.ok(await page.isVisible("#searchModalBackdrop.open"));
+  await page.fill("#globalSearchModalInput", "단축키");
+  await page.locator("#globalSearchResults [role=option]", { hasText: "에듀파인 단축키" }).first().click();
+  await page.waitForTimeout(150);
+  assert.equal(await page.evaluate(() => document.getElementById("homeReferenceDetails").open), true, "단축키 검색 시 참고자료 자동 펼침");
+
+  // 3. '1정 연수 진행' 모드 전환 -> 4단계 로드맵 표시 및 새로고침 후 유지
+  await page.click("#homeModeTrainBtn");
+  assert.ok(await page.isVisible("#homeTrainPanel"));
+  assert.equal(await page.locator("#homeTrainPanel .home-roadmap-step").count(), 4, "4단계 연수 로드맵");
+  assert.equal(await page.isVisible("#homeWorkPanel"), false);
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.appReady === "1");
+  assert.ok(await page.isVisible("#homeTrainPanel"), "연수 모드 유지");
+  await page.click("#homeModeWorkBtn");
+  assert.ok(await page.isVisible("#homeWorkPanel"), "학교 실무 모드 복귀");
 
   assert.deepEqual(errors, []);
   await ctx.close();
