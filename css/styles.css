@@ -1016,6 +1016,10 @@ body {
   font-weight: 600;
 }
 
+.btn[hidden] {
+  display: none !important;
+}
+
 .edufine-editable {
   border-radius: 4px;
   cursor: text;
