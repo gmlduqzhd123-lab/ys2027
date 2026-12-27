@@ -56,7 +56,7 @@
   };
 
   window.openLabReferences = function () {
-    window.switchMainTab("tab-lab", "lab-sub-1");
+    window.switchMainTab("tab-lab");
     setTimeout(() => {
       const det = document.getElementById("labRefDetails");
       if (det) {
@@ -152,7 +152,7 @@
       <span class="home-strip-dot" aria-hidden="true">·</span>
       <button type="button" class="home-strip-link" ${bindAction("click", "switchMainTab", "tab-doc", "doc-sub-builder")}>기안문 이어쓰기</button>
       <span class="home-strip-dot" aria-hidden="true">·</span>
-      <button type="button" class="home-strip-link${settleUrgent ? " urgent" : ""}" ${bindAction("click", "switchMainTab", "tab-budget", "budget-sub-guide")}>${escapeHtml(settleLabel)}</button>
+      <button type="button" class="home-strip-link${settleUrgent ? " urgent" : ""}" ${bindAction("click", "openTabTool", "tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideSettlePane", "개산급 영수증 정산서")}>${escapeHtml(settleLabel)}</button>
       <span class="home-strip-dot" aria-hidden="true">·</span>
       <button type="button" class="home-strip-link" id="homeBackupResume" ${bindAction("click", "exportBackupJson")}>${escapeHtml(backupLabel)}</button>
       <span class="home-strip-dot" aria-hidden="true">·</span>

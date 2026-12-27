@@ -440,6 +440,40 @@
     if (location.hash !== nextHash) history.replaceState(null, "", nextHash);
   }
 
+  function syncToolBackTitle(panel, subId, explicitTitle) {
+    const titleEl = panel && panel.querySelector(".tool-back-title");
+    if (!titleEl) return;
+    if (explicitTitle) {
+      titleEl.textContent = explicitTitle;
+      return;
+    }
+    const subEl = subId ? document.getElementById(subId) : null;
+    const activePane = subEl ? subEl.querySelector("[data-tool-panel-group]:not([hidden])") : null;
+    const paneCardTitle = activePane
+      ? panel.querySelector(`.tab-hub-card[data-tool-pane="${activePane.id}"] .tab-hub-title`)?.textContent.trim()
+      : "";
+    const cardTitle = panel.querySelector(`.tab-hub-card[data-sub="${subId}"] .tab-hub-title`)?.textContent.trim();
+    const paneTitle = activePane?.querySelector("h2.card-title")?.textContent.trim();
+    const h2Title = subEl?.querySelector("h2.card-title")?.textContent.trim();
+    titleEl.textContent = paneCardTitle || cardTitle || paneTitle || h2Title || "";
+  }
+
+  window.openTabTool = function (tabId, subId, toolGroup = null, toolPane = null, title = "") {
+    window.switchMainTab(tabId, subId, true);
+    if (toolGroup && toolPane) window.switchToolPane(toolGroup, toolPane);
+    const panel = document.getElementById(tabId);
+    if (panel) syncToolBackTitle(panel, subId, title);
+  };
+
+  window.backToTabHub = function (tabId) {
+    const panel = document.getElementById(tabId);
+    if (!panel) return;
+    panel.dataset.view = "hub";
+    updateHash(tabId, null);
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    document.body.classList.remove("header-hidden");
+  };
+
   window.switchMainTab = function (tabId, subId, pushHash = true) {
     if (tabId !== "tab-home") flushPendingInits();
     document.querySelectorAll(".nav-tab, .mobile-nav-btn").forEach((b) => {
@@ -449,12 +483,19 @@
     });
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === tabId));
     const panel = document.getElementById(tabId);
-    let activeSub = subId;
+    let activeSub = subId || null;
     if (panel) {
-      if (subId) activateSubTab(tabId, subId, false);
-      else {
-        const currentSubBtn = panel.querySelector(".sub-tab.active");
-        activeSub = currentSubBtn ? currentSubBtn.dataset.sub : null;
+      if (panel.querySelector(".tab-hub")) {
+        if (subId) {
+          panel.dataset.view = "tool";
+          activateSubTab(tabId, subId, false);
+          syncToolBackTitle(panel, subId, "");
+        } else {
+          panel.dataset.view = "hub";
+          activeSub = null;
+        }
+      } else if (subId) {
+        activateSubTab(tabId, subId, false);
       }
     }
     if (pushHash) updateHash(tabId, activeSub);

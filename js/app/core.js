@@ -659,6 +659,12 @@
     document.querySelectorAll(`[data-tool-panel-group="${group}"]`).forEach((panel) => {
       panel.hidden = panel.id !== paneId;
     });
+    const targetPane = document.getElementById(paneId);
+    const subPanel = targetPane && targetPane.closest(".sub-panel");
+    const tabPanel = subPanel && subPanel.closest(".tab-panel");
+    if (tabPanel && subPanel && typeof syncToolBackTitle === "function") {
+      syncToolBackTitle(tabPanel, subPanel.id, "");
+    }
   };
 
   // ==========================================

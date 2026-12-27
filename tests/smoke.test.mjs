@@ -11,15 +11,21 @@ const openPage = (...a) => app.openPage(...a);
 
 const MAIN_TABS = ["tab-home", "tab-doc", "tab-budget", "tab-role", "tab-lab", "tab-quiz"];
 
-test("모든 탭과 하위 탭이 오류 없이 열린다 (데스크톱)", async () => {
+test("모든 탭과 도구 목록(Hub) · 개별 도구가 오류 없이 열린다 (데스크톱)", async () => {
   const { ctx, page, errors } = await openPage();
   for (const tab of MAIN_TABS) {
     await page.evaluate((t) => window.switchMainTab(t), tab);
     assert.ok(await page.isVisible(`#${tab}`), `${tab} 표시`);
-    const subs = await page.$$eval(`#${tab} .sub-tab`, (els) => els.map((e) => e.dataset.sub));
-    for (const sub of subs) {
-      await page.click(`#${tab} .sub-tab[data-sub="${sub}"]`);
+    const cards = await page.$$eval(`#${tab} .tab-hub-card[data-sub]`, (els) =>
+      els.map((e, idx) => ({ idx, sub: e.dataset.sub, pane: e.dataset.toolPane || null }))
+    );
+    for (const { idx, sub, pane } of cards) {
+      await page.locator(`#${tab} .tab-hub-card[data-sub]`).nth(idx).click();
       assert.ok(await page.isVisible(`#${sub}`), `${sub} 표시`);
+      if (pane) assert.ok(await page.isVisible(`#${pane}`), `${pane} 표시`);
+      assert.ok(await page.isVisible(`#${tab} .tool-back-bar`), `${tab} 뒤로 바 표시`);
+      await page.click(`#${tab} .tool-back-btn`);
+      assert.ok(await page.isVisible(`#${tab} .tab-hub`), `${tab} 목록 복귀`);
     }
   }
   assert.deepEqual(errors, []);
@@ -117,17 +123,17 @@ test("휴대폰에서 어느 탭도 가로로 넘치지 않는다", async () => 
   await ctx.close();
 });
 
-test("휴대폰 헤더가 한 줄로 작고, 아래로 스크롤하면 숨고 하위 탭은 고정된다", async () => {
+test("휴대폰 헤더가 한 줄로 작고, 아래로 스크롤하면 숨고 뒤로 바는 고정된다", async () => {
   const { ctx, page } = await openPage(devices["iPhone 13"]);
   const headerH = await page.$eval(".app-header", (h) => h.getBoundingClientRect().height);
   assert.ok(headerH <= 72, `헤더 높이 ${headerH}px`);
-  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-finder"));
+  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
   await page.waitForTimeout(600);
   await page.mouse.wheel(0, 1500);
   await page.waitForTimeout(500);
   assert.ok(await page.evaluate(() => document.body.classList.contains("header-hidden")), "헤더 숨김");
-  const navTop = await page.$eval("#tab-budget .sub-nav", (n) => n.getBoundingClientRect().top);
-  assert.ok(navTop >= 0 && navTop < 20, `하위 탭 위치 ${navTop}px`);
+  const barTop = await page.$eval("#tab-budget .tool-back-bar", (n) => n.getBoundingClientRect().top);
+  assert.ok(barTop >= 0 && barTop < 20, `뒤로 바 위치 ${barTop}px`);
   // 더보기 메뉴로 설정을 열 수 있다
   await page.click("#headerMoreBtn");
   assert.ok(await page.isVisible("#openSettingsBtn"));
@@ -152,6 +158,7 @@ test("계산기 결과마다 기준 연도가 표시되고 기준표가 열린�
   const { ctx, page } = await openPage();
   await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-calc"));
   assert.match(await page.textContent("#instCalcResultBox"), /연수 자료 기준/);
+  await page.click("#tab-budget .tool-back-btn");
   await page.click("#rateBasisBanner button");
   assert.ok(await page.isVisible("#rateBasisModalBackdrop.open"));
   const rows = await page.$$eval("#rateBasisModalBody tbody tr", (r) => r.length);
@@ -282,8 +289,11 @@ test("악성 백업 파일을 불러와도 스크립트가 실행되지 않고, 
 
   for (const tab of MAIN_TABS) {
     await page.evaluate((t) => window.switchMainTab(t), tab);
-    const subs = await page.$$eval(`#${tab} .sub-tab`, (els) => els.map((e) => e.dataset.sub));
-    for (const sub of subs) await page.click(`#${tab} .sub-tab[data-sub="${sub}"]`);
+    const count = await page.locator(`#${tab} .tab-hub-card[data-sub]`).count();
+    for (let i = 0; i < count; i++) {
+      await page.locator(`#${tab} .tab-hub-card[data-sub]`).nth(i).click();
+      await page.click(`#${tab} .tool-back-btn`);
+    }
   }
   await page.keyboard.press("Control+k");
   const chips = await page.$$("#globalSearchResults .search-chip");
@@ -320,8 +330,10 @@ test("보안 정책(CSP): 인라인 스크립트가 없고, 탭·버튼을 써�
   });
   for (const tab of MAIN_TABS) {
     await page.evaluate((t) => window.switchMainTab(t), tab);
-    for (const sub of await page.$$eval(`#${tab} .sub-tab`, (els) => els.map((e) => e.dataset.sub))) {
-      await page.click(`#${tab} .sub-tab[data-sub="${sub}"]`);
+    const count = await page.locator(`#${tab} .tab-hub-card[data-sub]`).count();
+    for (let i = 0; i < count; i++) {
+      await page.locator(`#${tab} .tab-hub-card[data-sub]`).nth(i).click();
+      await page.click(`#${tab} .tool-back-btn`);
     }
   }
   // HTML에 적힌 연결(data-on-click)과 JS가 그린 연결이 실제로 동작하는지
@@ -468,8 +480,8 @@ test("금액 입력칸 아래에 쉼표와 만 원 단위가 보인다", async (
   assert.equal(await page.textContent("#settleReceived-hint"), "640,000원 (64만 원)");
   await page.fill("#settleReceived", "1234500");
   assert.equal(await page.textContent("#settleReceived-hint"), "1,234,500원 (123만 4,500원)");
-  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-tools"));
-  await page.click('[data-tool-pane="budgetToolsContractPane"]');
+  await page.evaluate(() => window.switchMainTab("tab-budget"));
+  await page.click('#tab-budget .tab-hub-card[data-tool-pane="budgetToolsContractPane"]');
   await page.fill("#contractAmountInput", "150000000");
   assert.equal(await page.textContent("#contractAmountInput-hint"), "150,000,000원 (1억 5,000만 원)");
   assert.equal(await page.getAttribute("#contractAmountInput", "aria-describedby"), "contractAmountInput-hint");
@@ -735,8 +747,8 @@ test("v3.6 UI/UX: 시뮬레이터 체크박스 단회 토글, 실습 2 오답 �
   const { ctx, page, errors } = await openPage();
 
   // 1. 시뮬레이터 체크박스 직접 클릭 시 이중 토글 없이 정상 체크
-  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-guide"));
-  await page.click('[data-tool-pane="budgetGuideSimPane"]');
+  await page.evaluate(() => window.switchMainTab("tab-budget"));
+  await page.click('#tab-budget .tab-hub-card[data-tool-pane="budgetGuideSimPane"]');
   await page.click('#edufineRecallSim .sim-row input[type="checkbox"]');
   assert.equal(await page.isChecked('#edufineRecallSim .sim-row input[type="checkbox"]'), true, "체크박스 직접 클릭 1회로 선택됨");
 
@@ -799,7 +811,8 @@ test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복�
   assert.match(await page.textContent("#instCalcResultBox"), /소액부징수/);
 
   // 2. 품의 CSV 여러 줄 복붙 일괄 추가 + 되돌리기
-  await page.click('[data-tool-pane="budgetCalcPumuiPane"]');
+  await page.click("#tab-budget .tool-back-btn");
+  await page.click('#tab-budget .tab-hub-card[data-tool-pane="budgetCalcPumuiPane"]');
   const pumuiBefore = await page.evaluate(() => appState.pumuiItems.length);
   await page.click("#budget-sub-calc .bulk-paste-box summary");
   await page.fill("#pumuiBulkInput", "품명\t규격\t단위\t수량\t단가\n도화지\t8절\t묶음\t10\t4500\n목공풀\t205g\t개\t20\t1800");
@@ -829,7 +842,8 @@ test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복�
   await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-assist"));
   await page.check("#assistPiiCheck");
   assert.match(await page.textContent("#docAssistResultBox"), /부분공개 \(비공개 6호/);
-  await page.click('[data-tool-pane="docAssistPane2"]');
+  await page.click("#tab-doc .tool-back-btn");
+  await page.click('#tab-doc .tab-hub-card[data-tool-pane="docAssistPane2"]');
   await page.selectOption("#privacyPresetSelect", "fieldtrip");
   assert.match(await page.inputValue("#privacyNoticeOutput"), /개인정보 보호법.*민감정보 별도 동의/s);
   await page.click('[data-on-click="addPrivacyToBuilder"]');
@@ -916,12 +930,14 @@ test("v4.0 전 탭 1화면 1도구 단순화: 프리셋 드롭다운, 회계·�
   assert.equal(await page.locator("#builderFormCol [data-on-click='loadBuilderPreset']").count(), 0, "개별 프리셋 버튼 제거");
   assert.equal(await page.locator("#builderPresetSelect option").count(), 10, "placeholder + 9개 프리셋");
 
-  // 2. 회계 > 강사료·예산: 한 번에 1개 도구만 표시
-  await page.evaluate(() => window.switchMainTab("tab-budget", "budget-sub-calc"));
+  // 2. 회계 > 강사료·예산: 한 번에 1개 도구만 표시 (목록 -> 집중 화면 전환)
+  await page.evaluate(() => window.switchMainTab("tab-budget"));
+  await page.click('#tab-budget .tab-hub-card[data-tool-pane="budgetCalcInstPane"]');
   assert.equal(await page.isVisible("#budgetCalcInstPane"), true);
   assert.equal(await page.isVisible("#budgetCalcPrePane"), false);
   assert.equal(await page.isVisible("#budgetCalcPumuiPane"), false);
-  await page.click('[data-tool-pane="budgetCalcPrePane"]');
+  await page.click("#tab-budget .tool-back-btn");
+  await page.click('#tab-budget .tab-hub-card[data-tool-pane="budgetCalcPrePane"]');
   assert.equal(await page.isVisible("#budgetCalcInstPane"), false);
   assert.equal(await page.isVisible("#budgetCalcPrePane"), true);
 
@@ -974,6 +990,48 @@ test("v4.1 신규 교사 패키지 1: 3분 생존 미션 자동 완료, 1분 O/X
   await page.evaluate(() => window.openNewbieModal("newbiePaneStamps"));
   assert.equal(await page.locator("#newbiePaneStamps .stamp-item").count(), 5, "성장 스탬프 5칸");
   assert.match(await page.textContent("#newbiePaneStamps"), /1 \/ 5 스탬프|2 \/ 5 스탬프/);
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("v4.2 전략 A: 3층 탭 철거 -> 평평한 도구 목록(Hub) · 1도구 집중 화면 · 뒤로 바", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 2층 하위 탭(.sub-nav) 완전 제거 확인
+  assert.equal(await page.locator(".sub-nav").count(), 0, "하위 탭(.sub-nav) 완전 제거");
+
+  // 2. 홈 4타일 '학교회계' 클릭 -> 도구 목록(Hub) 표시, 뒤로 바 숨김, 금액 기준 배너 표시
+  await page.locator("#homeWorkPanel .home-tile", { hasText: "학교회계" }).click();
+  assert.equal(await page.getAttribute("#tab-budget", "data-view"), "hub");
+  assert.ok(await page.isVisible("#tab-budget .tab-hub"), "회계 도구 목록 표시");
+  assert.ok(await page.isVisible("#rateBasisBanner"), "목록 상단 금액 기준 배너 표시");
+  assert.equal(await page.isVisible("#tab-budget .tool-back-bar"), false, "목록에서는 뒤로 바 숨김");
+
+  // 3. 카드 1번 클릭 -> 1도구 집중 화면 진입 + 뒤로 바 제목 정확성
+  await page.click('#tab-budget .tab-hub-card[data-tool-pane="budgetCalcInstPane"]');
+  assert.equal(await page.getAttribute("#tab-budget", "data-view"), "tool");
+  assert.equal(await page.isVisible("#tab-budget .tab-hub"), false, "도구 화면에서 목록 숨김");
+  assert.ok(await page.isVisible("#budgetCalcInstPane"), "강사수당 계산기만 표시");
+  assert.equal((await page.textContent("#tab-budget .tool-back-title")).trim(), "교육강사수당 계산기");
+
+  // 4. 계산기 -> '성립전 예산 요구서 추가' -> 토스트 '예산서 보기' 클릭 시 뒤로 바 제목도 동기화
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.click('[data-on-click="addInstructorToBudget"]');
+  await page.click("#toastContainer .toast-action");
+  assert.ok(await page.isVisible("#budgetCalcPrePane"), "성립전 예산 요구서 전환");
+  assert.equal((await page.textContent("#tab-budget .tool-back-title")).trim(), "성립전 예산 요구서");
+
+  // 5. '← 회계 목록' 클릭 시 Hub 복귀
+  await page.click("#tab-budget .tool-back-btn");
+  assert.equal(await page.getAttribute("#tab-budget", "data-view"), "hub");
+  assert.ok(await page.isVisible("#tab-budget .tab-hub"), "목록 복귀");
+
+  // 6. 퀴즈·FAQ Hub의 '1분 O/X · 용어 카드' 클릭 시 신규 교사 모달 O/X 바로 열림
+  await page.evaluate(() => window.switchMainTab("tab-quiz"));
+  await page.locator("#tab-quiz .tab-hub-card", { hasText: "1분 O/X" }).click();
+  assert.ok(await page.isVisible("#newbieModalBackdrop.open"), "신규 교사 모달 열림");
+  assert.ok(await page.isVisible("#newbiePaneOx"), "1분 O/X 패널 표시");
 
   assert.deepEqual(errors, []);
   await ctx.close();
