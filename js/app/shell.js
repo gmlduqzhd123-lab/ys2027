@@ -47,8 +47,9 @@
     document.getElementById("presentExitBtn").addEventListener("click", () => setPresentMode(false));
 
     document.getElementById("openQrShareBtn").addEventListener("click", window.openQrModal);
-    // 엽쌤 공통: 휴대폰 맨 윗줄 📱 QR도 같은 QR 창을 연다
+    // 엽쌤 공통: 맨 윗줄 📱 QR(휴대폰·PC)도 같은 QR 창을 연다
     document.getElementById("ysMobileQrBtn")?.addEventListener("click", window.openQrModal);
+    document.getElementById("ysDesktopQrBtn")?.addEventListener("click", window.openQrModal);
     document.getElementById("qrModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "qrModalBackdrop") window.closeQrModal();
     });
