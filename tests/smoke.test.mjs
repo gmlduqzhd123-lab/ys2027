@@ -891,8 +891,11 @@ test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복�
 test("v3.9 초단순 홈(선택지 1): 1줄 슬림 헤더, 단축키·실습 참고자료 제자리 이동, 설정 내 QR·다크 통합", async () => {
   const { ctx, page, errors } = await openPage();
 
-  // 1. 데스크톱 1줄 슬림 헤더(유틸 3개: 검색·설치·설정)
-  assert.equal(await page.locator("#headerTools > button").count(), 3, "헤더 우측 버튼 3개");
+  // 1. 데스크톱 1줄 슬림 헤더(유틸 4개: 검색·설치·QR·설정)
+  assert.equal(await page.locator("#headerTools > button").count(), 4, "헤더 우측 버튼 4개");
+  await page.click("#ysDesktopQrBtn");
+  assert.ok(await page.isVisible("#qrModalBackdrop.open"), "맨 윗줄 QR로 QR 모달 열림");
+  await page.keyboard.press("Escape");
 
   // 2. 홈 검색창 클릭 -> '단축키' 검색 -> 공문서 빌더 탭으로 이동하며 참고표 아코디언 자동 펼침
   await page.click("#homeSearchBtn");

@@ -4025,3 +4025,10 @@ html[data-present="on"] .present-exit-btn:focus-visible { opacity: 1; }
     margin-left: calc(var(--stair-indent, 0px) * 0.45);
   }
 }
+
+/* 태블릿 폭: 맨 윗줄에 QR이 들어가도 메뉴가 잘리지 않게 버튼 글자를 줄인다 */
+@media (min-width: 769px) and (max-width: 900px) {
+  .header-tools .ys-wide, #openSettingsBtn > span { display: none; }
+  .header-tools { gap: 0.3rem; }
+  .header-tools .icon-btn { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
