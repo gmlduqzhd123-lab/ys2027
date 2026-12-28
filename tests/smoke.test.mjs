@@ -1143,3 +1143,63 @@ test("v4.4 기안문 미리보기 직접 수정: 제목·본문·일정표 편�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("v4.5 내부 도식화, 실습 3 직접 편집, .doc 저장, 덮어쓰기 보호, Ctrl+K 용어·O/X 검색, 파비콘", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 공문서 항목 위계 계단 도해 & 좌측 폼 변경 시 미리보기 직접 편집 되돌리기 보호 & .doc 다운로드
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.click("#docRefDetails > summary");
+  assert.ok((await page.locator("#hierarchyStairsBox .stair-row").count()) >= 6, "항목 위계 계단 도해");
+
+  await page.locator('#edufinePreviewBox [data-preview-part="body"]').evaluate((el) => {
+    el.textContent = "1. 보호할 직접 편집 문장입니다.  끝.";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.fill("#bPlace", "변경된 장소");
+  await page.click("#toastContainer .toast-action");
+  assert.match(await page.textContent('#edufinePreviewBox [data-preview-part="body"]'), /보호할 직접 편집 문장/);
+
+  const [docDl] = await Promise.all([page.waitForEvent("download"), page.click('[data-on-click="exportBuilderDoc"]')]);
+  const docHtml = fs.readFileSync(await docDl.path(), "utf8");
+  assert.match(docHtml, /보호할 직접 편집 문장/, ".doc 파일에 직접 편집 본문 포함");
+
+  // 2. 수의계약 금액 구간 스케일 바 (1인 수의 -> 2인·S2B -> 경쟁입찰)
+  await page.evaluate(() => window.switchMainTab("tab-budget"));
+  await page.click('#tab-budget .tab-hub-card[data-tool-pane="budgetToolsContractPane"]');
+  await page.fill("#contractAmountInput", "15000000");
+  assert.equal(await page.locator("#contractResultBox .contract-scale-seg.seg-one.active").count(), 1, "1인 수의 구간 활성화");
+  await page.fill("#contractAmountInput", "60000000");
+  assert.equal(await page.locator("#contractResultBox .contract-scale-seg.seg-two.active").count(), 1, "2인·S2B 구간 활성화");
+  await page.fill("#contractAmountInput", "150000000");
+  assert.equal(await page.locator("#contractResultBox .contract-scale-seg.seg-bid.active").count(), 1, "경쟁입찰 구간 활성화");
+
+  // 3. 지출·회수·정산 내부 플로우차트 3종
+  await page.click("#tab-budget .tool-back-btn");
+  await page.click('#tab-budget .tab-hub-card[data-tool-pane="budgetGuideFlowPane"]');
+  assert.equal(await page.locator("#budgetGuideFlowPane .flow-diagram").count(), 3, "절차 플로우차트 3개");
+  assert.ok((await page.locator("#budgetGuideFlowPane .flow-sys-tag").count()) >= 3, "업무관리·학교회계 시스템 태그");
+
+  // 4. 실습 3 미리보기 직접 수정 -> 좌측 입력칸 동기화 + .doc 다운로드
+  await page.evaluate(() => window.switchMainTab("tab-lab", "lab-sub-3"));
+  await page.locator('#lab3PreviewBox [data-lab3-part="title"]').evaluate((el) => {
+    el.textContent = "직접 수정한 생태 프로젝트 계획";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  assert.equal(await page.inputValue("#lab3Title"), "직접 수정한 생태 프로젝트 계획", "실습 3 제목 양방향 동기화");
+  const [lab3Dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-on-click="exportLab3Doc"]')]);
+  assert.match(fs.readFileSync(await lab3Dl.path(), "utf8"), /직접 수정한 생태 프로젝트 계획/);
+
+  // 5. Ctrl+K 통합 검색: 신규 교사 행정 용어 카드 검색 -> 클릭 시 모달 열리고 카드 펼쳐짐
+  await page.keyboard.press("Control+k");
+  await page.fill("#globalSearchModalInput", "원인행위");
+  await page.locator("#globalSearchResults [role=option]", { hasText: "행정 용어" }).first().click();
+  assert.ok(await page.isVisible("#newbieModalBackdrop.open"), "용어 검색 클릭 시 모달 열림");
+  assert.ok(await page.isVisible("#newbiePaneGlossary"), "행정 용어 탭 표시");
+  assert.ok((await page.locator("#newbiePaneGlossary .glossary-card.flipped").count()) >= 1, "선택한 용어 카드 자동 펼침");
+  await page.keyboard.press("Escape");
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

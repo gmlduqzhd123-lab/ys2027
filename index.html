@@ -24,9 +24,9 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=4.4.0" />
-  <link rel="stylesheet" href="css/styles.css?v=4.4.0" />
-  <script defer src="./ys-install.js?v=4.4.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=4.5.0" />
+  <link rel="stylesheet" href="css/styles.css?v=4.5.0" />
+  <script defer src="./ys-install.js?v=4.5.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -458,6 +458,7 @@
               <div class="row-wrap">
                 <button type="button" class="btn btn-sm btn-primary" data-on-click="copyBuilderRichHtml">서식 복사</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-on-click="copyBuilderOutput">텍스트</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportBuilderDoc">.doc 저장</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-on-click="sendBuilderToLinter">린터 점검</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-on-click="printIsolatedZone" data-args='["builder"]'>A4 인쇄</button>
               </div>
@@ -504,24 +505,12 @@
               <div class="card">
                 <div class="card-header">
                   <div>
-                    <h2 class="card-title">공문서 항목 구분 순서 및 들여쓰기 표준</h2>
-                    <div class="card-subtitle">행정업무운영편람 기준 · 단계마다 1타(띄어쓰기 2번) 들여쓰기</div>
+                    <h2 class="card-title">공문서 항목 구분 순서 및 들여쓰기 계단 도해</h2>
+                    <div class="card-subtitle">행정업무운영편람 기준 · 단계마다 1타(띄어쓰기 2번)씩 오른쪽으로 이동</div>
                   </div>
                   <span class="badge badge-green">어문규범</span>
                 </div>
-                <div class="table-wrap">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>단계</th>
-                        <th>기호</th>
-                        <th>들여쓰기</th>
-                        <th>작성 예시</th>
-                      </tr>
-                    </thead>
-                    <tbody id="hierarchyTableBody"></tbody>
-                  </table>
-                </div>
+                <div id="hierarchyStairsBox" class="hierarchy-stairs" aria-label="공문서 항목 위계 계단 도해"></div>
               </div>
             </div>
           </div>
@@ -1292,37 +1281,114 @@
           <div class="grid-3 hide-on-settlement-print">
             <div class="card">
               <div class="card-header">
-                <h2 class="card-title">1. 지출의 4단계 흐름 (p.54)</h2>
+                <div>
+                  <h2 class="card-title">1. 지출의 4단계 흐름 (p.54)</h2>
+                  <div class="card-subtitle">사전 품의부터 금융기관 이체까지 4단계</div>
+                </div>
               </div>
-              <div class="stack-sm text-sm">
-                <div class="surface-box"><strong>① 지출품의 (기안자)</strong><br/>세출예산 집행 의사 결정 (<strong>사전 품의 원칙</strong>: 행사·구매일 이전 날짜)</div>
-                <div class="surface-box"><strong>② 지출원인행위 (학교장 최종 결재)</strong><br/>품의 완료 후 지출의 원인이 되는 <strong>계약 행위</strong></div>
-                <div class="surface-box"><strong>③ 지출결의 (출납원/행정실장)</strong><br/>청구 정당성 및 검사·검수 확인 후 지급명령 결정</div>
-                <div class="surface-box"><strong>④ 지출 (금융기관 이체)</strong><br/>확정된 채무 이행을 위해 채주에게 현금 지급 완료</div>
+              <div class="flow-diagram">
+                <div class="flow-step tone-blue">
+                  <span class="flow-step-num">1</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><strong>지출품의</strong><span class="flow-actor">기안자</span></div>
+                    <div class="text-xs text-secondary">세출예산 집행 의사 결정 (<strong>사전 품의 원칙</strong>: 행사·구매일 이전)</div>
+                  </div>
+                </div>
+                <div class="flow-connector" aria-hidden="true">↓</div>
+                <div class="flow-step tone-indigo">
+                  <span class="flow-step-num">2</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><strong>지출원인행위</strong><span class="flow-actor">학교장 결재</span></div>
+                    <div class="text-xs text-secondary">품의 완료 후 지출의 원인이 되는 <strong>계약 행위</strong> 확정</div>
+                  </div>
+                </div>
+                <div class="flow-connector" aria-hidden="true">↓</div>
+                <div class="flow-step tone-violet">
+                  <span class="flow-step-num">3</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><strong>지출결의</strong><span class="flow-actor">행정실장·출납원</span></div>
+                    <div class="text-xs text-secondary">청구 정당성 및 검사·검수 확인 후 지급명령 결정</div>
+                  </div>
+                </div>
+                <div class="flow-connector" aria-hidden="true">↓</div>
+                <div class="flow-step tone-emerald">
+                  <span class="flow-step-num">4</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><strong>지출 완료</strong><span class="flow-actor">금융기관 이체</span></div>
+                    <div class="text-xs text-secondary">확정된 채무 이행을 위해 채주에게 현금 지급 완료</div>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <h2 class="card-title">2. 결재 중 지출품의 회수·수정 (p.56~57)</h2>
+                <div>
+                  <h2 class="card-title">2. 결재 중 지출품의 회수·수정 (p.56~57)</h2>
+                  <div class="card-subtitle">업무관리 → 학교회계 시스템 연계 전환 도식</div>
+                </div>
               </div>
-              <div class="stack-sm text-sm">
-                <div class="callout callout-warn"><strong>핵심 주의</strong>: K-에듀파인과 업무관리가 연계되므로 반드시 <strong>업무관리</strong>에서 [회수] 후 <strong>[삭제/연계반송]</strong>까지 눌러야 합니다!</div>
-                <div class="surface-box"><strong>Step 1. 업무관리 &gt; 문서진행 [회수]</strong><br/><code>업무관리 &gt; 문서관리 &gt; 결재 &gt; 문서진행</code> → 문서 체크 → <strong>[회수]</strong> 및 회수의견 기재</div>
-                <div class="surface-box"><strong>Step 2. [삭제/연계반송] 클릭</strong><br/>진행상태 <code>'회수'</code> 확인 → 다시 체크 후 <strong>[삭제/연계반송]</strong> 클릭</div>
-                <div class="surface-box"><strong>Step 3. 품의목록에서 수정</strong><br/><code>학교회계 &gt; 사업관리 &gt; 품의목록</code>에서 저장 상태인 품의 수정 후 재결재 요청</div>
+              <div class="flow-diagram">
+                <div class="flow-step tone-blue">
+                  <span class="flow-step-num">1</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><span class="flow-sys-tag sys-work">업무관리</span><strong>문서진행 [회수]</strong></div>
+                    <div class="text-xs text-secondary"><code>문서관리 &gt; 결재 &gt; 문서진행</code> → 문서 체크 → <strong>[회수]</strong></div>
+                  </div>
+                </div>
+                <div class="flow-connector" aria-hidden="true">↓ 상태 '회수' 확인</div>
+                <div class="flow-step tone-rose flow-step-alert">
+                  <span class="flow-step-num">!</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><span class="flow-sys-tag sys-work">업무관리 · 필수</span><strong>[삭제/연계반송]</strong></div>
+                    <div class="text-xs text-secondary">다시 체크 후 <strong>[삭제/연계반송]</strong>까지 눌러야 학교회계 잠금이 풀립니다!</div>
+                  </div>
+                </div>
+                <div class="flow-connector" aria-hidden="true">↓ 학교회계로 반송</div>
+                <div class="flow-step tone-emerald">
+                  <span class="flow-step-num">3</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><span class="flow-sys-tag sys-acct">학교회계</span><strong>품의목록 수정</strong></div>
+                    <div class="text-xs text-secondary"><code>사업관리 &gt; 품의목록</code>에서 저장 상태 품의 수정 후 재결재 요청</div>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <h2 class="card-title">3. 개산급 정산등록 9단계 (p.60~62)</h2>
+                <div>
+                  <h2 class="card-title">3. 개산급 정산등록 9단계 (p.60~62)</h2>
+                  <div class="card-subtitle">학교회계 &gt; 사업담당 &gt; 품의/정산 &gt; 개산급정산등록</div>
+                </div>
               </div>
-              <div class="stack-sm text-sm">
-                <div class="surface-box"><strong>경로</strong>: <code>학교회계 &gt; 사업관리 &gt; 사업담당 &gt; 품의/정산 &gt; 개산급정산등록</code></div>
-                <div class="surface-box"><strong>①~③ 조회·선택</strong>: 수령일로 조회 후 진행상태 <strong>'미정산'</strong> 건 선택</div>
-                <div class="surface-box"><strong>④~⑥ 내역 입력</strong>: 정산일자 → <code>[행추가]</code> → 사용일자·업체명·금액·내역 입력<br/><strong class="text-brand">★ 카드 영수증 증빙구분은 '전산자료' 선택!</strong></div>
-                <div class="surface-box"><strong>⑦~⑨ 제출·출력</strong>: <code>[저장]</code> → <code>[정산서제출]</code> → <code>[출력]</code> 후 <strong>5일 이내</strong> 영수증과 함께 행정실 제출</div>
+              <div class="flow-diagram">
+                <div class="flow-step tone-blue">
+                  <span class="flow-step-num">1</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><strong>①~③ 조회 · 선택</strong><span class="flow-actor">미정산 건</span></div>
+                    <div class="text-xs text-secondary">수령일로 조회 후 진행상태 <strong>'미정산'</strong> 항목 클릭</div>
+                  </div>
+                </div>
+                <div class="flow-connector" aria-hidden="true">↓</div>
+                <div class="flow-step tone-amber flow-step-alert">
+                  <span class="flow-step-num">★</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><strong>④~⑥ 내역 입력</strong><span class="flow-actor">핵심 함정</span></div>
+                    <div class="text-xs text-secondary">정산일자 → <code>[행추가]</code> → 카드 영수증 증빙구분은 <strong class="text-brand">'전산자료'</strong> 선택!</div>
+                  </div>
+                </div>
+                <div class="flow-connector" aria-hidden="true">↓</div>
+                <div class="flow-step tone-emerald">
+                  <span class="flow-step-num">3</span>
+                  <div class="flow-step-body">
+                    <div class="flow-step-top"><strong>⑦~⑨ 제출 · 출력</strong><span class="flow-actor">5일 이내</span></div>
+                    <div class="text-xs text-secondary"><code>[저장]</code> → <code>[정산서제출]</code> → <code>[출력]</code> 후 영수증 첨부 제출</div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2">
+                <button type="button" class="btn btn-sm btn-secondary w-full" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideSimPane", "에듀파인 모의 체험"]'>에듀파인 모의 체험으로 연습하기 →</button>
               </div>
             </div>
           </div>
@@ -1968,8 +2034,12 @@
                 <h3 style="font-size:0.95rem;">완성된 업무 추진계획서 미리보기</h3>
                 <div class="row-wrap">
                   <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyLab3Plan">계획서 복사</button>
+                  <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportLab3Doc">.doc 저장</button>
                   <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["lab3"]'>A4 단독 인쇄</button>
                 </div>
+              </div>
+              <div class="preview-edit-bar no-print" id="lab3PreviewEditBar">
+                <span class="preview-edit-hint">미리보기 제목·항목을 클릭해 바로 수정할 수 있습니다. (좌측 입력칸 자동 동기화)</span>
               </div>
               <div id="lab3PreviewBox" class="edufine-preview"></div>
             </div>
@@ -2215,7 +2285,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
-          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.4</div>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.5</div>
         </div>
       </div>
     </div>
@@ -2280,17 +2350,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=4.4.0"></script>
-  <script defer src="js/qr.js?v=4.4.0"></script>
-  <script defer src="js/app/core.js?v=4.4.0"></script>
-  <script defer src="js/app/shell.js?v=4.4.0"></script>
-  <script defer src="js/app/home.js?v=4.4.0"></script>
-  <script defer src="js/app/doc.js?v=4.4.0"></script>
-  <script defer src="js/app/budget.js?v=4.4.0"></script>
-  <script defer src="js/app/role.js?v=4.4.0"></script>
-  <script defer src="js/app/lab.js?v=4.4.0"></script>
-  <script defer src="js/app/quiz.js?v=4.4.0"></script>
-  <script defer src="js/app/search.js?v=4.4.0"></script>
-  <script defer src="js/app.js?v=4.4.0"></script>
+  <script defer src="js/data.js?v=4.5.0"></script>
+  <script defer src="js/qr.js?v=4.5.0"></script>
+  <script defer src="js/app/core.js?v=4.5.0"></script>
+  <script defer src="js/app/shell.js?v=4.5.0"></script>
+  <script defer src="js/app/home.js?v=4.5.0"></script>
+  <script defer src="js/app/doc.js?v=4.5.0"></script>
+  <script defer src="js/app/budget.js?v=4.5.0"></script>
+  <script defer src="js/app/role.js?v=4.5.0"></script>
+  <script defer src="js/app/lab.js?v=4.5.0"></script>
+  <script defer src="js/app/quiz.js?v=4.5.0"></script>
+  <script defer src="js/app/search.js?v=4.5.0"></script>
+  <script defer src="js/app.js?v=4.5.0"></script>
 </body>
 </html>

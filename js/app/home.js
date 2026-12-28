@@ -96,19 +96,21 @@
         .join("");
     }
 
-    const hiBody = document.getElementById("hierarchyTableBody");
-    if (hiBody) {
-      hiBody.innerHTML = window.EDU_DATA.itemHierarchy
-        .map(
-          (h) => `
-        <tr>
-          <td><span class="badge badge-gray">${escapeHtml(h.level)}</span></td>
-          <td class="fw-800 text-brand">${escapeHtml(h.symbol)}</td>
-          <td>${escapeHtml(h.indent)}</td>
-          <td class="font-mono text-xs" style="white-space:pre;">${escapeHtml(h.example)}</td>
-        </tr>
-      `
-        )
+    const stairsBox = document.getElementById("hierarchyStairsBox");
+    if (stairsBox) {
+      const tones = ["tone-blue", "tone-indigo", "tone-violet", "tone-emerald", "tone-teal", "tone-amber", "tone-rose", "tone-blue"];
+      stairsBox.innerHTML = window.EDU_DATA.itemHierarchy
+        .map((h, idx) => {
+          const indentPx = Math.min(idx * 14, 98);
+          return `
+            <div class="stair-row ${tones[idx % tones.length]}" style="--stair-indent:${indentPx}px;">
+              <span class="stair-level">${escapeHtml(h.level)}</span>
+              <span class="stair-sym">${escapeHtml(h.symbol)}</span>
+              <span class="stair-example font-mono">${escapeHtml(h.example.trim())}</span>
+              <span class="stair-indent">${escapeHtml(h.indent)}</span>
+            </div>
+          `;
+        })
         .join("");
     }
 
@@ -457,6 +459,27 @@
     renderNewbieGlossary();
   };
 
+  window.openNewbieGlossaryAt = function (idx) {
+    newbieGlossaryCat = "ALL";
+    newbieGlossaryFlipped[idx] = true;
+    window.openNewbieModal("newbiePaneGlossary");
+    setTimeout(() => {
+      const card = document.getElementById(`glossary-card-${idx}`);
+      if (card) {
+        card.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+        card.classList.remove("flash-highlight");
+        void card.offsetWidth;
+        card.classList.add("flash-highlight");
+      }
+    }, 60);
+  };
+
+  window.openNewbieOxAt = function (idx) {
+    const list = window.EDU_DATA.newbieOxQuiz || [];
+    if (idx >= 0 && idx < list.length) newbieOxIndex = idx;
+    window.openNewbieModal("newbiePaneOx");
+  };
+
   window.jumpFromGlossary = function (idx) {
     const item = (window.EDU_DATA.newbieGlossary || [])[idx];
     if (!item) return;
@@ -486,7 +509,7 @@
           .map(({ item, idx }) => {
             const flipped = Boolean(newbieGlossaryFlipped[idx]);
             return `
-            <div class="glossary-card ${flipped ? "flipped" : ""}">
+            <div id="glossary-card-${idx}" class="glossary-card ${flipped ? "flipped" : ""}">
               <button type="button" class="glossary-face" aria-expanded="${flipped}" ${bindAction("click", "toggleGlossaryCard", idx)}>
                 <div class="row-between mb-1">
                   <span class="badge badge-gray">${escapeHtml(item.cat)}</span>

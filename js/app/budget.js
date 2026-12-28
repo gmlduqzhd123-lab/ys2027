@@ -270,7 +270,7 @@
     const d = getInstructorCalcData();
     const budgetText = `강사수당(운영수당·${d.rateObj.name.split("(")[0].trim()}): 금${formatNumber(d.total)}원(금${numberToKoreanWords(d.total)}원) [${d.formula}]`;
     document.getElementById("bBudget").value = budgetText;
-    delete builderPreviewEdits.body;
+    clearBuilderPreviewWithUndo(["body"]);
     captureBuilderDraft();
     renderBuilderPreview();
     window.switchMainTab("tab-doc", "doc-sub-builder");
@@ -282,7 +282,7 @@
     const totalExp = (appState.preBudgetDraft.rows || []).reduce((acc, r) => acc + (Number(r.amount) || 0), 0);
     const budgetText = `${name} 소요 예산(성립전): 금${formatNumber(totalExp)}원(금${numberToKoreanWords(totalExp)}원)`;
     document.getElementById("bBudget").value = budgetText;
-    delete builderPreviewEdits.body;
+    clearBuilderPreviewWithUndo(["body"]);
     captureBuilderDraft();
     renderBuilderPreview();
     window.switchMainTab("tab-doc", "doc-sub-builder");
@@ -769,6 +769,7 @@
   window.sendTravelToBuilder = function () {
     const d = getTravelCalcData();
     document.getElementById("bBudget").value = `${d.formula} (여비·금${formatNumber(d.total)}원(금${numberToKoreanWords(d.total)}원))`;
+    clearBuilderPreviewWithUndo(["body"]);
     captureBuilderDraft();
     renderBuilderPreview();
     window.switchMainTab("tab-doc", "doc-sub-builder");
@@ -830,7 +831,41 @@
       docs.push("하자보수보증금/각서 (공사)");
     }
 
+    // 3구간 시각 스케일 바 위치 계산 (0~33.3%: 1인 수의 / 33.3~66.6%: 2인·S2B / 66.6~96%: 경쟁입찰)
+    let activeZone = 0;
+    let pinPct = 0;
+    if (estPrice <= oneQuoteLimit) {
+      activeZone = 0;
+      pinPct = Math.max(4, Math.min(31.5, (estPrice / oneQuoteLimit) * 33.3));
+    } else if (estPrice <= twoQuoteLimit) {
+      activeZone = 1;
+      pinPct = Math.max(35, Math.min(65, 33.3 + ((estPrice - oneQuoteLimit) / Math.max(1, twoQuoteLimit - oneQuoteLimit)) * 33.3));
+    } else {
+      activeZone = 2;
+      const overRatio = Math.min(1, (estPrice - twoQuoteLimit) / Math.max(1, twoQuoteLimit));
+      pinPct = Math.max(69, Math.min(95, 66.6 + overRatio * 28.4));
+    }
+    const shortWon = (n) => (koreanMoneyUnit(n) || `${formatNumber(n)}원`).replace(/\s+원$/, "원");
+    const pinAlign = pinPct < 16 ? "left" : pinPct > 84 ? "right" : "center";
+
     box.innerHTML = `
+      <div class="contract-scale" aria-label="계약 방법 금액 구간 도식">
+        <div class="contract-scale-pin-row">
+          <span class="contract-scale-pin align-${pinAlign}" style="left:${pinPct.toFixed(1)}%;">현재 ${escapeHtml(shortWon(estPrice))}</span>
+        </div>
+        <div class="contract-scale-track">
+          <div class="contract-scale-seg seg-one${activeZone === 0 ? " active" : ""}"><span>1인 수의</span></div>
+          <div class="contract-scale-seg seg-two${activeZone === 1 ? " active" : ""}"><span>2인 · S2B</span></div>
+          <div class="contract-scale-seg seg-bid${activeZone === 2 ? " active" : ""}"><span>경쟁입찰</span></div>
+          <span class="contract-scale-marker" style="left:${pinPct.toFixed(1)}%;" aria-hidden="true"></span>
+        </div>
+        <div class="contract-scale-ticks">
+          <span>0원</span>
+          <span>${escapeHtml(shortWon(oneQuoteLimit))}</span>
+          <span>${escapeHtml(shortWon(twoQuoteLimit))}</span>
+          <span>초과</span>
+        </div>
+      </div>
       <div class="callout ${badgeCls === "badge-green" ? "callout-success" : badgeCls === "badge-amber" ? "callout-warn" : "callout-danger"}">
         <div class="row-between mb-1">
           <span class="badge ${badgeCls}">${escapeHtml(methodTitle)}</span>

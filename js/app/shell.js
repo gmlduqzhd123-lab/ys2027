@@ -16,13 +16,6 @@
       btn.addEventListener("click", () => window.switchMainTab(btn.dataset.tab));
     });
 
-    document.querySelectorAll(".sub-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const parentSection = btn.closest(".tab-panel");
-        if (parentSection) activateSubTab(parentSection.id, btn.dataset.sub, true);
-      });
-    });
-
     // 탭 목록 화살표 키 접근성 지원 (ArrowLeft / ArrowRight)
     document.querySelectorAll('[role="tablist"]').forEach((tablist) => {
       tablist.addEventListener("keydown", (e) => {
@@ -239,30 +232,6 @@
       },
       { passive: true }
     );
-
-    // 하위 탭이 옆으로 더 있으면 가장자리를 흐리게 보여 준다
-    document.querySelectorAll(".sub-nav").forEach((nav) => {
-      const update = () => {
-        const max = nav.scrollWidth - nav.clientWidth;
-        nav.classList.toggle("fade-left", nav.scrollLeft > 4);
-        nav.classList.toggle("fade-right", max > 4 && nav.scrollLeft < max - 4);
-      };
-      nav.addEventListener("scroll", update, { passive: true });
-      window.addEventListener("resize", update);
-      nav._updateFade = update;
-      update();
-    });
-  }
-
-  function revealActiveSubTab(panel) {
-    const nav = panel && panel.querySelector(".sub-nav");
-    if (!nav) return;
-    const active = nav.querySelector(".sub-tab.active");
-    if (active && nav.scrollWidth > nav.clientWidth) {
-      const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-      nav.scrollTo({ left: Math.max(0, left), behavior: scrollBehavior() });
-    }
-    if (nav._updateFade) nav._updateFade();
   }
 
   function registerPwa() {
@@ -503,27 +472,13 @@
     if (pushHash) updateHash(tabId, activeSub);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
     document.body.classList.remove("header-hidden");
-    if (panel) requestAnimationFrame(() => revealActiveSubTab(panel));
   };
 
   function activateSubTab(tabId, subId, pushHash) {
     const panel = document.getElementById(tabId);
     if (!panel) return;
-    panel.querySelectorAll(".sub-tab").forEach((b) => {
-      const isAct = b.dataset.sub === subId;
-      b.classList.toggle("active", isAct);
-      if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", String(isAct));
-    });
     panel.querySelectorAll(".sub-panel").forEach((p) => p.classList.toggle("active", p.id === subId));
     if (pushHash) updateHash(tabId, subId);
-    revealActiveSubTab(panel);
-    // 아래쪽에서 하위 탭을 바꾸면 새 화면의 처음부터 보이도록 하위 탭 위치로 올린다
-    const nav = panel.querySelector(".sub-nav");
-    if (pushHash && nav) {
-      const headerH = document.querySelector(".app-header").getBoundingClientRect().height;
-      const target = Math.max(0, nav.parentElement.getBoundingClientRect().top + window.scrollY - headerH - 8);
-      if (window.scrollY > target + 2) window.scrollTo({ top: target, behavior: "auto" });
-    }
   }
 
   function applyTheme(theme) {

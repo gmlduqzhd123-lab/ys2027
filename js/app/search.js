@@ -145,6 +145,14 @@
       item.cmdRun();
       return;
     }
+    if (typeof item.glossaryIdx === "number") {
+      window.openNewbieGlossaryAt(item.glossaryIdx);
+      return;
+    }
+    if (typeof item.oxIdx === "number") {
+      window.openNewbieOxAt(item.oxIdx);
+      return;
+    }
 
     if (item.toolGroup && item.toolPane) {
       window.openTabTool(item.tab, item.sub, item.toolGroup, item.toolPane, item.title);
@@ -303,6 +311,16 @@
     window.EDU_DATA.quizQuestions.forEach((qz, idx) => {
       if (match(qz.q, qz.explanation)) {
         results.push({ badge: `능력평가 퀴즈 #${qz.id}`, title: qz.q, desc: qz.explanation.slice(0, 95) + "...", tab: "tab-quiz", sub: "quiz-sub-play", quizIdx: idx });
+      }
+    });
+    (window.EDU_DATA.newbieGlossary || []).forEach((g, idx) => {
+      if (match(g.term, g.easy, g.example, g.cat)) {
+        results.push({ badge: `행정 용어 · ${g.cat}`, title: g.term, desc: g.easy, glossaryIdx: idx });
+      }
+    });
+    (window.EDU_DATA.newbieOxQuiz || []).forEach((ox, idx) => {
+      if (match(ox.q, ox.exp, ox.cat, "ox")) {
+        results.push({ badge: `1분 O/X · ${ox.cat}`, title: ox.q, desc: ox.exp.slice(0, 95) + "...", oxIdx: idx });
       }
     });
 

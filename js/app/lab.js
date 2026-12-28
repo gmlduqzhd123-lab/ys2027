@@ -24,7 +24,62 @@
       const el = document.getElementById(id);
       if (el) el.addEventListener("input", () => { captureLabDraft("lab3", LAB3_IDS); renderLab3Preview(); });
     });
+    initLab3DirectEditing();
     renderLab3Preview();
+  }
+
+  function initLab3DirectEditing() {
+    const box = document.getElementById("lab3PreviewBox");
+    if (!box || box.dataset.editableBound === "1") return;
+    box.dataset.editableBound = "1";
+
+    box.addEventListener("keydown", (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("[data-lab3-part]") : null;
+      if (!target) return;
+      if (target.dataset.lab3Part === "title" && e.key === "Enter") {
+        e.preventDefault();
+        target.blur();
+      }
+    });
+
+    box.addEventListener("paste", (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("[data-lab3-part]") : null;
+      if (!target) return;
+      e.preventDefault();
+      const raw = (e.clipboardData || window.clipboardData)?.getData("text/plain") || "";
+      const isSingle = target.dataset.lab3Part === "title";
+      const text = isSingle ? raw.replace(/\r?\n+/g, " ") : raw.replace(/\r\n?/g, "\n");
+      if (document.queryCommandSupported && document.queryCommandSupported("insertText")) {
+        document.execCommand("insertText", false, text);
+      } else {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount) {
+          sel.deleteFromDocument();
+          sel.getRangeAt(0).insertNode(document.createTextNode(text));
+          sel.collapseToEnd();
+        }
+      }
+    });
+
+    box.addEventListener("input", (e) => {
+      const target = e.target && e.target.closest ? e.target.closest("[data-lab3-part]") : null;
+      if (!target) return;
+      const partMap = {
+        title: "lab3Title",
+        purpose: "lab3Purpose",
+        schedule: "lab3Schedule",
+        budget: "lab3Budget",
+        safety: "lab3Safety"
+      };
+      const inputId = partMap[target.dataset.lab3Part];
+      const inputEl = inputId ? document.getElementById(inputId) : null;
+      if (!inputEl) return;
+      const isSingle = target.dataset.lab3Part === "title";
+      const raw = String(target.innerText ?? target.textContent ?? "").replace(/\r\n?/g, "\n");
+      const val = isSingle ? raw.replace(/\n+/g, " ").trim() : raw.replace(/\n$/, "");
+      if (inputEl.value !== val) inputEl.value = val;
+      captureLabDraft("lab3", LAB3_IDS);
+    });
   }
 
   function captureLabDraft(key, ids) {
@@ -174,8 +229,13 @@
     const budget = document.getElementById("lab3Budget").value.trim();
     const safety = document.getElementById("lab3Safety").value.trim();
     document.getElementById("lab3PreviewBox").innerHTML = `
-      <div class="edufine-header"><div class="edufine-org-slogan">업무 추진계획 초안</div><div class="fw-800" style="font-size:1.18rem; margin-top:0.2rem; color:#0f172a;">${escapeHtml(title)}</div></div>
-      <div class="edufine-body"><strong>1. 목적 및 필요성</strong>\n${escapeHtml(purpose)}\n\n<strong>2. 주요 프로그램 및 세부 추진 계획</strong>\n${escapeHtml(schedule)}\n\n<strong>3. 예산 소요 계획 (산출 근거)</strong>\n${escapeHtml(budget)}\n\n<strong>4. 안전 관리 및 악천후 시 대체 계획 (Plan B)</strong>\n${escapeHtml(safety)}</div>
+      <div class="edufine-header"><div class="edufine-org-slogan">업무 추진계획 초안</div><div class="edufine-editable fw-800" contenteditable="true" spellcheck="false" data-lab3-part="title" aria-label="추진계획 사업명 직접 수정" style="font-size:1.18rem; margin-top:0.2rem; color:#0f172a;">${escapeHtml(title)}</div></div>
+      <div class="edufine-body">
+        <div class="lab3-sec-block"><strong>1. 목적 및 필요성</strong><div class="edufine-editable" contenteditable="true" spellcheck="false" data-lab3-part="purpose" aria-label="목적 및 필요성 직접 수정">${escapeHtml(purpose)}</div></div>
+        <div class="lab3-sec-block"><strong>2. 주요 프로그램 및 세부 추진 계획</strong><div class="edufine-editable" contenteditable="true" spellcheck="false" data-lab3-part="schedule" aria-label="주요 프로그램 및 일정 직접 수정">${escapeHtml(schedule)}</div></div>
+        <div class="lab3-sec-block"><strong>3. 예산 소요 계획 (산출 근거)</strong><div class="edufine-editable" contenteditable="true" spellcheck="false" data-lab3-part="budget" aria-label="예산 소요 계획 직접 수정">${escapeHtml(budget)}</div></div>
+        <div class="lab3-sec-block"><strong>4. 안전 관리 및 악천후 시 대체 계획 (Plan B)</strong><div class="edufine-editable" contenteditable="true" spellcheck="false" data-lab3-part="safety" aria-label="안전 관리 및 대안 직접 수정">${escapeHtml(safety)}</div></div>
+      </div>
     `;
   }
 
@@ -189,4 +249,16 @@
 
   window.copyLab3Plan = function () {
     window.copyText(document.getElementById("lab3PreviewBox").innerText, "업무 추진계획서 초안이 복사되었습니다.");
+  };
+
+  window.exportLab3Doc = function () {
+    const title = document.getElementById("lab3Title").value.trim() || "업무 추진계획 초안";
+    const purpose = document.getElementById("lab3Purpose").value.trim();
+    const schedule = document.getElementById("lab3Schedule").value.trim();
+    const budget = document.getElementById("lab3Budget").value.trim();
+    const safety = document.getElementById("lab3Safety").value.trim();
+    const docHtml = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>@page{size:A4;margin:20mm;}body{font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10.5pt;color:#111;line-height:1.75;}.head{text-align:center;border-bottom:2px solid #111;padding-bottom:8pt;margin-bottom:14pt;}.slogan{font-size:9pt;color:#475569;}h1{font-size:14pt;margin:4pt 0 0;}h2{font-size:11pt;margin:12pt 0 4pt;}.sec{white-space:pre-wrap;}</style></head><body><div class="head"><div class="slogan">업무 추진계획 초안</div><h1>${escapeHtml(title)}</h1></div><h2>1. 목적 및 필요성</h2><div class="sec">${escapeHtml(purpose)}</div><h2>2. 주요 프로그램 및 세부 추진 계획</h2><div class="sec">${escapeHtml(schedule)}</div><h2>3. 예산 소요 계획 (산출 근거)</h2><div class="sec">${escapeHtml(budget)}</div><h2>4. 안전 관리 및 악천후 시 대체 계획 (Plan B)</h2><div class="sec">${escapeHtml(safety)}</div></body></html>`;
+    const fileName = `${safeFileName(title)}.doc`;
+    downloadFile(fileName, "\uFEFF" + docHtml, "application/msword;charset=utf-8");
+    window.showToast(`'${fileName}' 파일이 다운로드되었습니다. 한글(HWP)·워드에서 바로 열 수 있습니다.`);
   };

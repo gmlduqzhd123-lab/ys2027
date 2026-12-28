@@ -675,14 +675,35 @@
     renderBuilderPreview();
   }
 
+  let lastOverrideToastAt = 0;
+
+  function clearBuilderPreviewWithUndo(keys) {
+    const targetKeys = (keys || []).filter((k) => typeof builderPreviewEdits[k] === "string");
+    if (targetKeys.length === 0) return;
+    const prev = clone(builderPreviewEdits);
+    targetKeys.forEach((k) => delete builderPreviewEdits[k]);
+    const now = Date.now();
+    if (now - lastOverrideToastAt > 1200) {
+      lastOverrideToastAt = now;
+      window.showToast("좌측 입력 변경으로 미리보기 직접 편집이 반영 해제되었습니다.", {
+        actionLabel: "직접 편집 되돌리기",
+        onAction: () => {
+          builderPreviewEdits = prev;
+          captureBuilderDraft();
+          renderBuilderPreview();
+          window.showToast("미리보기 직접 편집 내용을 복원했습니다.");
+        }
+      });
+    }
+  }
+
   function clearPreviewOverrideForField(fieldId) {
     if (fieldId === "bDocType") {
-      delete builderPreviewEdits.docType;
+      clearBuilderPreviewWithUndo(["docType"]);
     } else if (fieldId === "bAttachments") {
-      delete builderPreviewEdits.attach;
-      delete builderPreviewEdits.body;
+      clearBuilderPreviewWithUndo(["attach", "body"]);
     } else if (fieldId !== "bTitle") {
-      delete builderPreviewEdits.body;
+      clearBuilderPreviewWithUndo(["body"]);
     }
   }
 
@@ -1174,6 +1195,22 @@
     window.copyBuilderOutput();
   };
 
+  window.exportBuilderDoc = function () {
+    const m = getEffectiveDocModel();
+    const tableHtml = m.includeTable
+      ? `<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-size:10pt;margin:10pt 0;"><thead><tr style="background:#f1f5f9;"><th style="width:24%;">시간</th><th>주요 활동 내용</th><th style="width:20%;">담당</th></tr></thead><tbody>${m.tableRowsFormatted
+          .map((cells) => `<tr>${cells.map((c) => `<td style="text-align:center;">${escapeHtml(c.text)}</td>`).join("")}</tr>`)
+          .join("")}</tbody></table>`
+      : "";
+    const attachHtml = m.attachText.trim()
+      ? `<div style="white-space:pre-wrap;margin-top:12pt;line-height:1.75;">${escapeHtml(m.attachText)}</div>`
+      : "";
+    const docHtml = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>@page{size:A4;margin:20mm;}body{font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10.5pt;color:#111;line-height:1.75;}h1{text-align:center;font-size:16pt;letter-spacing:0.25em;border-bottom:2px solid #111;padding-bottom:8pt;margin:0 0 12pt;}table.meta{width:100%;border-collapse:collapse;margin-bottom:10pt;}table.meta td{padding:3pt 4pt;vertical-align:top;}table.meta tr.title-row td{border-bottom:1.5px solid #111;padding-bottom:6pt;font-weight:bold;font-size:11pt;}</style></head><body><h1>${escapeHtml(m.orgName)}</h1><table class="meta"><tr><td style="width:58pt;font-weight:bold;">수신</td><td>${escapeHtml(m.docType)}</td></tr><tr><td style="font-weight:bold;">(경유)</td><td>${escapeHtml(m.via)}</td></tr><tr class="title-row"><td>제목</td><td>${escapeHtml(m.title)}</td></tr></table><div style="white-space:pre-wrap;">${escapeHtml(m.bodyText)}</div>${tableHtml}${attachHtml}</body></html>`;
+    const fileName = `${safeFileName(m.title || "기안문")}.doc`;
+    downloadFile(fileName, "\uFEFF" + docHtml, "application/msword;charset=utf-8");
+    window.showToast(`'${fileName}' 파일이 다운로드되었습니다. 한글(HWP)·워드에서 바로 열 수 있습니다.`);
+  };
+
   function initPurifiedDictModule() {
     document.getElementById("dictCategoryFilter").addEventListener("change", renderPurifiedDict);
     document.getElementById("dictSearchInput").addEventListener("input", renderPurifiedDict);
@@ -1378,8 +1415,7 @@
     if (!cur.includes("개인정보 수집·이용 동의서")) {
       attEl.value = cur ? `${cur}\n${line}` : line;
     }
-    delete builderPreviewEdits.attach;
-    delete builderPreviewEdits.body;
+    clearBuilderPreviewWithUndo(["attach", "body"]);
     captureBuilderDraft();
     renderBuilderPreview();
     window.switchMainTab("tab-doc", "doc-sub-builder");
