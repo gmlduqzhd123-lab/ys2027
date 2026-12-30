@@ -120,6 +120,7 @@
     theme: "light",
     fontScale: "normal",
     homeMode: "work",
+    skipIntro: false,
     profile: {
       teacherName: "연수생 교사"
     },
@@ -239,6 +240,7 @@
       theme: p.theme === "dark" ? "dark" : "light",
       fontScale: p.fontScale === "large" ? "large" : "normal",
       homeMode: p.homeMode === "train" ? "train" : "work",
+      skipIntro: p.skipIntro === true,
       profile: { teacherName: toStr(isObj(p.profile) ? p.profile.teacherName : "", 40).trim() || base.profile.teacherName },
       lintCount: Math.max(0, Math.floor(toNum(p.lintCount))),
       visitCount: Math.max(0, Math.floor(toNum(p.visitCount))),

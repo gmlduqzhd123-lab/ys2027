@@ -92,6 +92,7 @@
     });
 
     const openSearchWhenReady = () => {
+      dismissIntroIfOpen();
       flushPendingInits();
       openSearchModal();
     };
@@ -115,6 +116,7 @@
       if (e.key === "Escape") {
         if (document.querySelector(".modal-backdrop.open")) closeAllModals();
         else if (document.documentElement.dataset.present === "on") setPresentMode(false);
+        else if (isIntroOpen()) window.enterPortal();
         return;
       }
       if (e.key === "Tab") {
@@ -133,6 +135,7 @@
     requestPersistentStorage();
     applyHomeLayout();
     renderHomeDashboard();
+    initIntroLanding();
 
     // 홈을 먼저 그리고, 나머지 탭은 순서대로 잘게 나누어 준비한다(저사양 휴대폰에서 첫 화면이 멈추지 않게).
     // 다른 탭으로 가거나 검색·초기화를 하면 남은 준비를 그 자리에서 마저 끝낸다.
@@ -274,6 +277,7 @@
   }
 
   function openModalAccessible(backdropId, initialFocusEl) {
+    dismissIntroIfOpen();
     const backdrop = document.getElementById(backdropId);
     if (!backdrop) return;
     if (!backdrop.classList.contains("open")) {
@@ -444,7 +448,69 @@
     document.body.classList.remove("header-hidden");
   };
 
+  const INTRO_SESSION_KEY = "EDU_INTRO_DISMISSED";
+
+  function isIntroOpen() {
+    const el = document.getElementById("introLanding");
+    return Boolean(el && !el.hidden);
+  }
+
+  function dismissIntroIfOpen() {
+    const el = document.getElementById("introLanding");
+    if (!el || el.hidden) return;
+    el.hidden = true;
+    document.body.classList.remove("intro-open");
+    try { sessionStorage.setItem(INTRO_SESSION_KEY, "1"); } catch (e) {}
+  }
+
+  function initIntroLanding() {
+    const el = document.getElementById("introLanding");
+    if (!el) return;
+    const chk = document.getElementById("introSkipCheck");
+    if (chk) chk.checked = Boolean(appState.skipIntro);
+    let sessionDone = false;
+    try { sessionDone = sessionStorage.getItem(INTRO_SESSION_KEY) === "1"; } catch (e) {}
+    const hasDeepHash = Boolean(location.hash && location.hash !== "#");
+    const shouldShow = !hasDeepHash && !appState.skipIntro && !sessionDone;
+    el.hidden = !shouldShow;
+    document.body.classList.toggle("intro-open", shouldShow);
+  }
+
+  window.enterPortal = function (targetTab = null) {
+    dismissIntroIfOpen();
+    if (targetTab && document.getElementById(targetTab)) {
+      window.switchMainTab(targetTab);
+    } else {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  };
+
+  window.enterPortalNewbie = function () {
+    dismissIntroIfOpen();
+    flushPendingInits();
+    window.openNewbieModal();
+  };
+
+  window.toggleSkipIntro = function (el) {
+    appState.skipIntro = Boolean(el && el.checked);
+    saveState();
+  };
+
+  window.openIntroLanding = function () {
+    closeAllModals();
+    const el = document.getElementById("introLanding");
+    if (!el) return;
+    try { sessionStorage.removeItem(INTRO_SESSION_KEY); } catch (e) {}
+    const chk = document.getElementById("introSkipCheck");
+    if (chk) chk.checked = Boolean(appState.skipIntro);
+    el.hidden = false;
+    el.scrollTop = 0;
+    document.body.classList.add("intro-open");
+    setTimeout(() => document.getElementById("introEnterBtn")?.focus(), 40);
+  };
+
   window.switchMainTab = function (tabId, subId, pushHash = true) {
+    dismissIntroIfOpen();
     if (tabId !== "tab-home") flushPendingInits();
     document.querySelectorAll(".nav-tab, .mobile-nav-btn").forEach((b) => {
       const isAct = b.dataset.tab === tabId;

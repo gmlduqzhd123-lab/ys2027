@@ -24,12 +24,86 @@
   <meta name="twitter:image" content="https://gmlduqzhd123-lab.github.io/ys2027/og-image.jpg" />
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/fonts.css?v=4.5.1" />
-  <link rel="stylesheet" href="css/styles.css?v=4.5.1" />
-  <script defer src="./ys-install.js?v=4.5.1"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=5.0.0" />
+  <link rel="stylesheet" href="css/styles.css?v=5.0.0" />
+  <script defer src="./ys-install.js?v=5.0.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
+
+  <!-- v5.0 A-1 고급 메인(인트로) 화면: 에디토리얼 스튜디오 아트워크 + Pretendard Variable -->
+  <section id="introLanding" class="intro-landing no-print" aria-label="슬기로운 교직실무 시작 화면" hidden>
+    <div class="intro-container">
+      <div class="intro-topbar">
+        <span class="intro-topbar-title">2027 초등 1급 정교사 자격연수</span>
+        <span class="intro-topbar-brand">WISE PRACTICE</span>
+      </div>
+
+      <div class="intro-hero-grid">
+        <div class="intro-copy">
+          <div class="intro-accent-line" aria-hidden="true"></div>
+          <h1 class="intro-headline">슬기로운<br />교직실무</h1>
+          <p class="intro-subtitle">공문 · 회계 · 보직 · 실습을 한곳에</p>
+
+          <div class="intro-actions">
+            <button type="button" id="introEnterBtn" class="intro-cta-primary" data-on-click="enterPortal">
+              <span>포털 시작하기</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" id="introNewbieBtn" class="intro-cta-secondary" data-on-click="enterPortalNewbie">3분 체험</button>
+          </div>
+
+          <label class="intro-skip-label">
+            <input type="checkbox" id="introSkipCheck" data-on-change="toggleSkipIntro" data-args='["$el"]' />
+            <span>다음 방문부터 바로 열기</span>
+          </label>
+        </div>
+
+        <div class="intro-art-frame">
+          <img src="./icons/landing-editorial.jpg" alt="정갈한 공문서 용지와 만년필·나침반이 놓인 교직실무 에디토리얼 아트워크" width="1100" height="825" decoding="async" />
+        </div>
+      </div>
+
+      <div class="intro-dock" aria-label="주요 영역 바로 진입">
+        <button type="button" class="intro-dock-card tone-blue" data-on-click="enterPortal" data-args='["tab-doc"]'>
+          <span class="intro-dock-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <span class="intro-dock-text">
+            <span class="intro-dock-title">공문서</span>
+            <span class="intro-dock-sub">기안 · 교정</span>
+          </span>
+        </button>
+
+        <button type="button" class="intro-dock-card tone-emerald" data-on-click="enterPortal" data-args='["tab-budget"]'>
+          <span class="intro-dock-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span>
+          <span class="intro-dock-text">
+            <span class="intro-dock-title">학교회계</span>
+            <span class="intro-dock-sub">비목 · 정산</span>
+          </span>
+        </button>
+
+        <button type="button" class="intro-dock-card tone-violet" data-on-click="enterPortal" data-args='["tab-role"]'>
+          <span class="intro-dock-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
+          <span class="intro-dock-text">
+            <span class="intro-dock-title">보직 · AI</span>
+            <span class="intro-dock-sub">일정 · 안전 AI</span>
+          </span>
+        </button>
+
+        <button type="button" class="intro-dock-card tone-amber" data-on-click="enterPortal" data-args='["tab-lab"]'>
+          <span class="intro-dock-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+          <span class="intro-dock-text">
+            <span class="intro-dock-title">연수 · 퀴즈</span>
+            <span class="intro-dock-sub">실습 · O/X</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="intro-footer">
+        <span>오프라인 지원 · 기기 내 안전 저장</span>
+        <span>© 2026 엽쌤</span>
+      </div>
+    </div>
+  </section>
 
   <!-- 상단 고정 1줄 슬림 헤더 -->
   <header class="app-header">
@@ -2254,6 +2328,7 @@
             <button type="button" id="openQrShareBtn" class="btn btn-secondary btn-sm">📱 QR 코드 공유</button>
             <button type="button" id="presentModeBtn" class="btn btn-primary btn-sm" aria-pressed="false">화면 확대 (프로젝터 1.4배)</button>
             <button type="button" id="fontScaleToggleBtn" class="btn btn-secondary btn-sm"><span id="fontScaleLabel">가+</span> 큰 글씨 전환</button>
+            <button type="button" id="openIntroSettingsBtn" class="btn btn-secondary btn-sm" data-on-click="openIntroLanding">인트로 표지 보기</button>
           </div>
         </div>
 
@@ -2289,7 +2364,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
-          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v4.5</div>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v5.0</div>
         </div>
       </div>
     </div>
@@ -2354,17 +2429,17 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=4.5.1"></script>
-  <script defer src="js/qr.js?v=4.5.1"></script>
-  <script defer src="js/app/core.js?v=4.5.1"></script>
-  <script defer src="js/app/shell.js?v=4.5.1"></script>
-  <script defer src="js/app/home.js?v=4.5.1"></script>
-  <script defer src="js/app/doc.js?v=4.5.1"></script>
-  <script defer src="js/app/budget.js?v=4.5.1"></script>
-  <script defer src="js/app/role.js?v=4.5.1"></script>
-  <script defer src="js/app/lab.js?v=4.5.1"></script>
-  <script defer src="js/app/quiz.js?v=4.5.1"></script>
-  <script defer src="js/app/search.js?v=4.5.1"></script>
-  <script defer src="js/app.js?v=4.5.1"></script>
+  <script defer src="js/data.js?v=5.0.0"></script>
+  <script defer src="js/qr.js?v=5.0.0"></script>
+  <script defer src="js/app/core.js?v=5.0.0"></script>
+  <script defer src="js/app/shell.js?v=5.0.0"></script>
+  <script defer src="js/app/home.js?v=5.0.0"></script>
+  <script defer src="js/app/doc.js?v=5.0.0"></script>
+  <script defer src="js/app/budget.js?v=5.0.0"></script>
+  <script defer src="js/app/role.js?v=5.0.0"></script>
+  <script defer src="js/app/lab.js?v=5.0.0"></script>
+  <script defer src="js/app/quiz.js?v=5.0.0"></script>
+  <script defer src="js/app/search.js?v=5.0.0"></script>
+  <script defer src="js/app.js?v=5.0.0"></script>
 </body>
 </html>

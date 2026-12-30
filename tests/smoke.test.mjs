@@ -250,6 +250,7 @@ test("모든 입력칸에 이름(라벨)이 있다", async () => {
 
 test("발표 모드를 켜면 글씨가 커지고 Esc로 끈다", async () => {
   const { ctx, page } = await openPage();
+  await page.click("#introEnterBtn");
   const base = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
   await page.click("#openSettingsBtn");
   await page.click("#presentModeBtn");
@@ -543,6 +544,7 @@ test("보안 정책(CSP): <style>은 허락한 설치 안내 스타일만 쓰이
     window.__csp = [];
     document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
   });
+  await page.click("#introEnterBtn");
   await page.locator("[data-ys-install]:visible").first().click();
   await page.waitForSelector(".ysi-card");
   // 설치 안내 스타일이 막히지 않고 적용된다(ys-install.js의 CSS를 바꾸면 index.html의 해시도 바꿔야 함)
@@ -890,6 +892,7 @@ test("v3.7 고도화: 강사료 8.8%/소액부징수, 품의·정산 일괄 복�
 
 test("v3.9 초단순 홈(선택지 1): 1줄 슬림 헤더, 단축키·실습 참고자료 제자리 이동, 설정 내 QR·다크 통합", async () => {
   const { ctx, page, errors } = await openPage();
+  await page.click("#introEnterBtn");
 
   // 1. 데스크톱 1줄 슬림 헤더(유틸 4개: 검색·설치·QR·설정)
   assert.equal(await page.locator("#headerTools > button").count(), 4, "헤더 우측 버튼 4개");
@@ -964,6 +967,7 @@ test("v4.0 전 탭 1화면 1도구 단순화: 프리셋 드롭다운, 회계·�
 
 test("v4.1 신규 교사 패키지 1: 3분 생존 미션 자동 완료, 1분 O/X, 행정 용어 뒤집기 카드, 5단계 성장 스탬프", async () => {
   const { ctx, page, errors } = await openPage();
+  await page.click("#introEnterBtn");
 
   // 1. 홈 1줄 링크에서 신규 교사 가이드 모달 열기
   await page.click("#openNewbieHubBtn");
@@ -1000,6 +1004,7 @@ test("v4.1 신규 교사 패키지 1: 3분 생존 미션 자동 완료, 1분 O/X
 
 test("v4.2 전략 A: 3층 탭 철거 -> 평평한 도구 목록(Hub) · 1도구 집중 화면 · 뒤로 바", async () => {
   const { ctx, page, errors } = await openPage();
+  await page.click("#introEnterBtn");
 
   // 1. 2층 하위 탭(.sub-nav) 완전 제거 확인
   assert.equal(await page.locator(".sub-nav").count(), 0, "하위 탭(.sub-nav) 완전 제거");
@@ -1205,4 +1210,48 @@ test("v4.5 내부 도식화, 실습 3 직접 편집, .doc 저장, 덮어쓰기 �
 
   assert.deepEqual(errors, []);
   await ctx.close();
+});
+
+test("v5.0 A-1 고급 인트로 메인 화면: 첫 방문 표시, 아트워크·4독 진입, 건너뛰기 저장, 설정에서 다시 열기, 모바일 가로 넘침 0", async () => {
+  const { ctx, page, errors } = await openPage();
+
+  // 1. 첫 방문 시 A-1 인트로 표시 + 아트워크 정상 로드 + 4아이콘 독
+  assert.ok(await page.isVisible("#introLanding"), "첫 방문 인트로 메인 화면 표시");
+  assert.equal(await page.locator("#introLanding .intro-dock-card").count(), 4, "4개 아이콘 독");
+  const artW = await page.$eval("#introLanding img", (img) => img.naturalWidth);
+  assert.ok(artW >= 800, `아트워크 로드 확인 (${artW}px)`);
+
+  // 2. '포털 시작하기' 클릭 -> 인트로 숨김 + 본 화면 표시
+  await page.click("#introEnterBtn");
+  assert.equal(await page.isVisible("#introLanding"), false, "입장 후 인트로 닫힘");
+  assert.ok(await page.isVisible("#homeSearchBtn"), "본 화면 홈 표시");
+
+  // 3. 설정 모달 -> '인트로 표지 보기' 클릭 -> 인트로 재오픈 -> '공문서' 독 클릭 시 공문서 허브로 바로 진입
+  await page.click("#openSettingsBtn");
+  await page.click("#openIntroSettingsBtn");
+  assert.ok(await page.isVisible("#introLanding"), "설정에서 인트로 다시 열기");
+  await page.locator("#introLanding .intro-dock-card", { hasText: "공문서" }).click();
+  assert.equal(await page.isVisible("#introLanding"), false);
+  assert.ok(await page.isVisible("#tab-doc .tab-hub"), "공문서 허브 직행");
+
+  // 4. '다음 방문부터 바로 열기' 체크 -> 새 탭에서도 인트로 건너뛰기
+  await page.evaluate(() => window.openIntroLanding());
+  await page.check("#introSkipCheck");
+  assert.equal(await page.evaluate(() => appState.skipIntro), true);
+  const page2 = await ctx.newPage();
+  await page2.goto(app.BASE, { waitUntil: "load" });
+  await page2.waitForFunction(() => document.documentElement.dataset.appReady === "1");
+  assert.equal(await page2.isVisible("#introLanding"), false, "skipIntro 저장 시 재방문 건너뜀");
+  await page2.close();
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+
+  // 5. 모바일(iPhone 13) 인트로 가로 넘침 0 확인
+  const mob = await openPage(devices["iPhone 13"]);
+  assert.ok(await mob.page.isVisible("#introLanding"), "모바일 첫 방문 인트로 표시");
+  const overflow = await mob.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(overflow <= 1, `모바일 인트로 가로 넘침 ${overflow}px`);
+  assert.deepEqual(mob.errors, []);
+  await mob.ctx.close();
 });
