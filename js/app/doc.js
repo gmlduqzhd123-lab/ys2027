@@ -651,6 +651,56 @@
     window.copyText(`제목: ${document.getElementById("lintTitleInput").value}\n\n${document.getElementById("lintBodyInput").value}`, "교정된 기안문이 복사되었습니다.");
   };
 
+  window.sendLinterToBuilder = function () {
+    const title = document.getElementById("lintTitleInput").value.trim();
+    const rawBody = document.getElementById("lintBodyInput").value.replace(/\r\n?/g, "\n").trim();
+    if (!title && !rawBody) {
+      window.showToast("기안문 빌더로 보낼 제목이나 본문을 먼저 입력해 주세요.");
+      return;
+    }
+    captureBuilderDraft();
+    const prevDraft = clone(appState.builderDraft);
+    const mode = document.getElementById("lintDocModeSelect")?.value || "external";
+
+    let bodyPart = rawBody;
+    let attachPart = "";
+    const attachMatch = rawBody.match(/(?:^|\n)\s*(붙임[\s\S]*)$/);
+    if (attachMatch) {
+      attachPart = attachMatch[1].trim();
+      bodyPart = rawBody.slice(0, attachMatch.index).trim();
+    }
+
+    const docTypeEl = document.getElementById("bDocType");
+    if (docTypeEl) {
+      if (mode === "internal") docTypeEl.value = "내부결재";
+      else if (docTypeEl.value === "내부결재") docTypeEl.value = "수신자 참조";
+    }
+    const titleEl = document.getElementById("bTitle");
+    if (titleEl && title) titleEl.value = title;
+    const includeTableEl = document.getElementById("bIncludeTable");
+    if (includeTableEl) includeTableEl.checked = false;
+
+    builderPreviewEdits = {
+      ...(typeof builderPreviewEdits.orgName === "string" ? { orgName: builderPreviewEdits.orgName } : {}),
+      body: bodyPart,
+      attach: attachPart
+    };
+    captureBuilderDraft();
+    renderBuilderPreview();
+    window.openTabTool("tab-doc", "doc-sub-builder", null, null, "기안문 · 표 빌더");
+    window.showToast("교정된 공문을 기안문 빌더 미리보기로 보냈습니다. 서식 편집·A4 인쇄·.doc 저장이 가능합니다.", {
+      actionLabel: "되돌리기",
+      onAction: () => {
+        appState.builderDraft = prevDraft;
+        restoreBuilderDraftToForm();
+        renderBuilderTableEditor();
+        renderBuilderPreview();
+        saveState();
+        window.showToast("기안문 빌더의 직전 작성 내용으로 되돌렸습니다.");
+      }
+    });
+  };
+
   // ==========================================
   // Sub 2-2: 에듀파인 기안문 & 동적 표 빌더 + 자동 임시저장(P0-4) + 내 기안함(P1-1)
   // ==========================================

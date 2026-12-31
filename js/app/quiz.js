@@ -258,9 +258,73 @@
       const randomRefresh = quizMode === "random" ? `<button type="button" class="btn btn-sm btn-outline" ${bindAction("click", "startRandomQuiz", 10)}>새 10문항 뽑기</button>` : "";
       container.innerHTML = `${presenterBannerHtml}${paletteHtml}<div class="mb-1"><div class="row-between text-xs text-muted mb-1"><span>${modeTitle} (키보드 1~4 선택 · ←/→ 이동)</span><span>${quizFocusIndex + 1} / ${list.length} 문항</span></div><div class="progress-track"><div class="progress-fill" style="width:${progressPct}%;"></div></div></div>${renderCard(q, quizFocusIndex, list.length)}<div class="row-between mt-2"><button type="button" class="btn btn-secondary" ${quizFocusIndex === 0 ? "disabled" : ""} ${bindAction("click", "moveQuizFocus", -1)}>← 이전 문제</button>${randomRefresh}<button type="button" class="btn btn-primary" ${quizFocusIndex === list.length - 1 ? "disabled" : ""} ${bindAction("click", "moveQuizFocus", 1)}>다음 문제 →</button></div>`;
     } else {
-      container.innerHTML = `${presenterBannerHtml}<div class="stack-md">${list.map((q, i) => renderCard(q, i, list.length)).join("")}</div>`;
+      const wrongBarHtml =
+        quizMode === "wrong" && list.length > 0
+          ? `<div class="wrong-notes-bar"><span class="text-sm fw-700">오답 노트 ${list.length}문항 — 복습용으로 복사하거나 A4로 인쇄할 수 있습니다.</span><div class="row-wrap"><button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "copyWrongQuizNotes")}>오답 노트 복사</button><button type="button" class="btn btn-sm btn-outline" ${bindAction("click", "printWrongQuizNotes")}>오답 노트 A4 인쇄</button></div></div>`
+          : "";
+      container.innerHTML = `${presenterBannerHtml}${wrongBarHtml}<div class="stack-md">${list.map((q, i) => renderCard(q, i, list.length)).join("")}</div>`;
     }
   }
+
+  function getWrongQuizItems() {
+    const filter = document.getElementById("quizCategoryFilter")?.value || "ALL";
+    const allWrong = window.EDU_DATA.quizQuestions.filter((q) => appState.quizAnswers[q.id] !== undefined && appState.quizAnswers[q.id] !== q.answer);
+    if (filter === "ALL") return allWrong;
+    const scoped = allWrong.filter((q) => mapQuizDomain(q.category) === filter);
+    return scoped.length > 0 ? scoped : allWrong;
+  }
+
+  window.copyWrongQuizNotes = function () {
+    const wrongs = getWrongQuizItems();
+    if (wrongs.length === 0) {
+      window.showToast("기록된 오답이 없습니다. 문제를 푼 뒤 이용해 주세요.");
+      return;
+    }
+    const lines = [
+      `[2027 교직실무 퀴즈 오답 노트 · 총 ${wrongs.length}문항]`,
+      `작성자: ${appState.profile.teacherName} · ${new Date().toLocaleDateString("ko-KR")}`,
+      ""
+    ];
+    wrongs.forEach((q, idx) => {
+      const myIdx = appState.quizAnswers[q.id];
+      lines.push(`${idx + 1}. [문제 ${q.id} · ${q.category}] ${q.q}`);
+      lines.push(`   - 내가 고른 답: ${myIdx + 1}번 ${q.options[myIdx] || ""}`);
+      lines.push(`   - 정답: ${q.answer + 1}번 ${q.options[q.answer] || ""}`);
+      lines.push(`   - 해설: ${q.explanation}`);
+      if (q.source) lines.push(`   - 근거: ${q.source}`);
+      lines.push("");
+    });
+    window.copyText(lines.join("\n").trim(), `오답 노트 ${wrongs.length}문항이 클립보드에 복사되었습니다.`);
+  };
+
+  window.printWrongQuizNotes = function () {
+    const wrongs = getWrongQuizItems();
+    if (wrongs.length === 0) {
+      window.showToast("인쇄할 오답 문항이 없습니다. 문제를 푼 뒤 이용해 주세요.");
+      return;
+    }
+    const zone = document.getElementById("quizWrongPrintZone");
+    if (!zone) return;
+    zone.innerHTML = `
+      <div class="print-sheet-header">
+        <h2>교직실무 종합 퀴즈 오답 노트 (${wrongs.length}문항)</h2>
+        <div class="print-sheet-meta">작성자: ${escapeHtml(appState.profile.teacherName)} · 출력일: ${new Date().toLocaleDateString("ko-KR")} · 2027 초등 1급 정교사 자격연수</div>
+      </div>
+      ${wrongs.map((q, idx) => {
+        const myIdx = appState.quizAnswers[q.id];
+        return `
+          <div class="print-wrong-item">
+            <div class="text-xs text-muted fw-700" style="margin-bottom:0.2rem;">${idx + 1}. 문제 ${q.id} · ${escapeHtml(q.category)}</div>
+            <div class="fw-700" style="margin-bottom:0.35rem;">${escapeHtml(q.q)}</div>
+            <div class="text-xs" style="margin-bottom:0.2rem;"><strong>내 선택:</strong> ${myIdx + 1}번 ${escapeHtml(q.options[myIdx] || "")}</div>
+            <div class="text-xs" style="margin-bottom:0.25rem;"><strong>정답:</strong> ${q.answer + 1}번 ${escapeHtml(q.options[q.answer] || "")}</div>
+            <div class="text-xs text-secondary"><strong>해설:</strong> ${escapeHtml(q.explanation)}${q.source ? ` (근거: ${escapeHtml(q.source)})` : ""}</div>
+          </div>
+        `;
+      }).join("")}
+    `;
+    window.printIsolatedZone("quiz-wrong");
+  };
 
   window.answerQuiz = function (qId, optionIdx) {
     appState.quizAnswers[qId] = optionIdx;
@@ -356,9 +420,16 @@
       return;
     }
     container.innerHTML = filtered
-      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" aria-expanded="${Boolean(qLow) || forceExpandId === f.id}" ${bindAction("click", "toggleFaqItem", "$el")}><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}<div class="quiz-source">근거: ${escapeHtml(faqSourceLabel(f))} ${reportIssueButton(`FAQ ${f.id}`)}</div></div></div>`)
+      .map((f) => `<div class="faq-item ${Boolean(qLow) || forceExpandId === f.id ? "open" : ""}" id="faq-box-${f.id}"><button type="button" class="faq-question" aria-expanded="${Boolean(qLow) || forceExpandId === f.id}" ${bindAction("click", "toggleFaqItem", "$el")}><span><span class="badge badge-blue" style="margin-right:0.5rem;">${escapeHtml(f.cat)}</span>${highlightText(f.q, q)}</span><svg class="svg-icon faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer pre-line">${highlightText(f.a, q)}<div class="faq-answer-footer"><div class="quiz-source">근거: ${escapeHtml(faqSourceLabel(f))} ${reportIssueButton(`FAQ ${f.id}`)}</div><button type="button" class="btn btn-sm btn-secondary faq-copy-btn" ${bindAction("click", "copyFaqAnswer", f.id)}>답변 복사</button></div></div></div>`)
       .join("");
   }
+
+  window.copyFaqAnswer = function (faqId) {
+    const f = window.EDU_DATA.accountingFaqs.find((x) => x.id === faqId);
+    if (!f) return;
+    const txt = `[학교회계 FAQ · ${f.cat}]\n${f.q}\n\n${f.a}\n\n근거: ${faqSourceLabel(f)}`;
+    window.copyText(txt, "FAQ 질문과 답변이 복사되었습니다.");
+  };
 
   window.toggleFaqItem = function (btn) {
     const open = btn.parentElement.classList.toggle("open");

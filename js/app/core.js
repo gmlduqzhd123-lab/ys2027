@@ -321,6 +321,7 @@
   let lintUndoStack = [];
   let lintIssueFilter = "all";
   let roleUncheckedOnly = false;
+  let roleSearchQuery = "";
   let costWizardPath = [];
   let quizMode = "focus";
   let quizFocusIndex = 0;

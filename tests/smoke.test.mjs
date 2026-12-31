@@ -1255,3 +1255,94 @@ test("v5.0 A-1 고급 인트로 메인 화면: 첫 방문 표시, 아트워크·
   assert.deepEqual(mob.errors, []);
   await mob.ctx.close();
 });
+
+test("v5.1 고도화: 인트로 QR·검색·퀴즈 직행, 오프라인 배지, 보직 검색·A4 인쇄, FAQ 복사·오답 노트, 린터→빌더 역방향 연동, 폐기 CSS 정리", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => {
+    window.__copied = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: (t) => { window.__copied.push(t); return Promise.resolve(); } }
+    });
+    window.__printedTargets = [];
+    window.print = () => window.__printedTargets.push(document.body.dataset.printTarget || "");
+  });
+
+  // 1. 인트로 상단 QR·검색 버튼은 표지 위에 모달을 띄우고, 닫아도 표지가 유지됨 + 퀴즈·FAQ 직행
+  const hasPreload = await page.locator('head link[rel="preload"][href="icons/landing-editorial.jpg"]').count();
+  assert.equal(hasPreload, 1, "인트로 아트워크 preload 태그 존재");
+  await page.click("#introQrBtn");
+  assert.ok(await page.isVisible("#qrModalBackdrop.open"), "표지 상단 QR 모달 열림");
+  await page.keyboard.press("Escape");
+  assert.ok(await page.isVisible("#introLanding"), "QR 닫아도 인트로 표지 유지");
+  await page.click("#introSearchBtn");
+  assert.ok(await page.isVisible("#searchModalBackdrop.open"), "표지 상단 검색 모달 열림");
+  await page.keyboard.press("Escape");
+  assert.ok(await page.isVisible("#introLanding"), "검색 취소해도 인트로 표지 유지");
+  await page.click("#introQuizBtn");
+  assert.equal(await page.isVisible("#introLanding"), false, "퀴즈 직행 클릭 시 표지 닫힘");
+  assert.ok(await page.isVisible("#tab-quiz .tab-hub"), "퀴즈·FAQ 허브 직행");
+
+  // 2. 오프라인 연결 상태 배지: 온라인 숨김 -> 오프라인 표시 -> 온라인 숨김
+  assert.equal(await page.isVisible("#offlineStatusBanner"), false, "온라인 상태에서는 배지 숨김");
+  await ctx.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  assert.ok(await page.isVisible("#offlineStatusBanner"), "오프라인 전환 시 상태 배지 표시");
+  await ctx.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  assert.equal(await page.isVisible("#offlineStatusBanner"), false, "온라인 복구 시 상태 배지 숨김");
+
+  // 3. 린터 -> 기안문 빌더 역방향 연동 + 되돌리기 보호
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-builder"));
+  await page.fill("#bTitle", "기존 작성 중인 기안 제목");
+  await page.evaluate(() => window.switchMainTab("tab-doc", "doc-sub-linter"));
+  await page.fill("#lintTitleInput", "린터에서 다듬은 현장학습 계획");
+  await page.fill("#lintBodyInput", "1. 교정 완료된 본문입니다.\n\n붙임  세부 계획 1부.  끝.");
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.click("#sendLinterToBuilderBtn");
+  assert.ok(await page.isVisible("#doc-sub-builder"), "기안문 빌더로 전환");
+  assert.equal(await page.inputValue("#bTitle"), "린터에서 다듬은 현장학습 계획");
+  assert.match(await page.textContent('#edufinePreviewBox [data-preview-part="body"]'), /교정 완료된 본문입니다/);
+  assert.match(await page.textContent('#edufinePreviewBox [data-preview-part="attach"]'), /붙임 {2}세부 계획 1부/);
+  await page.click("#toastContainer .toast-action");
+  assert.equal(await page.inputValue("#bTitle"), "기존 작성 중인 기안 제목", "되돌리기로 직전 기안 복원");
+
+  // 4. 보직 한해살이 전체 부서 키워드 검색 + A4 체크리스트 인쇄
+  await page.evaluate(() => window.switchMainTab("tab-role", "role-sub-dept"));
+  await page.fill("#roleSearchInput", "생기부");
+  assert.ok(await page.isVisible("#roleSearchClearBtn"), "검색어 입력 시 초기화 버튼 표시");
+  assert.match(await page.textContent("#deptDetailContainer"), /전체 부서 업무 검색 결과/);
+  assert.ok((await page.locator("#deptDetailContainer .check-item").count()) >= 1, "생기부 관련 업무 검색됨");
+  await page.click("#roleSearchClearBtn");
+  assert.equal(await page.inputValue("#roleSearchInput"), "", "검색 초기화 동작");
+  await page.click("#rolePrintBtn");
+  await page.waitForTimeout(100);
+  assert.match(await page.textContent("#roleChecklistPrintZone"), /연간 한해살이 체크리스트/);
+  assert.ok((await page.locator("#roleChecklistPrintZone tbody tr").count()) >= 3, "인쇄용 체크리스트 행 생성");
+
+  // 5. 학교회계 FAQ 답변 복사 + 퀴즈 오답 노트 복사/인쇄
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-faq"));
+  await page.locator("#faqAccordionContainer .faq-question").first().click();
+  await page.locator("#faqAccordionContainer .faq-copy-btn").first().click();
+  assert.match(await page.evaluate(() => window.__copied.at(-1)), /\[학교회계 FAQ/);
+
+  await page.evaluate(() => {
+    window.switchMainTab("tab-quiz", "quiz-sub-play");
+    const q = window.EDU_DATA.quizQuestions[0];
+    window.answerQuiz(q.id, (q.answer + 1) % q.options.length);
+  });
+  await page.click("#quizModeWrongBtn");
+  assert.ok(await page.isVisible("#quizListContainer .wrong-notes-bar"), "오답 모드 상단 오답 노트 바 표시");
+  await page.click('#quizListContainer .wrong-notes-bar [data-on-click="copyWrongQuizNotes"]');
+  assert.match(await page.evaluate(() => window.__copied.at(-1)), /오답 노트/);
+  await page.click('#quizListContainer .wrong-notes-bar [data-on-click="printWrongQuizNotes"]');
+  await page.waitForTimeout(100);
+  assert.match(await page.textContent("#quizWrongPrintZone"), /교직실무 종합 퀴즈 오답 노트/);
+
+  // 6. 폐기된 구버전 .hero-card CSS 제거 확인
+  const stylesSrc = fs.readFileSync(path.join(ROOT, "css/styles.css"), "utf8");
+  assert.doesNotMatch(stylesSrc, /\.hero-card\b|\.hero-stats\b|\.hero-eyebrow\b/, "구버전 hero CSS 제거 확인");
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

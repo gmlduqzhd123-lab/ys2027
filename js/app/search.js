@@ -23,12 +23,12 @@
     { id: "cmd-newbie", keywords: "신규 교사 처음 체험 미션 ox 상식 용어 카드 스탬프 입문", title: "신규 교사 3분 체험 · 1분 O/X · 용어 카드 열기", desc: "3분 생존 미션, 1분 O/X 상식, 행정 용어 뒤집기 카드, 성장 스탬프를 엽니다", run: () => window.openNewbieModal() }
   ];
 
-  function openSearchModal() {
+  function openSearchModal(opts = {}) {
     const input = document.getElementById("globalSearchModalInput");
     input.value = "";
     activeSearchIdx = -1;
     renderGlobalSearchResults("");
-    openModalAccessible("searchModalBackdrop", input);
+    openModalAccessible("searchModalBackdrop", input, opts);
   }
 
   window.closeSearchModal = function () {

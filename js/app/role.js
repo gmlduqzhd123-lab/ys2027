@@ -32,6 +32,15 @@
     document.getElementById("icsYearSelect").innerHTML = [sy, sy + 1].map((y) => `<option value="${y}"${y === pick ? " selected" : ""}>${y}학년도</option>`).join("");
     document.getElementById("customTaskDept").innerHTML = window.EDU_DATA.departments.map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join("");
     document.getElementById("customTaskMonth").value = String(selectedMonth);
+    const searchEl = document.getElementById("roleSearchInput");
+    if (searchEl) {
+      searchEl.addEventListener("input", (e) => {
+        roleSearchQuery = e.target.value.trim();
+        const clearBtn = document.getElementById("roleSearchClearBtn");
+        if (clearBtn) clearBtn.hidden = !roleSearchQuery;
+        renderDepartments();
+      });
+    }
     renderMonthFilterBar();
     renderDepartments();
 
@@ -108,6 +117,22 @@
     renderDepartments();
   };
 
+  window.clearRoleSearch = function () {
+    roleSearchQuery = "";
+    const input = document.getElementById("roleSearchInput");
+    if (input) input.value = "";
+    const clearBtn = document.getElementById("roleSearchClearBtn");
+    if (clearBtn) clearBtn.hidden = true;
+    renderDepartments();
+  };
+
+  function matchesRoleQuery(q, ...fields) {
+    if (!q) return true;
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const text = fields.filter(Boolean).join(" ").toLowerCase();
+    return tokens.every((tok) => text.includes(tok));
+  }
+
   window.toggleDeptTask = function (taskId) {
     appState.checkedTasks[taskId] = !appState.checkedTasks[taskId];
     saveState();
@@ -181,16 +206,56 @@
 
       const doneCnt = monthTasks.filter((t) => appState.checkedTasks[t.id]).length;
       const pct = monthTasks.length > 0 ? Math.round((doneCnt / monthTasks.length) * 100) : 0;
-      const shownTasks = roleUncheckedOnly ? monthTasks.filter((t) => !appState.checkedTasks[t.id]) : monthTasks;
+      let shownTasks = roleUncheckedOnly ? monthTasks.filter((t) => !appState.checkedTasks[t.id]) : monthTasks;
+      if (roleSearchQuery) {
+        shownTasks = shownTasks.filter((t) => matchesRoleQuery(roleSearchQuery, t.title, t.detail, t.deptName, t.period));
+      }
       detail.innerHTML = `
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">${selectedMonth}월 이달의 필수 보직 업무 (${myDepts.map((d) => d.name.split(" ")[0]).join(" · ")})</h2><div class="card-subtitle">선택된 ${myDepts.length}개 담당 부서의 ${selectedMonth}월 과업을 한눈에 관리합니다.</div></div>
+            <div><h2 class="card-title">${selectedMonth}월 이달의 필수 보직 업무 (${myDepts.map((d) => d.name.split(" ")[0]).join(" · ")})</h2><div class="card-subtitle">${roleSearchQuery ? `'${escapeHtml(roleSearchQuery)}' 검색 결과 ${shownTasks.length}건` : `선택된 ${myDepts.length}개 담당 부서의 ${selectedMonth}월 과업을 한눈에 관리합니다.`}</div></div>
             <div class="text-right" style="min-width:180px;"><div class="text-xs fw-700" style="margin-bottom:0.25rem;">${selectedMonth}월 달성률: ${pct}% (${doneCnt}/${monthTasks.length})</div><div class="progress-track"><div class="progress-fill success" style="width:${pct}%;"></div></div></div>
           </div>
-          ${shownTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${monthTasks.length === 0 ? `${selectedMonth}월 예정된 기본 과업이 없습니다.` : `${selectedMonth}월 미완료 업무를 모두 마쳤습니다!`}</div>` : `<div class="grid-2">${shownTasks.map((t) => {
+          ${shownTasks.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">${roleSearchQuery ? `'${escapeHtml(roleSearchQuery)}'와 일치하는 ${selectedMonth}월 업무가 없습니다.` : monthTasks.length === 0 ? `${selectedMonth}월 예정된 기본 과업이 없습니다.` : `${selectedMonth}월 미완료 업무를 모두 마쳤습니다!`}</div>` : `<div class="grid-2">${shownTasks.map((t) => {
             const checked = Boolean(appState.checkedTasks[t.id]);
-            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${escapeHtml(t.title)}${extraBadge(t)}</div><div class="text-xs text-secondary">${escapeHtml(t.detail)}</div></div></label>`;
+            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span>${t.isCustom ? `<button type="button" class="btn btn-sm btn-secondary" data-id="${escapeHtml(t.id)}" ${bindAction("click", "deleteCustomRoleTask", "$data.id", "$event")}>삭제</button>` : `<span class="text-xs text-muted">${escapeHtml(t.period)}</span>`}</div><div class="check-title fw-700" style="font-size:0.89rem; margin-top:0.25rem;">${highlightText(t.title, roleSearchQuery)}${extraBadge(t)}</div><div class="text-xs text-secondary">${highlightText(t.detail, roleSearchQuery)}</div></div></label>`;
+          }).join("")}</div>`}
+        </div>
+      `;
+      return;
+    }
+
+    if (roleSearchQuery) {
+      const hits = [];
+      window.EDU_DATA.departments.forEach((d) => {
+        d.periods.forEach((p) => {
+          p.tasks.forEach((t) => {
+            if (roleUncheckedOnly && appState.checkedTasks[t.id]) return;
+            if (matchesRoleQuery(roleSearchQuery, d.name, p.period, t.title, t.detail)) {
+              hits.push({ ...t, deptName: d.name, period: p.period, isCustom: false });
+            }
+          });
+        });
+        (appState.customTasks || []).forEach((ct) => {
+          if (ct.deptId !== d.id) return;
+          if (roleUncheckedOnly && appState.checkedTasks[ct.id]) return;
+          if (matchesRoleQuery(roleSearchQuery, d.name, `${ct.month}월`, ct.title, ct.detail)) {
+            hits.push({ ...ct, deptName: d.name, period: `${ct.month}월 추가 업무`, isCustom: true });
+          }
+        });
+      });
+      detail.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">전체 부서 업무 검색 결과 <span class="badge badge-blue">${hits.length}건</span></h2>
+              <div class="card-subtitle">'${escapeHtml(roleSearchQuery)}' 키워드로 전체 ${window.EDU_DATA.departments.length}개 부서에서 찾았습니다.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" ${bindAction("click", "clearRoleSearch")}>검색 초기화</button>
+          </div>
+          ${hits.length === 0 ? `<div class="surface-box text-muted text-center" style="padding:1.5rem;">'${escapeHtml(roleSearchQuery)}'와 일치하는 보직 업무가 없습니다.</div>` : `<div class="grid-2">${hits.map((t) => {
+            const checked = Boolean(appState.checkedTasks[t.id]);
+            return `<label class="check-item ${checked ? "checked" : ""}" id="role-task-${escapeHtml(t.id)}"><input type="checkbox" ${checked ? "checked" : ""} data-id="${escapeHtml(t.id)}" ${bindAction("change", "toggleDeptTask", "$data.id")} /><div class="flex-1"><div class="row-between"><span class="badge badge-blue">${escapeHtml(t.deptName)}</span><span class="text-xs text-muted">${escapeHtml(t.period)}</span></div><div class="check-title fw-700" style="font-size:0.88rem; margin-top:0.25rem;">${highlightText(t.title, roleSearchQuery)}${extraBadge(t)}</div><div class="text-xs text-secondary">${highlightText(t.detail, roleSearchQuery)}</div></div></label>`;
           }).join("")}</div>`}
         </div>
       `;
@@ -305,6 +370,79 @@
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//YS2027 EduPortal//KR", "CALSCALE:GREGORIAN", icsFold(`X-WR-CALNAME:${year}학년도 보직 업무`), ...events, "END:VCALENDAR"].join("\r\n") + "\r\n";
     downloadFile(`${year}학년도_보직교사_연간업무일정.ics`, ics, "text/calendar;charset=utf-8");
     window.showToast(`${year}학년도 미완료 업무 ${events.length}건(추가 업무 포함)이 .ics로 저장되었습니다.`);
+  };
+
+  window.printRoleChecklist = function () {
+    const zone = document.getElementById("roleChecklistPrintZone");
+    if (!zone) return;
+    const year = parseInt(document.getElementById("icsYearSelect")?.value, 10) || currentSchoolYear();
+    const rows = [];
+    let sheetTitle = "";
+    let sheetSub = "";
+
+    if (roleViewMode === "month") {
+      const myDepts = window.EDU_DATA.departments.filter((d) => appState.selectedDepts.includes(d.id));
+      sheetTitle = `${year}학년도 ${selectedMonth}월 보직 업무 체크리스트`;
+      sheetSub = `담당 부서: ${myDepts.map((d) => d.name.split(" ")[0]).join(" · ")}`;
+      myDepts.forEach((d) => {
+        d.periods.forEach((p) => p.tasks.forEach((t) => {
+          const months = (window.EDU_DATA.taskMonthsMap && window.EDU_DATA.taskMonthsMap[t.id]) || [];
+          if (!months.includes(selectedMonth)) return;
+          if (roleUncheckedOnly && appState.checkedTasks[t.id]) return;
+          if (roleSearchQuery && !matchesRoleQuery(roleSearchQuery, d.name, p.period, t.title, t.detail)) return;
+          rows.push({ group: d.name.split(" ")[0], title: t.title, detail: t.detail, done: Boolean(appState.checkedTasks[t.id]) });
+        }));
+        (appState.customTasks || []).forEach((ct) => {
+          if (ct.deptId !== d.id || ct.month !== selectedMonth) return;
+          if (roleUncheckedOnly && appState.checkedTasks[ct.id]) return;
+          if (roleSearchQuery && !matchesRoleQuery(roleSearchQuery, d.name, `${ct.month}월`, ct.title, ct.detail)) return;
+          rows.push({ group: `${d.name.split(" ")[0]}·추가`, title: ct.title, detail: ct.detail, done: Boolean(appState.checkedTasks[ct.id]) });
+        });
+      });
+    } else if (roleSearchQuery) {
+      sheetTitle = `${year}학년도 보직 업무 검색 체크리스트 ('${roleSearchQuery}')`;
+      sheetSub = `전체 부서 검색 결과`;
+      window.EDU_DATA.departments.forEach((d) => {
+        d.periods.forEach((p) => p.tasks.forEach((t) => {
+          if (roleUncheckedOnly && appState.checkedTasks[t.id]) return;
+          if (!matchesRoleQuery(roleSearchQuery, d.name, p.period, t.title, t.detail)) return;
+          rows.push({ group: `${d.name.split(" ")[0]} · ${p.period}`, title: t.title, detail: t.detail, done: Boolean(appState.checkedTasks[t.id]) });
+        }));
+      });
+    } else {
+      const dept = window.EDU_DATA.departments.find((d) => d.id === currentDeptId) || window.EDU_DATA.departments[0];
+      sheetTitle = `${year}학년도 ${dept.name} 연간 한해살이 체크리스트`;
+      sheetSub = dept.desc;
+      dept.periods.forEach((p) => p.tasks.forEach((t) => {
+        if (roleUncheckedOnly && appState.checkedTasks[t.id]) return;
+        rows.push({ group: p.period, title: t.title, detail: t.detail, done: Boolean(appState.checkedTasks[t.id]) });
+      }));
+      (appState.customTasks || []).forEach((ct) => {
+        if (ct.deptId !== dept.id) return;
+        if (roleUncheckedOnly && appState.checkedTasks[ct.id]) return;
+        rows.push({ group: `${ct.month}월 추가`, title: ct.title, detail: ct.detail, done: Boolean(appState.checkedTasks[ct.id]) });
+      });
+    }
+
+    if (rows.length === 0) {
+      window.showToast("인쇄할 보직 업무 항목이 없습니다.");
+      return;
+    }
+
+    const doneCnt = rows.filter((r) => r.done).length;
+    zone.innerHTML = `
+      <div class="print-sheet-header">
+        <h2>${escapeHtml(sheetTitle)}</h2>
+        <div class="print-sheet-meta">${escapeHtml(sheetSub)} · 작성자: ${escapeHtml(appState.profile.teacherName)} · 완료 ${doneCnt}/${rows.length}건${roleUncheckedOnly ? " (미완료만 표시)" : ""} · 출력일: ${new Date().toLocaleDateString("ko-KR")}</div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th style="width:7%; text-align:center;">확인</th><th style="width:22%;">시기 / 구분</th><th>업무 내용 및 세부 사항</th></tr></thead>
+        <tbody>
+          ${rows.map((r) => `<tr><td style="text-align:center; font-size:1rem;">${r.done ? "☑" : "□"}</td><td class="fw-700">${escapeHtml(r.group)}</td><td><div class="fw-700">${escapeHtml(r.title)}</div><div class="text-xs text-secondary">${escapeHtml(r.detail)}</div></td></tr>`).join("")}
+        </tbody>
+      </table>
+    `;
+    window.printIsolatedZone("role");
   };
 
   // JneGPT 안전 프롬프트 + PII 가드 v3 (주민번호·전화·이메일·계좌번호·차량번호·학반+학생실명)

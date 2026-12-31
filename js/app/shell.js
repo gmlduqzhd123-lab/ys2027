@@ -11,6 +11,7 @@
     applyProfileToUi();
     localizeStaticExamples();
     registerPwa();
+    initOfflineStatusIndicator();
 
     document.querySelectorAll(".nav-tab, .mobile-nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => window.switchMainTab(btn.dataset.tab));
@@ -50,6 +51,7 @@
     // 엽쌤 공통: 맨 윗줄 📱 QR(휴대폰·PC)도 같은 QR 창을 연다
     document.getElementById("ysMobileQrBtn")?.addEventListener("click", window.openQrModal);
     document.getElementById("ysDesktopQrBtn")?.addEventListener("click", window.openQrModal);
+    document.getElementById("introQrBtn")?.addEventListener("click", () => window.openQrModal({ keepIntro: true }));
     document.getElementById("qrModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "qrModalBackdrop") window.closeQrModal();
     });
@@ -99,6 +101,10 @@
     document.getElementById("globalSearchTrigger").addEventListener("click", openSearchWhenReady);
     document.getElementById("mobileSearchBtn").addEventListener("click", openSearchWhenReady);
     document.getElementById("homeSearchBtn")?.addEventListener("click", openSearchWhenReady);
+    document.getElementById("introSearchBtn")?.addEventListener("click", () => {
+      flushPendingInits();
+      openSearchModal({ keepIntro: true });
+    });
     initMobileChrome();
     document.getElementById("searchModalBackdrop").addEventListener("click", (e) => {
       if (e.target.id === "searchModalBackdrop") window.closeSearchModal();
@@ -276,8 +282,27 @@
     // PWA 설치 프롬프트는 ys-install.js가 단일 관리 (중복 리스너 제거)
   }
 
-  function openModalAccessible(backdropId, initialFocusEl) {
-    dismissIntroIfOpen();
+  function initOfflineStatusIndicator() {
+    const banner = document.getElementById("offlineStatusBanner");
+    if (!banner) return;
+    let wasOffline = !navigator.onLine;
+    const sync = (notify) => {
+      const offline = !navigator.onLine;
+      banner.hidden = !offline;
+      if (notify && offline && !wasOffline) {
+        window.showToast("오프라인 모드로 전환되었습니다. 모든 도구와 기기 내 저장은 정상 작동합니다.");
+      } else if (notify && !offline && wasOffline) {
+        window.showToast("인터넷에 다시 연결되었습니다.");
+      }
+      wasOffline = offline;
+    };
+    sync(false);
+    window.addEventListener("offline", () => sync(true));
+    window.addEventListener("online", () => sync(true));
+  }
+
+  function openModalAccessible(backdropId, initialFocusEl, opts = {}) {
+    if (!opts || !opts.keepIntro) dismissIntroIfOpen();
     const backdrop = document.getElementById(backdropId);
     if (!backdrop) return;
     if (!backdrop.classList.contains("open")) {
@@ -377,13 +402,13 @@
     if (btn) btn.textContent = qrLargeMode ? "기본 크기" : "크게 보기";
   }
 
-  window.openQrModal = function () {
+  window.openQrModal = function (opts = {}) {
     closeAllModals();
     qrLargeMode = false;
     const url = getShareableCurrentUrl();
     document.getElementById("qrUrlPreview").textContent = url;
     renderQrModalSize();
-    openModalAccessible("qrModalBackdrop");
+    openModalAccessible("qrModalBackdrop", null, opts && opts.keepIntro ? { keepIntro: true } : {});
   };
 
   window.toggleQrLargeMode = function () {
