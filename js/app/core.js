@@ -139,6 +139,12 @@
     pumuiItems: defaultPumuiItems,
     labDrafts: { lab1: null, lab2: null, lab3: null },
     labsCompleted: { lab1: false, lab2: false, lab3: false },
+    workshopHandover: null,
+    workshopClassroom: null,
+    workshopReflection: null,
+    docMinutes: null,
+    auditChecks: {},
+    tripChecks: {},
     newbie: { m1: false, m2: false, m3: false, oxAnswers: {} },
     quizAnswers: {},
     quizBestPct: null,
@@ -213,6 +219,10 @@
 
     const checkedTasks = {};
     if (isObj(p.checkedTasks)) Object.keys(p.checkedTasks).forEach((k) => { if (SAFE_ID.test(k) && p.checkedTasks[k]) checkedTasks[k] = true; });
+    const auditChecks = {};
+    if (isObj(p.auditChecks)) Object.keys(p.auditChecks).forEach((k) => { if (SAFE_ID.test(k) && p.auditChecks[k]) auditChecks[k] = true; });
+    const tripChecks = {};
+    if (isObj(p.tripChecks)) Object.keys(p.tripChecks).forEach((k) => { if (SAFE_ID.test(k) && p.tripChecks[k]) tripChecks[k] = true; });
 
     const quizAnswers = {};
     if (isObj(p.quizAnswers))
@@ -275,6 +285,12 @@
         : clone(defaultPumuiItems),
       labDrafts: { lab1: normalizeFieldMap(pd.lab1), lab2: normalizeFieldMap(pd.lab2), lab3: normalizeFieldMap(pd.lab3) },
       labsCompleted: { lab1: Boolean(pl.lab1), lab2: Boolean(pl.lab2), lab3: Boolean(pl.lab3) },
+      workshopHandover: normalizeFieldMap(p.workshopHandover),
+      workshopClassroom: normalizeFieldMap(p.workshopClassroom),
+      workshopReflection: normalizeFieldMap(p.workshopReflection),
+      docMinutes: normalizeFieldMap(p.docMinutes),
+      auditChecks,
+      tripChecks,
       newbie: { m1: Boolean(pn.m1), m2: Boolean(pn.m2), m3: Boolean(pn.m3), oxAnswers },
       quizAnswers,
       // 최고점은 100점 만점 환산(quizBestPct). 예전 기록(quizBestScore, 20문항 중 맞힌 수)은 ×5로 옮긴다.

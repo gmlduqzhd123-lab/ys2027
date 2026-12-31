@@ -1737,7 +1737,15 @@ code {
   body[data-print-target="role"] #tab-role,
   body[data-print-target="role"] #role-sub-dept,
   body[data-print-target="quiz-wrong"] #tab-quiz,
-  body[data-print-target="quiz-wrong"] #quiz-sub-play {
+  body[data-print-target="quiz-wrong"] #quiz-sub-play,
+  body[data-print-target="handover"] #tab-lab,
+  body[data-print-target="handover"] #lab-sub-workshop,
+  body[data-print-target="classroom"] #tab-lab,
+  body[data-print-target="classroom"] #lab-sub-workshop,
+  body[data-print-target="reflection"] #tab-lab,
+  body[data-print-target="reflection"] #lab-sub-workshop,
+  body[data-print-target="minutes"] #tab-doc,
+  body[data-print-target="minutes"] #doc-sub-extra {
     display: block !important;
   }
 
@@ -1746,7 +1754,11 @@ code {
   body[data-print-target="settlement"] #settlementOfficialPrint,
   body[data-print-target="certificate"] #certificatePrintZone,
   body[data-print-target="role"] #roleChecklistPrintZone,
-  body[data-print-target="quiz-wrong"] #quizWrongPrintZone {
+  body[data-print-target="quiz-wrong"] #quizWrongPrintZone,
+  body[data-print-target="handover"] #wsHandoverPreview,
+  body[data-print-target="classroom"] #wsClassroomPreview,
+  body[data-print-target="reflection"] #wsReflectionPreview,
+  body[data-print-target="minutes"] #docMinutesPreview {
     display: block !important;
     border: 1.5px solid #1e293b !important;
     box-shadow: none !important;
@@ -1782,8 +1794,29 @@ code {
   body[data-print-target="role"] #role-sub-dept > details,
   body[data-print-target="role"] #role-sub-dept > [data-basis],
   body[data-print-target="quiz-wrong"] #quizMainCard > :not(#quizWrongPrintZone),
-  body[data-print-target="quiz-wrong"] #certDetails {
+  body[data-print-target="quiz-wrong"] #certDetails,
+  body[data-print-target="handover"] #wsHandoverFormCol,
+  body[data-print-target="handover"] #wsHandoverCard > .card-header,
+  body[data-print-target="handover"] #wsHandoverPreviewBar,
+  body[data-print-target="classroom"] #wsClassroomRefSection,
+  body[data-print-target="classroom"] #wsClassroomFormCol,
+  body[data-print-target="classroom"] #wsClassroomCard > .card-header,
+  body[data-print-target="classroom"] #wsClassroomPreviewBar,
+  body[data-print-target="reflection"] #wsReflectionRefSection,
+  body[data-print-target="reflection"] #wsReflectionFormCol,
+  body[data-print-target="reflection"] #wsReflectionCard > .card-header,
+  body[data-print-target="reflection"] #wsReflectionPreviewBar,
+  body[data-print-target="minutes"] #docMinutesFormCol,
+  body[data-print-target="minutes"] #docMinutesCard > .card-header,
+  body[data-print-target="minutes"] #docMinutesPreviewBar {
     display: none !important;
+  }
+
+  body[data-print-target="handover"] #wsHandoverCard .grid-2,
+  body[data-print-target="classroom"] #wsClassroomCard .grid-2,
+  body[data-print-target="reflection"] #wsReflectionCard .grid-2,
+  body[data-print-target="minutes"] #docMinutesCard .grid-2 {
+    display: block !important;
   }
 
   body[data-print-target="builder"] #doc-sub-builder .grid-2,
@@ -4375,6 +4408,61 @@ body.intro-open {
   margin-bottom: 0.75rem;
   break-inside: avoid;
   page-break-inside: avoid;
+}
+
+/* v6.0 연수 워크숍 · 분임 타이머 · Before/After 첨삭 */
+.ws-timer-card {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+}
+
+.ws-timer-clock {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--brand-primary);
+  line-height: 1.1;
+  min-width: 118px;
+}
+
+.ws-timer-clock.urgent {
+  color: var(--danger);
+}
+
+.redline-box {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+}
+
+.redline-before {
+  background: var(--danger-bg, rgba(220, 38, 38, 0.06));
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.redline-after {
+  background: var(--success-bg, rgba(4, 120, 87, 0.06));
+  border-color: rgba(4, 120, 87, 0.28);
+}
+
+.ws-sheet-preview {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+}
+
+.ws-sheet-preview .data-table th,
+.ws-sheet-preview .data-table td {
+  color: #0f172a;
+  border-color: #cbd5e1;
 }
 
 @media (max-width: 820px) {

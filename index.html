@@ -25,9 +25,9 @@
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="icons/landing-editorial.jpg" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="css/fonts.css?v=5.1.0" />
-  <link rel="stylesheet" href="css/styles.css?v=5.1.0" />
-  <script defer src="./ys-install.js?v=5.1.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=6.0.0" />
+  <link rel="stylesheet" href="css/styles.css?v=6.0.0" />
+  <script defer src="./ys-install.js?v=6.0.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -330,7 +330,7 @@
         </div>
 
         <div class="tab-hub-section-label">상시 참고 사전</div>
-        <button type="button" class="tab-hub-card hub-aux-card tone-amber" data-sub="doc-sub-dict" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-dict", null, null, "공공언어 순화 사전"]'>
+        <button type="button" class="tab-hub-card hub-aux-card tone-amber mb-2" data-sub="doc-sub-dict" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-dict", null, null, "공공언어 순화 사전"]'>
           <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
           <span class="hub-aux-body">
             <span class="tab-hub-title">공공언어 순화 사전</span>
@@ -338,6 +338,36 @@
           </span>
           <span class="hub-aux-pill">사전 열기 →</span>
         </button>
+
+        <div class="tab-hub-section-label">실전 문서 · 첨삭 · 소통 템플릿</div>
+        <div class="hub-visual-grid-3">
+          <button type="button" class="tab-hub-card hub-visual-card tone-blue" data-sub="doc-sub-extra" data-tool-pane="docExtraMinutesPane" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-extra", "doc-extra", "docExtraMinutesPane", "회의 협의록 작성기"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></span>
+              <span class="hub-live-pill">A4 · .doc</span>
+            </span>
+            <span class="tab-hub-title">회의 협의록 작성기</span>
+            <span class="tab-hub-desc">협의 내용 · 확정 결과 · 담당별 후속 조치 표 · 메신저 요약</span>
+          </button>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-emerald" data-sub="doc-sub-extra" data-tool-pane="docExtraRedlinePane" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-extra", "doc-extra", "docExtraRedlinePane", "공문 · 보도자료 첨삭 사례집"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h10"/><path d="M4 17h7"/><path d="m16 14 2 2 4-4"/></svg></span>
+              <span class="hub-live-pill">6종 비교</span>
+            </span>
+            <span class="tab-hub-title">공문 · 보도자료 첨삭 사례집</span>
+            <span class="tab-hub-desc">기안문·가정통신문·보도자료 Before/After 좌우 비교</span>
+          </button>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-violet" data-sub="doc-sub-extra" data-tool-pane="docExtraPhrasesPane" data-on-click="openTabTool" data-args='["tab-doc", "doc-sub-extra", "doc-extra", "docExtraPhrasesPane", "소통 첫 문장 템플릿 (16종)"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+              <span class="hub-live-pill">1클릭 복사</span>
+            </span>
+            <span class="tab-hub-title">행정실 · 동료 · 학부모 첫 문장</span>
+            <span class="tab-hub-desc">품의 문의 · 협의 공유 · 민원 3단계 응대 16종</span>
+          </button>
+        </div>
       </div>
 
       <div class="tool-back-bar no-print">
@@ -737,6 +767,98 @@
           </div>
         </div>
       </div>
+
+      <!-- Sub 2-5: 실전 문서 확장 (회의 협의록 · 첨삭 사례집 · 소통 첫 문장) -->
+      <div id="doc-sub-extra" class="sub-panel">
+        <div id="docExtraMinutesPane" data-tool-panel-group="doc-extra">
+          <div class="card" id="docMinutesCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">회의 협의록 작성기 (결정 · 담당 · 회신 기한)</h2>
+                <div class="card-subtitle">회의에서 논의한 내용과 확정된 결정, 후속 조치를 분리해 남기면 다음 회의 설명 시간을 줄입니다.</div>
+              </div>
+              <div class="row-wrap">
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadMinutesPreset" data-args='["aiShowcase"]'>AI 성과발표회 예시</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadMinutesPreset" data-args='["fieldTrip"]'>체험학습 협의 예시</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div id="docMinutesFormCol">
+                <div class="form-group">
+                  <label class="form-label" for="minTitle">협의회 제목</label>
+                  <input type="text" id="minTitle" class="form-input" />
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="minDateTime">일시</label>
+                    <input type="text" id="minDateTime" class="form-input" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="minPlace">장소</label>
+                    <input type="text" id="minPlace" class="form-input" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="minAttendees">참석자</label>
+                  <input type="text" id="minAttendees" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="minDiscussed">1. 협의 내용 (논의한 쟁점)</label>
+                  <textarea id="minDiscussed" class="form-textarea" style="min-height:76px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="minDecided">2. 협의 결과 (확정 사항)</label>
+                  <textarea id="minDecided" class="form-textarea" style="min-height:76px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="minEtc">3. 기타 안건 · 추가 확인</label>
+                  <textarea id="minEtc" class="form-textarea" style="min-height:56px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="minFollowups">4. 후속 조치 (한 줄에 '담당 | 행동 | 기한')</label>
+                  <textarea id="minFollowups" class="form-textarea" style="min-height:82px;"></textarea>
+                </div>
+              </div>
+              <div class="sticky-preview-col">
+                <div class="row-between mb-1" id="docMinutesPreviewBar">
+                  <h3 style="font-size:0.95rem;">협의록 실시간 미리보기</h3>
+                  <div class="row-wrap">
+                    <button type="button" class="btn btn-sm btn-primary" data-on-click="copyMinutesMessenger">메신저 요약 복사</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportMinutesDoc">.doc 저장</button>
+                    <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["minutes"]'>A4 인쇄</button>
+                  </div>
+                </div>
+                <div id="docMinutesPreview" class="ws-sheet-preview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="docExtraRedlinePane" data-tool-panel-group="doc-extra" hidden>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">공문 · 가정통신문 · 보도자료 Before/After 첨삭 사례집</h2>
+                <div class="card-subtitle">국립국어원 『공공언어 바로 쓰기』 및 공문서 편람 기반 실전 첨삭 6종을 좌우로 비교하고 린터에서 직접 연습하세요.</div>
+              </div>
+            </div>
+            <div id="docRedlinesContainer"></div>
+          </div>
+        </div>
+
+        <div id="docExtraPhrasesPane" data-tool-panel-group="doc-extra" hidden>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">행정실 · 동료 · 학부모 소통 첫 문장 템플릿 (16종)</h2>
+                <div class="card-subtitle">메신저·안내문·상담 첫 문장을 상황별로 골라 1클릭으로 복사해 바로 쓰세요.</div>
+              </div>
+              <input type="search" id="commPhraseSearchInput" class="form-input input-compact" style="width:230px;" aria-label="소통 문장 키워드 검색" placeholder="키워드 검색 (예: 품의, 민원, 우천)..." data-on-input="updateCommPhraseQuery" data-args='["$value"]' />
+            </div>
+            <div id="docPhrasesContainer"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==========================================
@@ -878,6 +1000,27 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <div class="tab-hub-section-label mt-2">감사 예방 · 예산 심화 도구</div>
+        <div class="hub-visual-grid">
+          <button type="button" class="tab-hub-card hub-visual-card tone-rose" data-sub="budget-sub-audit" data-tool-pane="budgetAuditTop10Pane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-audit", "budget-audit", "budgetAuditTop10Pane", "학교회계 감사 지적 TOP 10"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></span>
+              <span class="hub-live-pill">자가 점검</span>
+            </span>
+            <span class="tab-hub-title">학교회계 감사 지적 TOP 10</span>
+            <span class="tab-hub-desc">사후 품의 · 분할 계약 · 경조사비 착오 등 10대 예방 체크</span>
+          </button>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-teal" data-sub="budget-sub-audit" data-tool-pane="budgetAuditTransferPane" data-on-click="openTabTool" data-args='["tab-budget", "budget-sub-audit", "budget-audit", "budgetAuditTransferPane", "예산 이용 · 전용 판별 & 3종 비교"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span>
+              <span class="hub-live-pill">FAQ Q07</span>
+            </span>
+            <span class="tab-hub-title">예산 이용 · 전용 판별 &amp; 3종 비교</span>
+            <span class="tab-hub-desc">본예산·추경·성립전 비교 · 이용(학운위) vs 전용(학교장)</span>
+          </button>
         </div>
       </div>
 
@@ -1487,6 +1630,64 @@
           </div>
         </div>
       </div>
+
+      <!-- Sub 3-5: 감사 지적 TOP 10 · 예산 이용·전용 판별 -->
+      <div id="budget-sub-audit" class="sub-panel">
+        <div id="budgetAuditTop10Pane" data-tool-panel-group="budget-audit">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">학교회계 감사 지적 사례 TOP 10 &amp; 예방 체크리스트</h2>
+                <div class="card-subtitle">학교 현장에서 가장 자주 지적되는 회계 실수 10가지를 집행 전에 직접 점검하세요.</div>
+              </div>
+            </div>
+            <div id="budgetAuditTop10Container"></div>
+          </div>
+        </div>
+
+        <div id="budgetAuditTransferPane" data-tool-panel-group="budget-audit" hidden>
+          <div class="card mb-2">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">예산의 이용 · 전용 3초 판별기 (학교회계 FAQ Q07)</h2>
+                <div class="card-subtitle">예산 이동 범위와 과목 성격을 선택하면 학운위 심의·학교장 결재·추경 필요 여부를 바로 안내합니다.</div>
+              </div>
+            </div>
+            <div class="grid-2 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="transferScopeSelect">1. 예산 이동 범위</label>
+                <select id="transferScopeSelect" class="form-select">
+                  <option value="same_policy">같은 정책사업 안 (단위사업·세부사업·목 간 이동)</option>
+                  <option value="diff_policy">서로 다른 정책사업 간 이동</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="transferRestrictedSelect">2. 전용 제한 과목 포함 여부</label>
+                <select id="transferRestrictedSelect" class="form-select">
+                  <option value="no">아니오 (일반 교육운영비·일반수용비 등)</option>
+                  <option value="yes">예 (인건비 · 시설비 · 목적지정 경비 · 업무추진비 증액)</option>
+                </select>
+              </div>
+            </div>
+            <div id="budgetTransferResultBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">본예산 · 추경 · 성립전 예산 3종 한눈에 비교</h2>
+                <div class="card-subtitle">편성 시기 · 학교운영위원회 심의 여부 · 활용 사례 정리</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>예산 유형</th><th>편성 시기</th><th>학운위 심의</th><th>주요 활용 사례</th></tr></thead>
+                <tbody id="budgetTypesCompareBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==========================================
@@ -1646,6 +1847,33 @@
             </div>
             <div id="policyTopicsGrid" class="grid-3" data-mobile-collapse="2"></div>
           </div>
+
+          <!-- v6.0 심화 현장 매뉴얼 4종 (골든타임 · 체험학습 6단계 · 복무 비교 · NEIS) -->
+          <div class="card mt-2" id="roleDeepManualCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">현장 심화 매뉴얼 (골든타임 · 체험학습 · 복무 · 나이스)</h2>
+                <div class="card-subtitle">연수생이 학교 현장에서 즉시 펼쳐 보는 4대 실무 기준표와 체크리스트입니다.</div>
+              </div>
+            </div>
+            <div class="tool-switcher mb-2" role="tablist" aria-label="심화 현장 매뉴얼 선택">
+              <button type="button" class="tool-switch-btn active" role="tab" aria-selected="true" data-tool-group="role-deep" data-tool-pane="roleDeepGoldenPane" data-on-click="switchToolPane" data-args='["role-deep", "roleDeepGoldenPane"]'>골든타임 대응 (4)</button>
+              <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="role-deep" data-tool-pane="roleDeepTripPane" data-on-click="switchToolPane" data-args='["role-deep", "roleDeepTripPane"]'>체험학습 6단계 체크</button>
+              <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="role-deep" data-tool-pane="roleDeepLeavePane" data-on-click="switchToolPane" data-args='["role-deep", "roleDeepLeavePane"]'>교원 복무 비교표</button>
+              <button type="button" class="tool-switch-btn" role="tab" aria-selected="false" data-tool-group="role-deep" data-tool-pane="roleDeepNeisPane" data-on-click="switchToolPane" data-args='["role-deep", "roleDeepNeisPane"]'>나이스 학기별 점검</button>
+            </div>
+            <div id="roleDeepGoldenPane" data-tool-panel-group="role-deep"><div id="roleGoldenTimelinesBody"></div></div>
+            <div id="roleDeepTripPane" data-tool-panel-group="role-deep" hidden><div id="roleTripChecklistBody"></div></div>
+            <div id="roleDeepLeavePane" data-tool-panel-group="role-deep" hidden>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>복무 구분</th><th>사유</th><th>한도</th><th>증빙</th><th>핵심 유의사항</th></tr></thead>
+                  <tbody id="roleLeaveCompareBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div id="roleDeepNeisPane" data-tool-panel-group="role-deep" hidden><div id="roleNeisChecklistBody"></div></div>
+          </div>
         </div>
 
         <div id="roleToolsGuidePane" data-tool-panel-group="role-tools" hidden>
@@ -1725,6 +1953,16 @@
                 </ul>
               </div>
             </div>
+          </div>
+
+          <div class="card mt-2" id="roleDigitalRecipesCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">디지털 업무 도구 3분 따라하기 실전 레시피</h2>
+                <div class="card-subtitle">JNE 챗봇 · JneGPT 나만의 비서 · NotebookLM 신·구 규정 대조 · 실시간 수합 프롬프트</div>
+              </div>
+            </div>
+            <div id="roleDigitalRecipesGrid" class="grid-2"></div>
           </div>
         </div>
       </div>
@@ -1834,6 +2072,56 @@
             <span class="tab-hub-title">실습 3 · 업무 추진계획 초안</span>
             <span class="tab-hub-desc">생태 스케치 예시 · Plan B · A4 단독 인쇄</span>
             <span class="hub-mini-chips"><span class="hub-chip">생태 스케치</span><span class="hub-chip">Plan B</span><span class="hub-chip">A4 인쇄</span></span>
+          </button>
+        </div>
+
+        <div class="tab-hub-section-label">집합연수 3과목 워크숍 · 분임 실습 · 수업 진행</div>
+        <div class="hub-visual-grid-3 mb-2">
+          <button type="button" class="tab-hub-card hub-visual-card tone-amber" data-sub="lab-sub-workshop" data-tool-pane="wsFacilitatorPane" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-workshop", "lab-workshop", "wsFacilitatorPane", "3시간 연수 진행 보드 · 분임 타이머"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M10 2h4"/></svg></span>
+              <span class="hub-live-pill">강사 · 분임</span>
+            </span>
+            <span class="tab-hub-title">3시간 연수 진행 · 분임 타이머</span>
+            <span class="tab-hub-desc">23·24·25번 차시 흐름 · 토의 질문 · 카운트다운</span>
+          </button>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-blue" data-sub="lab-sub-workshop" data-tool-pane="wsHandoverPane" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-workshop", "lab-workshop", "wsHandoverPane", "업무 인수인계 카드 빌더 (24번)"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 10h6"/><path d="M7 14h10"/></svg></span>
+              <span class="hub-live-pill">24번 산출물</span>
+            </span>
+            <span class="tab-hub-title">업무 인수인계 카드 빌더</span>
+            <span class="tab-hub-desc">담당·기한·근거·완료 기준 A4 카드 · .doc 저장</span>
+          </button>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-rose" data-sub="lab-sub-workshop" data-tool-pane="wsCasesPane" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-workshop", "lab-workshop", "wsCasesPane", "돌발 상황 분임 케이스 스터디"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+              <span class="hub-live-pill">3종 시나리오</span>
+            </span>
+            <span class="tab-hub-title">돌발 상황 케이스 스터디</span>
+            <span class="tab-hub-desc">대회 출결 B-01~03 · 품의 변경 · 행사 상태표</span>
+          </button>
+        </div>
+
+        <div class="hub-visual-grid mb-2">
+          <button type="button" class="tab-hub-card hub-visual-card tone-emerald" data-sub="lab-sub-workshop" data-tool-pane="wsClassroomPane" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-workshop", "lab-workshop", "wsClassroomPane", "23번 ① 학급경영 · 규칙과 루틴"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
+              <span class="hub-live-pill">23번 ① 학급경영</span>
+            </span>
+            <span class="tab-hub-title">규칙·루틴 &amp; 학급 경영 계획 1장</span>
+            <span class="tab-hub-desc">교실 4장면 루틴 · 현장 사례 4종 · A4 학급 계획서</span>
+          </button>
+
+          <button type="button" class="tab-hub-card hub-visual-card tone-violet" data-sub="lab-sub-workshop" data-tool-pane="wsReflectionPane" data-on-click="openTabTool" data-args='["tab-lab", "lab-sub-workshop", "lab-workshop", "wsReflectionPane", "25번 ③ 교직관 · 성찰과 성장 약속"]'>
+            <span class="hub-card-top">
+              <span class="hub-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2 6.3-6.4 2.1 2-6.3z"/></svg></span>
+              <span class="hub-live-pill">25번 ③ 교직관</span>
+            </span>
+            <span class="tab-hub-title">4관점 성찰 &amp; 1급 정교사 성장 약속</span>
+            <span class="tab-hub-desc">브룩필드 4관점 · 5줄 돌아보기 · 4주 점검일(.ics)</span>
           </button>
         </div>
 
@@ -2143,6 +2431,298 @@
           </div>
         </div>
       </div>
+
+      <!-- Sub 5-4: 집합연수 3과목 워크숍 · 분임 실습 · 수업 진행 -->
+      <div id="lab-sub-workshop" class="sub-panel">
+        <!-- 1. 3시간 연수 진행 보드 & 분임 타이머 -->
+        <div id="wsFacilitatorPane" data-tool-panel-group="lab-workshop">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">3시간 연수 진행 보드 · 분임 카운트다운 타이머</h2>
+                <div class="card-subtitle">「성찰하는 교사 성장하는 교실」 23·24·25번 과목별 1~3교시 진행 흐름, 토의 질문, 짝 검토 기준과 타이머를 한 화면에서 운영합니다.</div>
+              </div>
+            </div>
+            <div id="wsFacilitatorContent"></div>
+          </div>
+        </div>
+
+        <!-- 2. 24번 산출물: 업무 인수인계 카드 빌더 -->
+        <div id="wsHandoverPane" data-tool-panel-group="lab-workshop" hidden>
+          <div class="card" id="wsHandoverCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">[24번 산출물] 사무분장 한 줄 → 업무 인수인계 카드 1장</h2>
+                <div class="card-subtitle">처음 맡은 동료도 첫날 바로 시작할 수 있도록 시작 신호·근거·담당·기한·완료 기준을 정리합니다.</div>
+              </div>
+              <div class="row-wrap">
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadHandoverPreset" data-args='["sports"]'>예시 1 · 대회 출결</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadHandoverPreset" data-args='["purchase"]'>예시 2 · 물품 품의</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div id="wsHandoverFormCol">
+                <div class="form-group">
+                  <label class="form-label" for="hoTaskName">1. 업무 이름</label>
+                  <input type="text" id="hoTaskName" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="hoPurpose">업무 목적 (학생·교직원에게 필요한 이유)</label>
+                  <input type="text" id="hoPurpose" class="form-input" />
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="hoTrigger">2. 시작 신호 (언제 시작?)</label>
+                    <input type="text" id="hoTrigger" class="form-input" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hoFirstDoc">첫 자료 (근거 문서·서식 위치)</label>
+                    <input type="text" id="hoFirstDoc" class="form-input" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="hoWriter">3. 작성 담당</label>
+                    <input type="text" id="hoWriter" class="form-input" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hoChecker">확인 담당</label>
+                    <input type="text" id="hoChecker" class="form-input" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="hoCoop">협조 부서</label>
+                    <input type="text" id="hoCoop" class="form-input" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hoApprover">결재선</label>
+                    <input type="text" id="hoApprover" class="form-input" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="hoDeadline">4. 마감 기한</label>
+                    <input type="text" id="hoDeadline" class="form-input" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="hoMidCheck">중간 확인 시점</label>
+                    <input type="text" id="hoMidCheck" class="form-input" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="hoConditions">확인할 예외·변경 조건</label>
+                  <input type="text" id="hoConditions" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="hoDbItems">5. 업무DB에 남길 항목</label>
+                  <input type="text" id="hoDbItems" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="hoArchiveLoc">공식 처리 · 증빙 보관 위치</label>
+                  <input type="text" id="hoArchiveLoc" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="hoDoneMark">6. 완료를 판단할 표시 (완료 기준)</label>
+                  <input type="text" id="hoDoneMark" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="hoNotifyWho">완료 후 알림 대상</label>
+                  <input type="text" id="hoNotifyWho" class="form-input" />
+                </div>
+              </div>
+              <div class="sticky-preview-col">
+                <div class="row-between mb-1" id="wsHandoverPreviewBar">
+                  <h3 style="font-size:0.95rem;">업무 인수인계 카드 미리보기</h3>
+                  <div class="row-wrap">
+                    <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyHandoverCard">카드 복사</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportHandoverDoc">.doc 저장</button>
+                    <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["handover"]'>A4 인쇄</button>
+                  </div>
+                </div>
+                <div id="wsHandoverPreview" class="ws-sheet-preview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 24번 분임 돌발 상황 케이스 스터디 3종 -->
+        <div id="wsCasesPane" data-tool-panel-group="lab-workshop" hidden>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">[24번 분임 실습] 조건이 바뀐 돌발 상황 케이스 스터디 (3종)</h2>
+                <div class="card-subtitle">대회 출결(B-01~03), 구매 품의 수량 변경, 다부서 행사 운영 예외 상황을 직접 판단하고 해설을 비교하세요.</div>
+              </div>
+            </div>
+            <div id="wsCasesContainer"></div>
+          </div>
+        </div>
+
+        <!-- 4. 23번 ① 학급경영 · 루틴 & 학급 경영 계획 1장 -->
+        <div id="wsClassroomPane" data-tool-panel-group="lab-workshop" hidden>
+          <div id="wsClassroomRefSection">
+            <div class="card mb-2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">[23번 ① 학급경영] 교실 4장면 루틴 설계표</h2>
+                  <div class="card-subtitle">규칙(가치)을 학생이 바로 실천할 수 있는 시작 신호·행동 절차·교사 관찰 기준으로 옮깁니다.</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>장면</th><th>시작 신호</th><th>학생 행동 순서</th><th>교사가 볼 것 · 교사 말 예시</th></tr></thead>
+                  <tbody id="wsClassroomRoutinesBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card mb-2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">현장 학급 문화 4대 실천 사례</h2>
+                  <div class="card-subtitle">독서·글쓰기 40분 루틴 · 공감 댓글 · 체육 역할 교대 · AI·디지털 기기 규칙</div>
+                </div>
+              </div>
+              <div id="wsClassroomCasesGrid" class="grid-2"></div>
+            </div>
+          </div>
+
+          <div class="card" id="wsClassroomCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">[23번 산출물] 빛깔 있는 학급 경영 계획 1장 작성기</h2>
+                <div class="card-subtitle">교실에서 바꾸고 싶은 장면 하나를 골라 첫 주에 바로 실행할 행동 기준과 점검일을 적으세요.</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadClassroomPreset">5학년 모둠 전환 예시 불러오기</button>
+            </div>
+            <div class="grid-2">
+              <div id="wsClassroomFormCol">
+                <div class="form-group">
+                  <label class="form-label" for="crScene">1. 교실의 구체적인 장면 (시간·장소·막히는 일)</label>
+                  <input type="text" id="crScene" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="crValue">2. 함께 정할 가치</label>
+                  <input type="text" id="crValue" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="crSignal">3. 시작 신호</label>
+                  <input type="text" id="crSignal" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="crActions">4. 학생 행동 절차 (1 → 2 → 3)</label>
+                  <textarea id="crActions" class="form-textarea" style="min-height:70px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="crSupport">5. 예외와 참여 지원 (도움이 필요한 학생 선택지)</label>
+                  <textarea id="crSupport" class="form-textarea" style="min-height:62px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="crPractice">6. 연습 방법과 관찰 근거</label>
+                  <textarea id="crPractice" class="form-textarea" style="min-height:62px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="crReviewDate">7. 돌아보기와 첫 점검일</label>
+                  <input type="text" id="crReviewDate" class="form-input" />
+                </div>
+              </div>
+              <div class="sticky-preview-col">
+                <div class="row-between mb-1" id="wsClassroomPreviewBar">
+                  <h3 style="font-size:0.95rem;">학급 경영 계획 1장 미리보기</h3>
+                  <div class="row-wrap">
+                    <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyClassroomPlan">복사</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportClassroomDoc">.doc 저장</button>
+                    <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["classroom"]'>A4 인쇄</button>
+                  </div>
+                </div>
+                <div id="wsClassroomPreview" class="ws-sheet-preview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. 25번 ③ 교직관 · 4관점 성찰 & 성장 약속 1장 -->
+        <div id="wsReflectionPane" data-tool-panel-group="lab-workshop" hidden>
+          <div id="wsReflectionRefSection">
+            <div class="card mb-2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">[25번 ③ 교직관] 브룩필드의 네 관점으로 장면 읽기</h2>
+                  <div class="card-subtitle">교사 자신·학생·동료·이론의 네 시선으로 같은 장면을 다시 살핍니다.</div>
+                </div>
+              </div>
+              <div id="wsLensesGrid" class="grid-4 mb-2"></div>
+              <div id="wsStepCaseBox" class="callout callout-info"></div>
+            </div>
+          </div>
+
+          <div class="card" id="wsReflectionCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">[25번 산출물] 5줄 돌아보기 &amp; 1급 정교사 성장 약속 1장</h2>
+                <div class="card-subtitle">관찰 사실과 내 해석을 구분해 적고, 4주 뒤 점검일 캘린더(.ics)까지 함께 등록하세요.</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadReflectionPreset">성장 약속 예시 불러오기</button>
+            </div>
+
+            <div class="grid-2">
+              <div id="wsReflectionFormCol">
+                <div class="mb-1">
+                  <div class="text-xs fw-700 text-muted mb-1">분임 토의 고민 장면 예시 불러오기:</div>
+                  <div id="wsScenePresetsBar" class="row-wrap"></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rfFact">1. 관찰한 사실 (보고 들은 말·행동 그대로)</label>
+                  <textarea id="rfFact" class="form-textarea" style="min-height:56px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rfInterpret">2. 나의 해석 (내가 부여한 의미·추측)</label>
+                  <textarea id="rfInterpret" class="form-textarea" style="min-height:56px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rfAsk">3. 학생·동료에게 직접 물어볼 질문</label>
+                  <input type="text" id="rfAsk" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rfValue">4. 내가 지키고 싶은 교직 가치</label>
+                  <textarea id="rfValue" class="form-textarea" style="min-height:58px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rfAction">5. 다음 주에 바꿀 작은 행동</label>
+                  <textarea id="rfAction" class="form-textarea" style="min-height:58px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="rfEvidence">6. 확인할 학생·동료의 말이나 자료</label>
+                  <input type="text" id="rfEvidence" class="form-input" />
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="rfPartner">7. 함께 살필 동료</label>
+                    <input type="text" id="rfPartner" class="form-input" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="rfCheckDate">첫 점검 예정일 (4주 뒤)</label>
+                    <input type="date" id="rfCheckDate" class="form-input" />
+                  </div>
+                </div>
+              </div>
+              <div class="sticky-preview-col">
+                <div class="row-between mb-1" id="wsReflectionPreviewBar">
+                  <h3 style="font-size:0.95rem;">나의 성장 약속 1장 미리보기</h3>
+                  <div class="row-wrap">
+                    <button type="button" class="btn btn-sm btn-secondary" data-on-click="copyReflectionPromise">복사</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportReflectionDoc">.doc 저장</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-on-click="exportReflectionIcs">점검일(.ics)</button>
+                    <button type="button" class="btn btn-sm btn-outline" data-on-click="printIsolatedZone" data-args='["reflection"]'>A4 인쇄</button>
+                  </div>
+                </div>
+                <div id="wsReflectionPreview" class="ws-sheet-preview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==========================================
@@ -2386,7 +2966,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
-          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v5.1</div>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v6.0</div>
         </div>
       </div>
     </div>
@@ -2457,17 +3037,19 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=5.1.0"></script>
-  <script defer src="js/qr.js?v=5.1.0"></script>
-  <script defer src="js/app/core.js?v=5.1.0"></script>
-  <script defer src="js/app/shell.js?v=5.1.0"></script>
-  <script defer src="js/app/home.js?v=5.1.0"></script>
-  <script defer src="js/app/doc.js?v=5.1.0"></script>
-  <script defer src="js/app/budget.js?v=5.1.0"></script>
-  <script defer src="js/app/role.js?v=5.1.0"></script>
-  <script defer src="js/app/lab.js?v=5.1.0"></script>
-  <script defer src="js/app/quiz.js?v=5.1.0"></script>
-  <script defer src="js/app/search.js?v=5.1.0"></script>
-  <script defer src="js/app.js?v=5.1.0"></script>
+  <script defer src="js/data.js?v=6.0.0"></script>
+  <script defer src="js/qr.js?v=6.0.0"></script>
+  <script defer src="js/app/core.js?v=6.0.0"></script>
+  <script defer src="js/app/shell.js?v=6.0.0"></script>
+  <script defer src="js/app/home.js?v=6.0.0"></script>
+  <script defer src="js/app/doc.js?v=6.0.0"></script>
+  <script defer src="js/app/budget.js?v=6.0.0"></script>
+  <script defer src="js/app/role.js?v=6.0.0"></script>
+  <script defer src="js/app/lab.js?v=6.0.0"></script>
+  <script defer src="js/app/quiz.js?v=6.0.0"></script>
+  <script defer src="js/app/search.js?v=6.0.0"></script>
+  <script defer src="js/app/workshop-data.js?v=6.0.0"></script>
+  <script defer src="js/app/workshop.js?v=6.0.0"></script>
+  <script defer src="js/app.js?v=6.0.0"></script>
 </body>
 </html>

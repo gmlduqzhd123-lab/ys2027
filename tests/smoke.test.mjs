@@ -1346,3 +1346,99 @@ test("v5.1 고도화: 인트로 QR·검색·퀴즈 직행, 오프라인 배지, 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("v6.0 연수 콘텐츠 대폭 보강: 3과목 워크숍·타이머·인수인계카드·케이스스터디·학급경영·교직관·협의록·첨삭·소통문장·감사TOP10·이용전용·심화매뉴얼", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.evaluate(() => {
+    window.__copied = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: (t) => { window.__copied.push(t); return Promise.resolve(); } }
+    });
+  });
+
+  // 1. 3시간 연수 진행 보드 · 분임 타이머 (3과목 전환 + 5분 설정)
+  await page.evaluate(() => window.openTabTool("tab-lab", "lab-sub-workshop", "lab-workshop", "wsFacilitatorPane", "3시간 연수 진행 보드"));
+  await page.locator("#wsFacilitatorContent button", { hasText: "5분" }).first().click();
+  assert.equal((await page.textContent("#wsTimerClock")).trim(), "05:00");
+  await page.locator("#wsFacilitatorContent button", { hasText: "23번" }).click();
+  assert.match(await page.textContent("#wsFacilitatorContent"), /규칙과 루틴으로 만드는 학급 문화/);
+  await page.locator("#wsFacilitatorContent button", { hasText: "25번" }).click();
+  assert.match(await page.textContent("#wsFacilitatorContent"), /일상을 살피며 성장하는 교사/);
+
+  // 2. 24번 산출물 · 업무 인수인계 카드 빌더 (예시 2 불러오기 + 실시간 반영 + .doc 저장)
+  await page.evaluate(() => window.openTabTool("tab-lab", "lab-sub-workshop", "lab-workshop", "wsHandoverPane", "업무 인수인계 카드"));
+  await page.locator("#wsHandoverPane button", { hasText: "예시 2" }).click();
+  assert.match(await page.textContent("#wsHandoverPreview"), /교구 물품 구입/);
+  const [hoDl] = await Promise.all([page.waitForEvent("download"), page.click('[data-on-click="exportHandoverDoc"]')]);
+  assert.match(fs.readFileSync(await hoDl.path(), "utf8"), /업무 인수인계 카드/);
+
+  // 3. 24번 분임 돌발 상황 케이스 스터디 3종
+  await page.evaluate(() => window.openTabTool("tab-lab", "lab-sub-workshop", "lab-workshop", "wsCasesPane", "케이스 스터디"));
+  await page.locator("#wsCasesContainer .quiz-option").nth(1).click();
+  assert.match(await page.textContent("#wsCasesContainer"), /권장 상태\(조건 확인\)/);
+  await page.locator("#wsCasesContainer button", { hasText: "사례 B" }).click();
+  await page.fill("#wsCaseQty2", "2");
+  assert.match(await page.textContent("#wsBudgetCaseDelta"), /124,000원/);
+  await page.locator("#wsCasesContainer button", { hasText: "모범 대응안 확인하기" }).click();
+  assert.match(await page.textContent("#wsCasesContainer"), /연계반송/);
+  await page.locator("#wsCasesContainer button", { hasText: "사례 C" }).click();
+  await page.locator("#wsCasesContainer .quiz-option").nth(1).click();
+  assert.match(await page.textContent("#wsCasesContainer"), /전달 문장 예시/);
+
+  // 4. 23번 ① 학급경영 · 4장면 루틴 & 학급 경영 계획 1장 (.doc 저장)
+  await page.evaluate(() => window.openTabTool("tab-lab", "lab-sub-workshop", "lab-workshop", "wsClassroomPane", "학급경영"));
+  assert.equal(await page.locator("#wsClassroomRoutinesBody tr").count(), 4);
+  assert.equal(await page.locator("#wsClassroomCasesGrid > .surface-box").count(), 4);
+  const [crDl] = await Promise.all([page.waitForEvent("download"), page.click('[data-on-click="exportClassroomDoc"]')]);
+  assert.match(fs.readFileSync(await crDl.path(), "utf8"), /빛깔 있는 학급 경영 계획/);
+
+  // 5. 25번 ③ 교직관 · 4관점 & 성장 약속 1장 + 4주 점검일(.ics) 다운로드
+  await page.evaluate(() => window.openTabTool("tab-lab", "lab-sub-workshop", "lab-workshop", "wsReflectionPane", "교직관"));
+  assert.equal(await page.locator("#wsLensesGrid > .surface-box").count(), 4);
+  await page.locator("#wsScenePresetsBar button").nth(2).click();
+  assert.match(await page.textContent("#wsReflectionPreview"), /마감 일정/);
+  const [rfIcs] = await Promise.all([page.waitForEvent("download"), page.click('[data-on-click="exportReflectionIcs"]')]);
+  assert.match(fs.readFileSync(await rfIcs.path(), "utf8"), /BEGIN:VCALENDAR[\s\S]*성장 약속 점검일/);
+
+  // 6. 공문서 확장: 회의 협의록 · Before/After 첨삭 6종 · 소통 첫 문장 16종
+  await page.evaluate(() => window.openTabTool("tab-doc", "doc-sub-extra", "doc-extra", "docExtraMinutesPane", "회의 협의록"));
+  await page.click('[data-on-click="copyMinutesMessenger"]');
+  assert.match(await page.evaluate(() => window.__copied.at(-1)), /확정 사항/);
+  await page.evaluate(() => window.openTabTool("tab-doc", "doc-sub-extra", "doc-extra", "docExtraRedlinePane", "첨삭 사례집"));
+  assert.equal(await page.locator("#docRedlinesContainer .redline-before").count(), 6);
+  await page.evaluate(() => window.openTabTool("tab-doc", "doc-sub-extra", "doc-extra", "docExtraPhrasesPane", "소통 문장"));
+  assert.equal(await page.locator("#docPhrasesContainer .surface-box").count(), 16);
+  await page.fill("#commPhraseSearchInput", "민원");
+  assert.ok((await page.locator("#docPhrasesContainer .surface-box").count()) >= 1);
+  await page.locator("#docPhrasesContainer button", { hasText: "문장 복사" }).first().click();
+  assert.match(await page.evaluate(() => window.__copied.at(-1)), /어머님|학교/);
+
+  // 7. 학교회계 심화: 감사 지적 TOP 10 체크 & 예산 이용·전용 판별기
+  await page.evaluate(() => window.openTabTool("tab-budget", "budget-sub-audit", "budget-audit", "budgetAuditTop10Pane", "감사 TOP 10"));
+  assert.equal(await page.locator("#budgetAuditTop10Container .check-item").count(), 10);
+  await page.locator('#budgetAuditTop10Container input[type="checkbox"]').first().click();
+  assert.match(await page.textContent("#budgetAuditTop10Container"), /1 \/ 10 확인/);
+  await page.evaluate(() => window.openTabTool("tab-budget", "budget-sub-audit", "budget-audit", "budgetAuditTransferPane", "예산 이용·전용"));
+  await page.selectOption("#transferScopeSelect", "diff_policy");
+  assert.match(await page.textContent("#budgetTransferResultBox"), /예산 이용/);
+  await page.selectOption("#transferRestrictedSelect", "yes");
+  assert.match(await page.textContent("#budgetTransferResultBox"), /전용 제한 과목/);
+
+  // 8. 보직 심화 매뉴얼 (골든타임·체험학습 6단계·복무·NEIS) & 디지털 레시피 복사
+  await page.evaluate(() => window.openTabTool("tab-role", "role-sub-tools", "role-tools", "roleToolsPolicyPane", "연수 단골 주제"));
+  assert.equal(await page.locator("#roleGoldenTimelinesBody .surface-box").count(), 4);
+  await page.click('[data-tool-pane="roleDeepTripPane"]');
+  assert.equal(await page.locator('#roleTripChecklistBody input[type="checkbox"]').count(), 14);
+  await page.locator('#roleTripChecklistBody input[type="checkbox"]').first().click();
+  assert.match(await page.textContent("#roleTripChecklistBody"), /1 \/ 14 완료/);
+  await page.click('[data-tool-pane="roleDeepLeavePane"]');
+  assert.equal(await page.locator("#roleLeaveCompareBody tr").count(), 8);
+  await page.evaluate(() => window.openTabTool("tab-role", "role-sub-tools", "role-tools", "roleToolsGuidePane", "협업 도구"));
+  assert.equal(await page.locator("#roleDigitalRecipesGrid > .surface-box").count(), 4);
+  await page.locator("#roleDigitalRecipesGrid button", { hasText: "예시 문구 복사" }).first().click();
+  assert.match(await page.evaluate(() => window.__copied.at(-1)), /개산급/);
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

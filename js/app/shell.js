@@ -88,6 +88,7 @@
         renderSettlementTable();
         renderDepartments();
         renderQuiz();
+        initWorkshopModule();
         window.closeSettingsModal();
         window.showToast("학습 및 실습 기록이 초기화되었습니다.");
       }
@@ -145,7 +146,7 @@
 
     // 홈을 먼저 그리고, 나머지 탭은 순서대로 잘게 나누어 준비한다(저사양 휴대폰에서 첫 화면이 멈추지 않게).
     // 다른 탭으로 가거나 검색·초기화를 하면 남은 준비를 그 자리에서 마저 끝낸다.
-    scheduleInits([initLinterModule, initBuilderModule, initPurifiedDictModule, initDocAssistModule, initBudgetModule, initRoleModule, initLabModule, initQuizAndFaqModule, updateDashboardStats, renderCertificate]);
+    scheduleInits([initLinterModule, initBuilderModule, initPurifiedDictModule, initDocAssistModule, initBudgetModule, initRoleModule, initLabModule, initQuizAndFaqModule, initWorkshopModule, updateDashboardStats, renderCertificate]);
 
     window.addEventListener("hashchange", applyHashRoute);
     applyHashRoute();
@@ -667,6 +668,7 @@
         renderDepartments();
         restoreLabDraftsToForm();
         renderQuiz();
+        initWorkshopModule();
         window.closeSettingsModal();
         window.showToast("백업 데이터를 성공적으로 복원했습니다!");
       } catch (err) {
