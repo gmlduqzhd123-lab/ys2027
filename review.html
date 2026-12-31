@@ -7,11 +7,12 @@
   <meta name="robots" content="noindex" />
   <title>검토용 인쇄본 | 슬기로운 교직실무 올인원 포털</title>
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="stylesheet" href="css/fonts.css?v=6.0.0" />
-  <link rel="stylesheet" href="css/review.css?v=6.0.0" />
-  <script defer src="js/data.js?v=6.0.0"></script>
-  <script defer src="js/app/core.js?v=6.0.0"></script>
-  <script defer src="js/review.js?v=6.0.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=6.1.0" />
+  <link rel="stylesheet" href="css/review.css?v=6.1.0" />
+  <script defer src="js/data.js?v=6.1.0"></script>
+  <script defer src="js/app/workshop-data.js?v=6.1.0"></script>
+  <script defer src="js/app/core.js?v=6.1.0"></script>
+  <script defer src="js/review.js?v=6.1.0"></script>
 </head>
 <body>
   <header class="r-head">
@@ -31,6 +32,9 @@
     <a href="#r-tasks">3. 보직 보강 업무</a>
     <a href="#r-cost">4. 비목 보강 사례</a>
     <a href="#r-rates">5. 금액 기준</a>
+    <a href="#r-audit">6. 감사 TOP 10</a>
+    <a href="#r-deep">7. 골든타임·복무</a>
+    <a href="#r-subjects">8. 3과목 운영</a>
   </nav>
   <div class="no-print r-filter" role="group" aria-label="인쇄할 영역 선택">
     <div class="r-filter-checks">
@@ -39,11 +43,14 @@
       <label class="r-filter-item"><input type="checkbox" class="r-sec-chk" data-section="r-tasks" checked /> 3. 보직 보강</label>
       <label class="r-filter-item"><input type="checkbox" class="r-sec-chk" data-section="r-cost" checked /> 4. 비목 보강</label>
       <label class="r-filter-item"><input type="checkbox" class="r-sec-chk" data-section="r-rates" checked /> 5. 금액 기준</label>
+      <label class="r-filter-item"><input type="checkbox" class="r-sec-chk" data-section="r-audit" checked /> 6. 감사 TOP 10</label>
+      <label class="r-filter-item"><input type="checkbox" class="r-sec-chk" data-section="r-deep" checked /> 7. 골든타임·복무</label>
+      <label class="r-filter-item"><input type="checkbox" class="r-sec-chk" data-section="r-subjects" checked /> 8. 3과목 운영</label>
     </div>
     <div class="r-filter-actions">
       <button type="button" id="reviewSelectAllBtn" class="r-filter-btn">전체 선택</button>
       <button type="button" id="reviewSelectCoreBtn" class="r-filter-btn">금액·보강만 선택</button>
-      <span id="reviewFilterStatus" class="muted">5 / 5개 영역 선택</span>
+      <span id="reviewFilterStatus" class="muted">8 / 8개 영역 선택</span>
     </div>
   </div>
   <main id="reviewRoot"></main>

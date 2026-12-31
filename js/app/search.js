@@ -170,6 +170,16 @@
       window.switchMainTab(item.tab, item.sub);
     }
     setTimeout(() => {
+      if (item.nestedGroup && item.nestedPane) {
+        window.switchToolPane(item.nestedGroup, item.nestedPane);
+      }
+      if (item.phraseQuery) {
+        wsPhraseCat = "ALL";
+        wsPhraseQuery = item.phraseQuery;
+        const pInput = document.getElementById("commPhraseSearchInput");
+        if (pInput) pInput.value = item.phraseQuery;
+        renderCommPhrases();
+      }
       if (item.faqId) {
         document.getElementById("faqCatFilter").value = "ALL";
         document.getElementById("faqSearchInput").value = "";
@@ -333,6 +343,49 @@
         results.push({ badge: `1분 O/X · ${ox.cat}`, title: ox.q, desc: ox.exp.slice(0, 95) + "...", oxIdx: idx });
       }
     });
+    const W = window.EDU_WORKSHOP_DATA;
+    if (W) {
+      (W.auditTop10 || []).forEach((a) => {
+        if (match(a.title, a.bad, a.right, a.basis, "감사 지적")) {
+          results.push({ badge: `감사 지적 TOP ${a.rank}`, title: a.title, desc: a.right, tab: "tab-budget", sub: "budget-sub-audit", toolGroup: "budget-audit", toolPane: "budgetAuditTop10Pane" });
+        }
+      });
+      (W.commPhrases || []).forEach((p) => {
+        if (match(p.title, p.text, p.cat, "소통 문장")) {
+          results.push({ badge: `소통 첫 문장 · ${p.cat}`, title: p.title, desc: p.text.slice(0, 95) + "...", tab: "tab-doc", sub: "doc-sub-extra", toolGroup: "doc-extra", toolPane: "docExtraPhrasesPane", phraseQuery: p.title.split(" ")[0] });
+        }
+      });
+      (W.docRedlines || []).forEach((r) => {
+        if (match(r.title, r.type, r.before, r.after, (r.points || []).join(" "), "첨삭")) {
+          results.push({ badge: `공문 첨삭 · ${r.type}`, title: r.title, desc: (r.points && r.points[0]) || r.after.slice(0, 90), tab: "tab-doc", sub: "doc-sub-extra", toolGroup: "doc-extra", toolPane: "docExtraRedlinePane" });
+        }
+      });
+      (W.goldenTimelines || []).forEach((g) => {
+        if (match(g.title, g.badge, g.note, (g.steps || []).join(" "), "골든타임")) {
+          results.push({ badge: `골든타임 · ${g.badge}`, title: g.title, desc: g.steps[0] || g.note, tab: "tab-role", sub: "role-sub-tools", toolGroup: "role-tools", toolPane: "roleToolsPolicyPane", nestedGroup: "role-deep", nestedPane: "roleDeepGoldenPane" });
+        }
+      });
+      (W.leaveComparison || []).forEach((l) => {
+        if (match(l.kind, l.when, l.limit, l.proof, l.note, "복무 휴가")) {
+          results.push({ badge: "교원 복무 비교", title: `${l.kind} (${l.limit})`, desc: `${l.when} · ${l.proof}`, tab: "tab-role", sub: "role-sub-tools", toolGroup: "role-tools", toolPane: "roleToolsPolicyPane", nestedGroup: "role-deep", nestedPane: "roleDeepLeavePane" });
+        }
+      });
+      (W.digitalRecipes || []).forEach((dr) => {
+        if (match(dr.tool, dr.tag, (dr.steps || []).join(" "), dr.samplePrompt, "레시피")) {
+          results.push({ badge: `디지털 레시피 · ${dr.tag}`, title: dr.tool, desc: dr.steps[0] || dr.samplePrompt.slice(0, 90), tab: "tab-role", sub: "role-sub-tools", toolGroup: "role-tools", toolPane: "roleToolsGuidePane", cardId: "roleDigitalRecipesCard" });
+        }
+      });
+      (W.classroomRoutines || []).forEach((cr) => {
+        if (match(cr.scene, cr.signal, cr.actions, cr.observe, "학급경영 루틴")) {
+          results.push({ badge: "23번 학급경영 루틴", title: `교실 루틴 · ${cr.scene}`, desc: `${cr.signal} → ${cr.actions}`, tab: "tab-lab", sub: "lab-sub-workshop", toolGroup: "lab-workshop", toolPane: "wsClassroomPane" });
+        }
+      });
+      (W.reflectionLenses || []).forEach((rl) => {
+        if (match(rl.lens, rl.question, rl.source, "브룩필드 교직관 성찰 STEP")) {
+          results.push({ badge: "25번 교직관 성찰", title: `브룩필드 4관점 · ${rl.lens}`, desc: rl.question, tab: "tab-lab", sub: "lab-sub-workshop", toolGroup: "lab-workshop", toolPane: "wsReflectionPane" });
+        }
+      });
+    }
 
     // 제목에 검색어가 그대로 있는 결과를 앞으로 (같은 점수끼리는 원래 순서 유지)
     const compactQ = q.replace(/\s+/g, "");

@@ -463,6 +463,7 @@
     if (toolGroup && toolPane) window.switchToolPane(toolGroup, toolPane);
     const panel = document.getElementById(tabId);
     if (panel) syncToolBackTitle(panel, subId, title);
+    if (typeof syncWsFloatingTimer === "function") syncWsFloatingTimer();
   };
 
   window.backToTabHub = function (tabId) {
@@ -472,6 +473,7 @@
     updateHash(tabId, null);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
     document.body.classList.remove("header-hidden");
+    if (typeof syncWsFloatingTimer === "function") syncWsFloatingTimer();
   };
 
   const INTRO_SESSION_KEY = "EDU_INTRO_DISMISSED";
@@ -565,6 +567,7 @@
     if (pushHash) updateHash(tabId, activeSub);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
     document.body.classList.remove("header-hidden");
+    if (typeof syncWsFloatingTimer === "function") syncWsFloatingTimer();
   };
 
   function activateSubTab(tabId, subId, pushHash) {

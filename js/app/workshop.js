@@ -9,6 +9,7 @@
   let wsTimerTotalSec = 15 * 60;
   let wsTimerRemainSec = 15 * 60;
   let wsTimerHandle = null;
+  let wsTimerActive = false;
   let wsCaseTab = "attendance";
   let wsAttendanceAnswers = {};
   let wsEventAnswers = {};
@@ -44,6 +45,25 @@
     return `${mm}:${ss}`;
   }
 
+  function isWsFacilitatorVisible() {
+    const tab = document.getElementById("tab-lab");
+    const sub = document.getElementById("lab-sub-workshop");
+    const pane = document.getElementById("wsFacilitatorPane");
+    return Boolean(tab?.classList.contains("active") && tab.dataset.view === "tool" && sub?.classList.contains("active") && pane && !pane.hidden);
+  }
+
+  function syncWsFloatingTimer() {
+    const bar = document.getElementById("wsFloatingTimer");
+    const clock = document.getElementById("wsFloatingClock");
+    const btn = document.getElementById("wsFloatingToggleBtn");
+    if (!bar) return;
+    const show = wsTimerActive && !isWsFacilitatorVisible();
+    bar.hidden = !show;
+    bar.classList.toggle("urgent", wsTimerRemainSec > 0 && wsTimerRemainSec <= 60);
+    if (clock) clock.textContent = formatMmSs(wsTimerRemainSec);
+    if (btn) btn.textContent = wsTimerHandle ? "⏸" : "▶";
+  }
+
   function updateWsTimerDisplay() {
     const timeEl = document.getElementById("wsTimerClock");
     const fillEl = document.getElementById("wsTimerBarFill");
@@ -60,6 +80,7 @@
       toggleBtn.textContent = wsTimerHandle ? "일시정지" : "시작";
       toggleBtn.className = `btn btn-sm ${wsTimerHandle ? "btn-danger" : "btn-primary"}`;
     }
+    syncWsFloatingTimer();
   }
 
   function stopWsTimerInterval() {
@@ -103,6 +124,7 @@
       return;
     }
     if (wsTimerRemainSec <= 0) wsTimerRemainSec = wsTimerTotalSec;
+    wsTimerActive = true;
     wsTimerHandle = setInterval(() => {
       wsTimerRemainSec = Math.max(0, wsTimerRemainSec - 1);
       updateWsTimerDisplay();
@@ -118,8 +140,20 @@
 
   window.resetWsTimer = function () {
     stopWsTimerInterval();
+    wsTimerActive = false;
     wsTimerRemainSec = wsTimerTotalSec;
     updateWsTimerDisplay();
+  };
+
+  window.dismissWsFloatingTimer = function () {
+    stopWsTimerInterval();
+    wsTimerActive = false;
+    updateWsTimerDisplay();
+  };
+
+  window.openWsTimerBoard = function () {
+    window.openTabTool("tab-lab", "lab-sub-workshop", "lab-workshop", "wsFacilitatorPane", "3시간 연수 진행 보드 · 분임 타이머");
+    syncWsFloatingTimer();
   };
 
   window.selectWsSubject = function (subId) {
@@ -208,15 +242,60 @@
     "hoTaskName", "hoPurpose", "hoTrigger", "hoFirstDoc",
     "hoWriter", "hoChecker", "hoCoop", "hoApprover",
     "hoDeadline", "hoMidCheck", "hoConditions",
-    "hoDbItems", "hoArchiveLoc", "hoDoneMark", "hoNotifyWho"
+    "hoDbItems", "hoArchiveLoc", "hoDoneMark", "hoNotifyWho",
+    "hoPeer1", "hoPeer2", "hoPeerNote"
   ];
+
+  function readFormValues(ids) {
+    const out = {};
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      out[id] = el.type === "checkbox" ? Boolean(el.checked) : el.value;
+    });
+    return out;
+  }
+
+  function applyFormValues(ids, data) {
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || !data || data[id] === undefined) return;
+      if (el.type === "checkbox") el.checked = Boolean(data[id]);
+      else el.value = data[id];
+    });
+  }
+
+  function clearFormWithUndo(ids, stateKey, defaults, onAfter, label) {
+    const prev = readFormValues(ids);
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.type === "checkbox") el.checked = false;
+      else el.value = (defaults && defaults[id]) || "";
+    });
+    appState[stateKey] = readFormValues(ids);
+    saveState();
+    onAfter();
+    window.showToast(`${label}을(를) 빈 양식으로 비웠습니다.`, {
+      actionLabel: "되돌리기",
+      onAction: () => {
+        applyFormValues(ids, prev);
+        appState[stateKey] = prev;
+        saveState();
+        onAfter();
+        window.showToast("비우기 전 작성 내용을 복원했습니다.");
+      }
+    });
+  }
 
   function initWsHandover() {
     if (!document.getElementById("hoTaskName")) return;
     restoreHandoverFromState();
     HANDOVER_IDS.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener("input", () => { captureHandoverState(); renderHandoverPreview(); });
+      if (!el) return;
+      el.addEventListener("input", () => { captureHandoverState(); renderHandoverPreview(); });
+      el.addEventListener("change", () => { captureHandoverState(); renderHandoverPreview(); });
     });
     renderHandoverPreview();
   }
@@ -224,14 +303,15 @@
   function restoreHandoverFromState() {
     const saved = appState.workshopHandover;
     if (saved && Object.keys(saved).length > 0) {
-      HANDOVER_IDS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && saved[id] !== undefined) el.value = saved[id];
-      });
+      applyFormValues(HANDOVER_IDS, saved);
     } else {
       applyHandoverPresetData("sports", false);
     }
   }
+
+  window.clearHandoverForm = function () {
+    clearFormWithUndo(HANDOVER_IDS, "workshopHandover", null, renderHandoverPreview, "업무 인수인계 카드");
+  };
 
   function applyHandoverPresetData(key, notify) {
     const p = window.EDU_WORKSHOP_DATA?.handoverPresets?.[key];
@@ -258,12 +338,7 @@
   };
 
   function captureHandoverState() {
-    const out = {};
-    HANDOVER_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) out[id] = el.value;
-    });
-    appState.workshopHandover = out;
+    appState.workshopHandover = readFormValues(HANDOVER_IDS);
     saveState();
   }
 
@@ -288,11 +363,26 @@
     };
   }
 
+  function renderPeerFeedbackBlock(chk1Id, chk2Id, noteId, label1, label2) {
+    const c1 = Boolean(document.getElementById(chk1Id)?.checked);
+    const c2 = Boolean(document.getElementById(chk2Id)?.checked);
+    const note = (document.getElementById(noteId)?.value || "").trim();
+    if (!c1 && !c2 && !note) return "";
+    return `
+      <div class="surface-box mt-1" style="background:#f8fafc; color:#0f172a;">
+        <div class="text-xs fw-800 text-brand mb-1">동료 상호 검토 · 피드백</div>
+        <div class="text-xs">${c1 ? "☑" : "□"} ${escapeHtml(label1)} · ${c2 ? "☑" : "□"} ${escapeHtml(label2)}</div>
+        ${note ? `<div class="text-xs mt-1"><strong>한 줄 피드백:</strong> ${escapeHtml(note)}</div>` : ""}
+      </div>
+    `;
+  }
+
   function renderHandoverPreview() {
     const box = document.getElementById("wsHandoverPreview");
     if (!box) return;
     const m = getHandoverModel();
     const row = (label, body) => `<tr><th style="width:24%; background:#f8fafc;">${escapeHtml(label)}</th><td>${body}</td></tr>`;
+    const peerHtml = renderPeerFeedbackBlock("hoPeer1", "hoPeer2", "hoPeerNote", "첫 자료 위치 명확", "변경·완료 기준 명확");
     box.innerHTML = `
       <div class="print-sheet-header">
         <h2>업무 인수인계 카드 · ${escapeHtml(m.taskName)}</h2>
@@ -309,6 +399,7 @@
         </tbody>
       </table>
       <div class="text-xs text-muted mt-1">한 줄 업무DB 요약: ${escapeHtml(m.taskName)} | ${escapeHtml(m.writer)}·${escapeHtml(m.coop)} | ${escapeHtml(m.deadline)} | ${escapeHtml(m.doneMark)}</div>
+      ${peerHtml}
     `;
   }
 
@@ -497,7 +588,7 @@
   // ==========================================
   // D. 23번 ① 학급경영 (루틴 설계표 · 4대 사례 · 빛깔 있는 학급 경영 계획 1장)
   // ==========================================
-  const CLASSROOM_IDS = ["crScene", "crValue", "crSignal", "crActions", "crSupport", "crPractice", "crReviewDate"];
+  const CLASSROOM_IDS = ["crScene", "crValue", "crSignal", "crActions", "crSupport", "crPractice", "crReviewDate", "crPeer1", "crPeer2", "crPeerNote"];
 
   function initWsClassroom() {
     const W = window.EDU_WORKSHOP_DATA;
@@ -516,19 +607,22 @@
     if (!document.getElementById("crScene")) return;
     const saved = appState.workshopClassroom;
     if (saved && Object.keys(saved).length > 0) {
-      CLASSROOM_IDS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && saved[id] !== undefined) el.value = saved[id];
-      });
+      applyFormValues(CLASSROOM_IDS, saved);
     } else {
       applyClassroomPreset(false);
     }
     CLASSROOM_IDS.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener("input", () => { captureClassroomState(); renderClassroomPreview(); });
+      if (!el) return;
+      el.addEventListener("input", () => { captureClassroomState(); renderClassroomPreview(); });
+      el.addEventListener("change", () => { captureClassroomState(); renderClassroomPreview(); });
     });
     renderClassroomPreview();
   }
+
+  window.clearClassroomForm = function () {
+    clearFormWithUndo(CLASSROOM_IDS, "workshopClassroom", null, renderClassroomPreview, "학급 경영 계획");
+  };
 
   function applyClassroomPreset(notify) {
     const p = window.EDU_WORKSHOP_DATA?.classroomPreset;
@@ -550,12 +644,7 @@
   };
 
   function captureClassroomState() {
-    const out = {};
-    CLASSROOM_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) out[id] = el.value;
-    });
-    appState.workshopClassroom = out;
+    appState.workshopClassroom = readFormValues(CLASSROOM_IDS);
     saveState();
   }
 
@@ -563,6 +652,7 @@
     const box = document.getElementById("wsClassroomPreview");
     if (!box) return;
     const v = (id) => (document.getElementById(id)?.value || "").trim();
+    const peerHtml = renderPeerFeedbackBlock("crPeer1", "crPeer2", "crPeerNote", "신호만으로 바로 시작 가능", "참여 지원·점검일 포함");
     box.innerHTML = `
       <div class="print-sheet-header">
         <h2>빛깔 있는 학급 경영 계획 (규칙과 루틴 1장)</h2>
@@ -579,6 +669,7 @@
           <tr><th style="background:#f8fafc;">돌아보기 · 첫 점검일</th><td>${escapeHtml(v("crReviewDate"))}</td></tr>
         </tbody>
       </table>
+      ${peerHtml}
     `;
   }
 
@@ -597,7 +688,7 @@
   // ==========================================
   // E. 25번 ③ 교직관 (4관점 · STEP · 5줄 돌아보기 · 성장 약속 1장 + .ics)
   // ==========================================
-  const REFLECTION_IDS = ["rfFact", "rfInterpret", "rfAsk", "rfValue", "rfAction", "rfEvidence", "rfPartner", "rfCheckDate"];
+  const REFLECTION_IDS = ["rfFact", "rfInterpret", "rfAsk", "rfValue", "rfAction", "rfEvidence", "rfPartner", "rfCheckDate", "rfPeer1", "rfPeer2", "rfPeerNote"];
 
   function defaultCheckDateStr(offsetDays = 28) {
     const d = new Date();
@@ -631,10 +722,7 @@
     if (!document.getElementById("rfValue")) return;
     const saved = appState.workshopReflection;
     if (saved && Object.keys(saved).length > 0) {
-      REFLECTION_IDS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && saved[id] !== undefined) el.value = saved[id];
-      });
+      applyFormValues(REFLECTION_IDS, saved);
     } else {
       applyReflectionPreset(false);
     }
@@ -645,6 +733,10 @@
     });
     renderReflectionPreview();
   }
+
+  window.clearReflectionForm = function () {
+    clearFormWithUndo(REFLECTION_IDS, "workshopReflection", { rfCheckDate: defaultCheckDateStr(28) }, renderReflectionPreview, "성찰·성장 약속");
+  };
 
   window.loadReflectionScene = function (idx) {
     const sc = window.EDU_WORKSHOP_DATA?.reflectionScenes?.[idx];
@@ -685,12 +777,7 @@
   };
 
   function captureReflectionState() {
-    const out = {};
-    REFLECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) out[id] = el.value;
-    });
-    appState.workshopReflection = out;
+    appState.workshopReflection = readFormValues(REFLECTION_IDS);
     saveState();
   }
 
@@ -698,6 +785,7 @@
     const box = document.getElementById("wsReflectionPreview");
     if (!box) return;
     const v = (id) => (document.getElementById(id)?.value || "").trim();
+    const peerHtml = renderPeerFeedbackBlock("rfPeer1", "rfPeer2", "rfPeerNote", "사실과 해석 구분 명확", "다음 주 실행 가능한 행동");
     box.innerHTML = `
       <div class="print-sheet-header">
         <h2>1급 정교사 성찰 기록 · 나의 성장 약속</h2>
@@ -717,6 +805,7 @@
           <tr><th style="background:#f8fafc;">함께 살필 사람 · 점검일</th><td>${escapeHtml(v("rfPartner"))} · <strong>${escapeHtml(v("rfCheckDate"))}</strong></td></tr>
         </tbody>
       </table>
+      ${peerHtml}
     `;
   }
 
@@ -765,6 +854,10 @@
     });
     renderMinutesPreview();
   }
+
+  window.clearMinutesForm = function () {
+    clearFormWithUndo(MINUTES_IDS, "docMinutes", null, renderMinutesPreview, "회의 협의록");
+  };
 
   function applyMinutesPreset(key, notify) {
     const p = window.EDU_WORKSHOP_DATA?.minutesPresets?.[key];

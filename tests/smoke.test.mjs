@@ -1442,3 +1442,66 @@ test("v6.0 연수 콘텐츠 대폭 보강: 3과목 워크숍·타이머·인수�
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("v6.1 연수장 완성도: 플로팅 미니 타이머, 빈 양식 비우기+되돌리기, 짝 피드백, Ctrl+K v6.0 세부 색인, 이수 리포트·review.html 동기화", async () => {
+  const { ctx, page, errors } = await openPage();
+  await page.click("#introEnterBtn");
+
+  // 1. 홈 1줄 이어하기 '3과목 워크숍 · 타이머' 클릭 -> 타이머 시작 -> 다른 탭 이동 시 플로팅 미니 타이머 표시 -> 닫기
+  await page.click("#homeWorkshopResumeBtn");
+  assert.ok(await page.isVisible("#wsFacilitatorPane"), "홈에서 3과목 진행 보드 직행");
+  await page.click("#wsTimerToggleBtn");
+  assert.equal(await page.isVisible("#wsFloatingTimer"), false, "진행 보드에서는 플로팅 타이머 중복 숨김");
+  await page.evaluate(() => window.switchMainTab("tab-doc"));
+  assert.ok(await page.isVisible("#wsFloatingTimer"), "다른 탭 이동 시 플로팅 미니 타이머 표시");
+  await page.click("#wsFloatingBoardBtn");
+  assert.ok(await page.isVisible("#wsFacilitatorPane"), "플로팅 타이머 [보드] 클릭 시 진행 보드 복귀");
+  await page.evaluate(() => window.switchMainTab("tab-doc"));
+  await page.click("#wsFloatingCloseBtn");
+  assert.equal(await page.isVisible("#wsFloatingTimer"), false, "미니 타이머 닫기 동작");
+
+  // 2. 업무 인수인계 카드: 빈 양식 비우기 + 되돌리기 + 짝 피드백 미리보기 반영
+  await page.evaluate(() => window.openTabTool("tab-lab", "lab-sub-workshop", "lab-workshop", "wsHandoverPane", "업무 인수인계 카드"));
+  const beforeTask = await page.inputValue("#hoTaskName");
+  assert.ok(beforeTask.length > 0);
+  await page.evaluate(() => document.querySelectorAll("#toastContainer .toast").forEach((t) => t.remove()));
+  await page.click("#clearHandoverBtn");
+  assert.equal(await page.inputValue("#hoTaskName"), "", "빈 양식 초기화 확인");
+  await page.click("#toastContainer .toast-action");
+  assert.equal(await page.inputValue("#hoTaskName"), beforeTask, "되돌리기로 복원 확인");
+  await page.check("#hoPeer1");
+  await page.fill("#hoPeerNote", "첫 자료 위치가 명확해 바로 인수인계 가능!");
+  assert.match(await page.textContent("#wsHandoverPreview"), /동료 상호 검토.*바로 인수인계 가능/s);
+
+  // 3. Ctrl+K 통합 검색: v6.0 세부 항목 ('사후 품의', '육아시간', '브룩필드') 검색 및 직행
+  const searchAndPick = async (q, expectedBadge) => {
+    await page.keyboard.press("Control+k");
+    await page.fill("#globalSearchModalInput", q);
+    const opt = page.locator("#globalSearchResults [role=option]", { hasText: expectedBadge }).first();
+    assert.ok((await opt.count()) >= 1, `'${q}' -> '${expectedBadge}' 검색 결과 존재`);
+    await opt.click();
+    await page.waitForTimeout(150);
+  };
+  await searchAndPick("사후 품의", "감사 지적 TOP 01");
+  assert.ok(await page.isVisible("#budgetAuditTop10Pane"), "감사 TOP 10 직행");
+  await searchAndPick("육아시간", "교원 복무 비교");
+  assert.ok(await page.isVisible("#roleDeepLeavePane"), "교원 복무 비교표 직행");
+  await searchAndPick("브룩필드", "25번 교직관 성찰");
+  assert.ok(await page.isVisible("#wsReflectionPane"), "교직관 성찰 직행");
+
+  // 4. 이수 리포트에 3과목 산출물·감사 점검 현황 표시
+  await page.evaluate(() => window.switchMainTab("tab-quiz", "quiz-sub-play"));
+  assert.match(await page.textContent("#certDetailGrid"), /3과목 워크숍 산출물.*감사 지적 TOP 10/s);
+
+  // 5. 검토용 인쇄본(review.html)에 v6.0 신규 섹션 3종(감사 TOP 10 · 골든타임/복무 · 3과목 운영) 출력
+  const review = await ctx.newPage();
+  await review.goto(app.BASE.replace("index.html", "review.html"));
+  await review.waitForFunction(() => document.documentElement.dataset.reviewReady === "1");
+  assert.equal(await review.locator("#r-audit tbody tr").count(), 10, "검토본 감사 TOP 10 행");
+  assert.equal(await review.locator("#r-deep tbody tr").count(), 8, "검토본 복무 비교 8행");
+  assert.equal(await review.locator("#r-subjects .item").count(), 3, "검토본 3과목 운영 요약");
+  await review.close();
+
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -152,6 +152,8 @@
     strip.innerHTML = `
       <button type="button" id="openNewbieHubBtn" class="home-strip-pill" ${bindAction("click", "openNewbieModal")}>신규 교사 3분 체험 (${stats.earned}/5)</button>
       <span class="home-strip-dot" aria-hidden="true">·</span>
+      <button type="button" id="homeWorkshopResumeBtn" class="home-strip-link" ${bindAction("click", "openTabTool", "tab-lab", "lab-sub-workshop", "lab-workshop", "wsFacilitatorPane", "3시간 연수 진행 보드 · 분임 타이머")}>3과목 워크숍 · 타이머</button>
+      <span class="home-strip-dot" aria-hidden="true">·</span>
       <button type="button" class="home-strip-link" ${bindAction("click", "switchMainTab", "tab-doc", "doc-sub-builder")}>기안문 이어쓰기</button>
       <span class="home-strip-dot" aria-hidden="true">·</span>
       <button type="button" class="home-strip-link${settleUrgent ? " urgent" : ""}" ${bindAction("click", "openTabTool", "tab-budget", "budget-sub-guide", "budget-guide", "budgetGuideSettlePane", "개산급 영수증 정산서")}>${escapeHtml(settleLabel)}</button>
@@ -169,7 +171,7 @@
     const mobileBadge = document.getElementById("mobileLabBadge");
     if (mobileBadge) mobileBadge.textContent = `${labsDone}/3`;
     const tileDesc = document.getElementById("homeTileLabDesc");
-    if (tileDesc) tileDesc.textContent = `실습 ${labsDone}/3 · 50문항 · FAQ`;
+    if (tileDesc) tileDesc.textContent = `실습 ${labsDone}/3 · 3과목 워크숍 · 퀴즈`;
     updateHubVisualStats();
   }
 

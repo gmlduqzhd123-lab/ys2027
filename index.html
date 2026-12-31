@@ -25,9 +25,9 @@
   <meta name="apple-mobile-web-app-title" content="교직실무 포털" />
   <link rel="preload" href="fonts/pretendard-core.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="icons/landing-editorial.jpg" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="css/fonts.css?v=6.0.0" />
-  <link rel="stylesheet" href="css/styles.css?v=6.0.0" />
-  <script defer src="./ys-install.js?v=6.0.0"></script>
+  <link rel="stylesheet" href="css/fonts.css?v=6.1.0" />
+  <link rel="stylesheet" href="css/styles.css?v=6.1.0" />
+  <script defer src="./ys-install.js?v=6.1.0"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">본문으로 건너뛰기</a>
@@ -771,7 +771,7 @@
       <!-- Sub 2-5: 실전 문서 확장 (회의 협의록 · 첨삭 사례집 · 소통 첫 문장) -->
       <div id="doc-sub-extra" class="sub-panel">
         <div id="docExtraMinutesPane" data-tool-panel-group="doc-extra">
-          <div class="card" id="docMinutesCard">
+          <div class="card" id="docMinutesCard" data-mobile-pane="edit">
             <div class="card-header">
               <div>
                 <h2 class="card-title">회의 협의록 작성기 (결정 · 담당 · 회신 기한)</h2>
@@ -780,10 +780,15 @@
               <div class="row-wrap">
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadMinutesPreset" data-args='["aiShowcase"]'>AI 성과발표회 예시</button>
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadMinutesPreset" data-args='["fieldTrip"]'>체험학습 협의 예시</button>
+                <button type="button" id="clearMinutesBtn" class="btn btn-sm btn-ghost" data-on-click="clearMinutesForm">빈 양식</button>
               </div>
             </div>
+            <div class="mobile-pane-switch" role="group" aria-label="회의 협의록 화면 전환">
+              <button type="button" class="pane-switch-btn active" data-pane="edit" data-on-click="setMobilePane" data-args='["docMinutesCard", "edit"]'>작성하기</button>
+              <button type="button" class="pane-switch-btn" data-pane="preview" data-on-click="setMobilePane" data-args='["docMinutesCard", "preview"]'>미리보기 · 인쇄</button>
+            </div>
             <div class="grid-2">
-              <div id="docMinutesFormCol">
+              <div id="docMinutesFormCol" class="pane-edit-col">
                 <div class="form-group">
                   <label class="form-label" for="minTitle">협의회 제목</label>
                   <input type="text" id="minTitle" class="form-input" />
@@ -819,7 +824,7 @@
                   <textarea id="minFollowups" class="form-textarea" style="min-height:82px;"></textarea>
                 </div>
               </div>
-              <div class="sticky-preview-col">
+              <div class="sticky-preview-col pane-preview-col">
                 <div class="row-between mb-1" id="docMinutesPreviewBar">
                   <h3 style="font-size:0.95rem;">협의록 실시간 미리보기</h3>
                   <div class="row-wrap">
@@ -2449,7 +2454,7 @@
 
         <!-- 2. 24번 산출물: 업무 인수인계 카드 빌더 -->
         <div id="wsHandoverPane" data-tool-panel-group="lab-workshop" hidden>
-          <div class="card" id="wsHandoverCard">
+          <div class="card" id="wsHandoverCard" data-mobile-pane="edit">
             <div class="card-header">
               <div>
                 <h2 class="card-title">[24번 산출물] 사무분장 한 줄 → 업무 인수인계 카드 1장</h2>
@@ -2458,10 +2463,15 @@
               <div class="row-wrap">
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadHandoverPreset" data-args='["sports"]'>예시 1 · 대회 출결</button>
                 <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadHandoverPreset" data-args='["purchase"]'>예시 2 · 물품 품의</button>
+                <button type="button" id="clearHandoverBtn" class="btn btn-sm btn-ghost" data-on-click="clearHandoverForm">빈 양식</button>
               </div>
             </div>
+            <div class="mobile-pane-switch" role="group" aria-label="인수인계 카드 화면 전환">
+              <button type="button" class="pane-switch-btn active" data-pane="edit" data-on-click="setMobilePane" data-args='["wsHandoverCard", "edit"]'>작성하기</button>
+              <button type="button" class="pane-switch-btn" data-pane="preview" data-on-click="setMobilePane" data-args='["wsHandoverCard", "preview"]'>미리보기 · 인쇄</button>
+            </div>
             <div class="grid-2">
-              <div id="wsHandoverFormCol">
+              <div id="wsHandoverFormCol" class="pane-edit-col">
                 <div class="form-group">
                   <label class="form-label" for="hoTaskName">1. 업무 이름</label>
                   <input type="text" id="hoTaskName" class="form-input" />
@@ -2530,8 +2540,17 @@
                   <label class="form-label" for="hoNotifyWho">완료 후 알림 대상</label>
                   <input type="text" id="hoNotifyWho" class="form-input" />
                 </div>
+                <div class="surface-box mt-1">
+                  <div class="fw-700 text-xs text-brand mb-1">짝 바꿔 읽기 상호 검토 (분임 나눔)</div>
+                  <label class="check-item"><input type="checkbox" id="hoPeer1" /><span class="text-xs">첫 자료(근거 공문·서식 위치)를 바로 찾을 수 있는가?</span></label>
+                  <label class="check-item"><input type="checkbox" id="hoPeer2" /><span class="text-xs">변경·예외 시 확인할 담당과 완료 기준이 분명한가?</span></label>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label text-xs" for="hoPeerNote">동료 한 줄 피드백</label>
+                    <input type="text" id="hoPeerNote" class="form-input input-compact" placeholder="예: 변경 시 행정실 공유 시점이 명확해 바로 인수인계 가능!" />
+                  </div>
+                </div>
               </div>
-              <div class="sticky-preview-col">
+              <div class="sticky-preview-col pane-preview-col">
                 <div class="row-between mb-1" id="wsHandoverPreviewBar">
                   <h3 style="font-size:0.95rem;">업무 인수인계 카드 미리보기</h3>
                   <div class="row-wrap">
@@ -2588,16 +2607,23 @@
             </div>
           </div>
 
-          <div class="card" id="wsClassroomCard">
+          <div class="card" id="wsClassroomCard" data-mobile-pane="edit">
             <div class="card-header">
               <div>
                 <h2 class="card-title">[23번 산출물] 빛깔 있는 학급 경영 계획 1장 작성기</h2>
                 <div class="card-subtitle">교실에서 바꾸고 싶은 장면 하나를 골라 첫 주에 바로 실행할 행동 기준과 점검일을 적으세요.</div>
               </div>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadClassroomPreset">5학년 모둠 전환 예시 불러오기</button>
+              <div class="row-wrap">
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadClassroomPreset">5학년 모둠 전환 예시</button>
+                <button type="button" id="clearClassroomBtn" class="btn btn-sm btn-ghost" data-on-click="clearClassroomForm">빈 양식</button>
+              </div>
+            </div>
+            <div class="mobile-pane-switch" role="group" aria-label="학급 경영 계획 화면 전환">
+              <button type="button" class="pane-switch-btn active" data-pane="edit" data-on-click="setMobilePane" data-args='["wsClassroomCard", "edit"]'>작성하기</button>
+              <button type="button" class="pane-switch-btn" data-pane="preview" data-on-click="setMobilePane" data-args='["wsClassroomCard", "preview"]'>미리보기 · 인쇄</button>
             </div>
             <div class="grid-2">
-              <div id="wsClassroomFormCol">
+              <div id="wsClassroomFormCol" class="pane-edit-col">
                 <div class="form-group">
                   <label class="form-label" for="crScene">1. 교실의 구체적인 장면 (시간·장소·막히는 일)</label>
                   <input type="text" id="crScene" class="form-input" />
@@ -2626,8 +2652,17 @@
                   <label class="form-label" for="crReviewDate">7. 돌아보기와 첫 점검일</label>
                   <input type="text" id="crReviewDate" class="form-input" />
                 </div>
+                <div class="surface-box mt-1">
+                  <div class="fw-700 text-xs text-brand mb-1">짝 바꿔 읽기 상호 검토 (분임 나눔)</div>
+                  <label class="check-item"><input type="checkbox" id="crPeer1" /><span class="text-xs">학생이 추가 설명 없이 시작 신호만 보고 시작할 수 있는가?</span></label>
+                  <label class="check-item"><input type="checkbox" id="crPeer2" /><span class="text-xs">도움이 필요한 학생을 위한 선택지·지원과 첫 점검일이 있는가?</span></label>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label text-xs" for="crPeerNote">동료 한 줄 피드백</label>
+                    <input type="text" id="crPeerNote" class="form-input input-compact" placeholder="예: 역할 카드와 1분 메모 시간 지원이 구체적입니다!" />
+                  </div>
+                </div>
               </div>
-              <div class="sticky-preview-col">
+              <div class="sticky-preview-col pane-preview-col">
                 <div class="row-between mb-1" id="wsClassroomPreviewBar">
                   <h3 style="font-size:0.95rem;">학급 경영 계획 1장 미리보기</h3>
                   <div class="row-wrap">
@@ -2657,17 +2692,24 @@
             </div>
           </div>
 
-          <div class="card" id="wsReflectionCard">
+          <div class="card" id="wsReflectionCard" data-mobile-pane="edit">
             <div class="card-header">
               <div>
                 <h2 class="card-title">[25번 산출물] 5줄 돌아보기 &amp; 1급 정교사 성장 약속 1장</h2>
                 <div class="card-subtitle">관찰 사실과 내 해석을 구분해 적고, 4주 뒤 점검일 캘린더(.ics)까지 함께 등록하세요.</div>
               </div>
-              <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadReflectionPreset">성장 약속 예시 불러오기</button>
+              <div class="row-wrap">
+                <button type="button" class="btn btn-sm btn-secondary" data-on-click="loadReflectionPreset">성장 약속 예시</button>
+                <button type="button" id="clearReflectionBtn" class="btn btn-sm btn-ghost" data-on-click="clearReflectionForm">빈 양식</button>
+              </div>
+            </div>
+            <div class="mobile-pane-switch" role="group" aria-label="성장 약속 화면 전환">
+              <button type="button" class="pane-switch-btn active" data-pane="edit" data-on-click="setMobilePane" data-args='["wsReflectionCard", "edit"]'>작성하기</button>
+              <button type="button" class="pane-switch-btn" data-pane="preview" data-on-click="setMobilePane" data-args='["wsReflectionCard", "preview"]'>미리보기 · 인쇄</button>
             </div>
 
             <div class="grid-2">
-              <div id="wsReflectionFormCol">
+              <div id="wsReflectionFormCol" class="pane-edit-col">
                 <div class="mb-1">
                   <div class="text-xs fw-700 text-muted mb-1">분임 토의 고민 장면 예시 불러오기:</div>
                   <div id="wsScenePresetsBar" class="row-wrap"></div>
@@ -2706,8 +2748,17 @@
                     <input type="date" id="rfCheckDate" class="form-input" />
                   </div>
                 </div>
+                <div class="surface-box mt-1">
+                  <div class="fw-700 text-xs text-brand mb-1">짝 바꿔 읽기 상호 검토 (분임 나눔)</div>
+                  <label class="check-item"><input type="checkbox" id="rfPeer1" /><span class="text-xs">관찰한 사실과 나의 해석이 분명히 구분되어 있는가?</span></label>
+                  <label class="check-item"><input type="checkbox" id="rfPeer2" /><span class="text-xs">다음 주 시간표 안에 실행할 만큼 작고 명료한 행동인가?</span></label>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label text-xs" for="rfPeerNote">동료 응원 · 한 줄 피드백</label>
+                    <input type="text" id="rfPeerNote" class="form-input input-compact" placeholder="예: 4주 뒤 점검일에 초고·수정본 3쌍 함께 읽어 봐요!" />
+                  </div>
+                </div>
               </div>
-              <div class="sticky-preview-col">
+              <div class="sticky-preview-col pane-preview-col">
                 <div class="row-between mb-1" id="wsReflectionPreviewBar">
                   <h3 style="font-size:0.95rem;">나의 성장 약속 1장 미리보기</h3>
                   <div class="row-wrap">
@@ -2966,7 +3017,7 @@
           <div class="mb-1 fw-700" style="font-size:0.9rem;">5. 검토용 인쇄본</div>
           <p class="text-xs text-muted mb-1">퀴즈 전체(정답·해설·근거), 연수 단골 주제, 강의안 외 보강 항목, 금액 기준을 한 장에 모았습니다. 동료 검수용으로 인쇄하거나 PDF로 저장하세요.</p>
           <a class="btn btn-outline btn-sm" id="openReviewPageLink" href="review.html" target="_blank" rel="noopener">검토용 인쇄본 열기</a>
-          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v6.0</div>
+          <div class="text-xs text-muted mt-1">2027 초등 1정 연수 v6.1</div>
         </div>
       </div>
     </div>
@@ -3018,6 +3069,15 @@
     </div>
   </div>
 
+  <!-- 전역 플로팅 미니 분임 타이머 (다른 탭 이동 시에도 표시) -->
+  <div id="wsFloatingTimer" class="ws-floating-timer no-print" role="status" aria-live="off" hidden>
+    <span class="ws-ft-dot" aria-hidden="true"></span>
+    <span id="wsFloatingClock" class="ws-ft-clock tabular-nums">15:00</span>
+    <button type="button" id="wsFloatingToggleBtn" class="ws-ft-btn" data-on-click="toggleWsTimer" aria-label="타이머 일시정지 또는 재개">⏸</button>
+    <button type="button" id="wsFloatingBoardBtn" class="ws-ft-btn" data-on-click="openWsTimerBoard" aria-label="연수 진행 보드로 이동">보드</button>
+    <button type="button" id="wsFloatingCloseBtn" class="ws-ft-btn" data-on-click="dismissWsFloatingTimer" aria-label="미니 타이머 닫기">✕</button>
+  </div>
+
   <!-- 오프라인 연결 상태 안내 배지 -->
   <div id="offlineStatusBanner" class="offline-status-banner no-print" role="status" aria-live="polite" hidden>
     <span class="offline-dot" aria-hidden="true"></span>
@@ -3037,19 +3097,19 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- 데이터 · QR 엔진 · 앱 스크립트 -->
-  <script defer src="js/data.js?v=6.0.0"></script>
-  <script defer src="js/qr.js?v=6.0.0"></script>
-  <script defer src="js/app/core.js?v=6.0.0"></script>
-  <script defer src="js/app/shell.js?v=6.0.0"></script>
-  <script defer src="js/app/home.js?v=6.0.0"></script>
-  <script defer src="js/app/doc.js?v=6.0.0"></script>
-  <script defer src="js/app/budget.js?v=6.0.0"></script>
-  <script defer src="js/app/role.js?v=6.0.0"></script>
-  <script defer src="js/app/lab.js?v=6.0.0"></script>
-  <script defer src="js/app/quiz.js?v=6.0.0"></script>
-  <script defer src="js/app/search.js?v=6.0.0"></script>
-  <script defer src="js/app/workshop-data.js?v=6.0.0"></script>
-  <script defer src="js/app/workshop.js?v=6.0.0"></script>
-  <script defer src="js/app.js?v=6.0.0"></script>
+  <script defer src="js/data.js?v=6.1.0"></script>
+  <script defer src="js/qr.js?v=6.1.0"></script>
+  <script defer src="js/app/core.js?v=6.1.0"></script>
+  <script defer src="js/app/shell.js?v=6.1.0"></script>
+  <script defer src="js/app/home.js?v=6.1.0"></script>
+  <script defer src="js/app/doc.js?v=6.1.0"></script>
+  <script defer src="js/app/budget.js?v=6.1.0"></script>
+  <script defer src="js/app/role.js?v=6.1.0"></script>
+  <script defer src="js/app/lab.js?v=6.1.0"></script>
+  <script defer src="js/app/quiz.js?v=6.1.0"></script>
+  <script defer src="js/app/search.js?v=6.1.0"></script>
+  <script defer src="js/app/workshop-data.js?v=6.1.0"></script>
+  <script defer src="js/app/workshop.js?v=6.1.0"></script>
+  <script defer src="js/app.js?v=6.1.0"></script>
 </body>
 </html>

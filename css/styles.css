@@ -4451,6 +4451,84 @@ body.intro-open {
   border-color: rgba(4, 120, 87, 0.28);
 }
 
+[data-theme="dark"] .redline-before {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+[data-theme="dark"] .redline-after {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+/* 전역 플로팅 미니 분임 타이머 */
+.ws-floating-timer {
+  position: fixed;
+  right: 1.15rem;
+  bottom: 1.15rem;
+  z-index: 1030;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  box-shadow: var(--shadow-lg);
+}
+
+.ws-floating-timer[hidden] {
+  display: none !important;
+}
+
+.ws-floating-timer.urgent {
+  border-color: #f87171;
+  background: #450a0a;
+}
+
+.ws-ft-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  flex-shrink: 0;
+}
+
+.ws-floating-timer.urgent .ws-ft-dot {
+  background: #f87171;
+}
+
+.ws-ft-clock {
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  min-width: 48px;
+}
+
+.ws-ft-btn {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  border-radius: 999px;
+  padding: 0.22rem 0.52rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.ws-ft-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+@media (max-width: 768px) {
+  .ws-floating-timer {
+    bottom: 4.5rem;
+    right: 0.85rem;
+  }
+}
+
 .ws-sheet-preview {
   background: #ffffff;
   color: #0f172a;

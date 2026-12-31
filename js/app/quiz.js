@@ -374,6 +374,11 @@
         d.total++;
         if (appState.quizAnswers[q.id] === q.answer) d.correct++;
       });
+      const hasClassroom = Boolean(appState.workshopClassroom && String(appState.workshopClassroom.crScene || "").trim());
+      const hasHandover = Boolean(appState.workshopHandover && String(appState.workshopHandover.hoTaskName || "").trim());
+      const hasReflection = Boolean(appState.workshopReflection && String(appState.workshopReflection.rfValue || "").trim());
+      const auditDone = Object.values(appState.auditChecks || {}).filter(Boolean).length;
+      const auditTotal = (window.EDU_WORKSHOP_DATA?.auditTop10 || []).length || 10;
       detailGrid.innerHTML = `
         <div class="surface-box">
           <div class="text-xs fw-700 text-muted mb-1">실습 3종 개별 이수 현황</div>
@@ -388,6 +393,15 @@
               const pct = d.total ? Math.round((d.correct / d.total) * 100) : 0;
               return `<div class="row-between"><span>${escapeHtml(d.label)}</span><strong>${d.correct}/${d.total} (${pct}%)</strong></div>`;
             }).join("")}
+          </div>
+        </div>
+        <div class="surface-box">
+          <div class="text-xs fw-700 text-muted mb-1">3과목 워크숍 산출물 · 감사 예방</div>
+          <div class="stack-sm text-xs">
+            <div class="row-between"><span>23번 학급 경영 계획</span><span class="badge ${hasClassroom ? "badge-green" : "badge-gray"}">${hasClassroom ? "작성됨" : "미작성"}</span></div>
+            <div class="row-between"><span>24번 업무 인수인계 카드</span><span class="badge ${hasHandover ? "badge-green" : "badge-gray"}">${hasHandover ? "작성됨" : "미작성"}</span></div>
+            <div class="row-between"><span>25번 1급 정교사 성장 약속</span><span class="badge ${hasReflection ? "badge-green" : "badge-gray"}">${hasReflection ? "작성됨" : "미작성"}</span></div>
+            <div class="row-between"><span>감사 지적 TOP 10 점검</span><strong>${auditDone}/${auditTotal}</strong></div>
           </div>
         </div>
       `;
